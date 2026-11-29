@@ -14,6 +14,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fo
 .onizleme { flex: 1; width: 100%; background: var(--sea); }
 .onizleme .eyalet path { stroke: #0b1220; stroke-width: .6; vector-effect: non-scaling-stroke; }
 .onizleme .eyalet path:hover { fill: var(--gold); }
+.onizleme .baskent circle { fill: var(--gold2); stroke: #0b1220; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .onizleme .deniz line { stroke: #7fa6d9; stroke-width: 1.2; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
 
 .acilis { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }

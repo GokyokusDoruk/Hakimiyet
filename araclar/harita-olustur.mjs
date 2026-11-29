@@ -73,7 +73,7 @@ const BOLGE = {
   'Poland':[['Varşova',21,52.2],['Krakov',19.9,50],['Poznan',16.9,52.4],['Gdansk',18.6,54.3]],
   'Italy':[['Milano',9.2,45.5],['Roma',12.5,41.9],['Napoli',14.3,40.8],['Sicilya',14,37.5],['Sardinya',9,40]],
   'Spain':[['Madrid',-3.7,40.4],['Barselona',2.2,41.4],['Endülüs',-4.5,37.5],['Galiçya',-8,42.8]],
-  'United Kingdom':[['Londra',-0.1,51.5],['İskoçya',-4,56.5],['Kuzey İngiltere',-2,54],['Galler',-3.5,52.3],['Kuzey İrlanda',-6.5,54.6]],
+  'United Kingdom':[['Londra',-0.1,51.5],['İskoçya',-4,56.5],['Kuzey İngiltere',-2,54],['Kuzey İrlanda',-6.5,54.6]],
   'Finland':[['Helsinki',25,60.2],['Laponya',26,67.5]],
   'Saudi Arabia':[['Riyad',46.7,24.7],['Hicaz',39.8,21.4],['Doğu Arabistan',49.5,26.4]],
   'Romania':[['Bükreş',26.1,44.4],['Transilvanya',24,46.5],['Moldova Bölgesi',27,47]],

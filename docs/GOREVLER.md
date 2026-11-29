@@ -19,9 +19,10 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
   Tasarımdaki eyalet bölümleri (Polonya 2, Fransa 3, Rusya batısı 2'şer…), eyalet başına en fazla 3 kaynak, uranyum, Türkçe eyalet isimleri için elle düzeltme dosyası, harita verisi JSON olarak.
   Bitti sayılır: araç tek komutla `src/veri/harita.json` üretir; eyalet sayısı ve komşuluklar test edilir.
   Sonuç: 372 eyalet (225 ülke kaydı, minik ada ülkeleri dahil), bölge isimleri büyük ülkelerde gerçek isim, diğerlerinde yöne göre. Oynanabilir 100 ülke G3'te seçilecek.
-- [ ] **G3. Oyun verileri**
+- [x] **G3. Oyun verileri**
   100 oynanabilir ülke listesi, ülke özellikleri, kültür grupları, başlangıç stokları ve binaları, bina/teknoloji/kaynak tabloları tek yerde.
   Bitti sayılır: veri doğrulama testi (her ülkenin başkenti, kültürü, en az bir eyaleti var).
+  Sonuç: `src/veri/ulkeler.ts` (100 ülke, 2000 nüfusu, başkent, özellik), `kultur.ts`, `tablolar.ts`, `baslangic.ts` (başkent eyaleti, eyalet nüfusları, stok, bina, ordu). Başlangıç: her eyalette Tarım 1, Hayvancılık 1, Karakol 1; ordu nüfusun binde 4'ü.
 
 ## Faz 1 — Çekirdek oyun (tek oyunculu, botsuz)
 
@@ -86,3 +87,6 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
 - Savaşta kazanan ordunun kayıp verip vermeyeceği.
 - 3D model dosyasının indirilmesi (G24'te, onayla).
+- Gıda ölçeği (G9): "1 milyon kişi = 1 gıda" ile Çin tur başına 1263 gıda ister, ama bir eyalet en fazla 152 üretir. Tüketim 10 milyon başına 1 gıda olabilir.
+- İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.
+- Küçük ada ülkelerinin kültürü haritada varsayılan olarak Batı-Orta Afrika; pasif oldukları için şimdilik sorun değil.
