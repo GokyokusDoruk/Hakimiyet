@@ -26,8 +26,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 
 ## Faz 1 — Çekirdek oyun (tek oyunculu, botsuz)
 
-- [ ] **G4. Oyun durumu ve tur motoru**
+- [x] **G4. Oyun durumu ve tur motoru**
   Durum modeli, tur aşamaları (tasarımdaki sıra), tam sayı yuvarlama, tekrarlanabilir rastgele sayı.
+  Sonuç: `src/oyun/durum.ts` (JSON'a çevrilebilir durum, `yeniOyun`), `tur.ts` (10 aşama, giren durumu değiştirmeyen `turuBitir`), `rastgele.ts` (durumu kayıtta saklanan üreteç). Aşamaların içi ilgili görevlerde dolacak; şimdilik sadece tarih, başkent kaybı ve süre/fetih kontrolü çalışıyor.
 - [ ] **G5. Harita görünümü**
   SVG harita, kaydırma, yakınlaştırma, iki parmak, kendi ülkene yakınlaşarak açılış, harita modları, deniz geçişleri.
 - [ ] **G6. Ekran kabuğu**

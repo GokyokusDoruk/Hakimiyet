@@ -1,0 +1,162 @@
+/**
+ * Oyun durumu: oyunun bütün değişken bilgisi tek, düz (JSON'a çevrilebilir) bir nesnede.
+ * Kurallar bu nesneyi okuyup yenisini üretir; arayüz sadece okur.
+ */
+import { HARITA } from '../veri/harita';
+import { OYNANABILIR } from '../veri/ulkeler';
+import {
+  BASLANGIC_BINALARI, baskentEyaleti, baslangicOrdusuBin, baslangicStoku, eyaletNufuslariBin, type Stok,
+} from '../veri/baslangic';
+import { BASLANGIC, OYUN_SURELERI, type YonetimSekli } from '../veri/tablolar';
+import { tohumOf } from './rastgele';
+
+export const DURUM_SURUMU = 1;
+
+export type OyunSuresi = keyof typeof OYUN_SURELERI;
+export type UlkeRolu = 'oyuncu' | 'bot' | 'pasif';
+
+export interface UlkeDurumu {
+  anahtar: string;
+  rol: UlkeRolu;
+  /** Ülke hâlâ oyunda mı (başkenti düşünce false) */
+  hayatta: boolean;
+  baskent: number;
+  stok: Stok;
+  yonetim: YonetimSekli;
+  /** Yönetim şeklinin yeniden değiştirilebileceği tur */
+  yonetimKilidiBitis: number;
+  /** Teknoloji seviyeleri: dal id'si ya da "dal/altDal" → seviye */
+  teknoloji: Record<string, number>;
+  arastirmaSirasi: string[];
+  /** Savaşta olduğu ülkeler */
+  savaslar: string[];
+  /** Hazırlanan savaş bahaneleri: hedef ülke → bahanenin hazır olacağı tur */
+  bahaneler: Record<string, number>;
+  atilimlar: string[];
+}
+
+export interface InsaatIsi {
+  bina: string;
+  /** Bitince ulaşılacak seviye */
+  seviye: number;
+  kalanTur: number;
+}
+
+export interface EyaletDurumu {
+  id: number;
+  /** Sahibi; null = özerk (isyan etmiş) eyalet */
+  sahip: string | null;
+  /** Eyaletin asıl (çekirdek) ülkesi */
+  cekirdek: string;
+  nufusBin: number;
+  /** %0–100 */
+  baglilik: number;
+  /** %0–100 */
+  mutluluk: number;
+  /** VERGI_SEVIYELERI sırası */
+  vergi: number;
+  /** ASKERE_ALMA_SEVIYELERI sırası */
+  askereAlma: number;
+  binalar: Record<string, number>;
+  insaatSirasi: InsaatIsi[];
+  enerjiAcik: boolean;
+}
+
+export interface Ordu {
+  id: number;
+  sahip: string;
+  eyalet: number;
+  askerBin: number;
+  /** Yürüyorsa hedef eyalet ve kalan tur */
+  hedef?: number;
+  kalanTur?: number;
+}
+
+export interface RaporSatiri {
+  tur: number;
+  tip: 'bilgi' | 'savas' | 'ekonomi' | 'uyari';
+  metin: string;
+}
+
+export interface OyunSonu {
+  tur: number;
+  kazanan: string | null;
+  neden: 'fetih' | 'sure' | 'baskentDustu';
+}
+
+export interface OyunDurumu {
+  surum: number;
+  /** 0'dan başlar; 0 = Ocak 2000 */
+  tur: number;
+  sure: OyunSuresi;
+  oyuncu: string;
+  /** Rastgele sayı üretecinin durumu */
+  rastgele: number;
+  ulkeler: Record<string, UlkeDurumu>;
+  eyaletler: EyaletDurumu[];
+  ordular: Ordu[];
+  sonrakiOrduId: number;
+  /** Son turun raporu (tur başında gösterilir) */
+  rapor: RaporSatiri[];
+  sonuc: OyunSonu | null;
+}
+
+export interface YeniOyunAyarlari {
+  oyuncu: string;
+  sure?: OyunSuresi;
+  /** Verilmezse oyuncu ülkesinden türetilir */
+  tohum?: number;
+}
+
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+export function turTarihi(tur: number): { yil: number; ay: number; metin: string } {
+  const toplamAy = BASLANGIC.ay - 1 + tur;
+  const yil = BASLANGIC.yil + Math.floor(toplamAy / 12);
+  const ay = (toplamAy % 12) + 1;
+  return { yil, ay, metin: `${AYLAR[ay - 1]} ${yil}` };
+}
+
+function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
+  return {
+    anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
+    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [],
+  };
+}
+
+export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
+  const { oyuncu, sure = 'Normal' } = ayarlar;
+  if (!OYNANABILIR[oyuncu]) throw new Error(`Oynanabilir ülke değil: ${oyuncu}`);
+
+  const nufus = new Map<number, number>();
+  for (const ulke of Object.keys(HARITA.ulkeler)) for (const [id, n] of eyaletNufuslariBin(ulke)) nufus.set(id, n);
+
+  const ulkeler: Record<string, UlkeDurumu> = {};
+  for (const anahtar of Object.keys(HARITA.ulkeler)) {
+    const oynanabilir = anahtar in OYNANABILIR;
+    const baskent = oynanabilir ? baskentEyaleti(anahtar).id : HARITA.eyaletler.find(e => e.ulke === anahtar)!.id;
+    // Botlar G20'de seçilecek; şimdilik oyuncu dışındaki herkes pasif.
+    ulkeler[anahtar] = yeniUlke(anahtar, anahtar === oyuncu ? 'oyuncu' : 'pasif', baskent);
+  }
+
+  const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
+    id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
+    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true,
+  }));
+
+  const ordular: Ordu[] = [];
+  let sonrakiOrduId = 1;
+  for (const anahtar of Object.keys(OYNANABILIR)) {
+    const askerBin = baslangicOrdusuBin(anahtar);
+    if (askerBin > 0) ordular.push({ id: sonrakiOrduId++, sahip: anahtar, eyalet: ulkeler[anahtar].baskent, askerBin });
+  }
+
+  return {
+    surum: DURUM_SURUMU, tur: 0, sure, oyuncu, rastgele: ayarlar.tohum ?? tohumOf(oyuncu),
+    ulkeler, eyaletler, ordular, sonrakiOrduId,
+    rapor: [{ tur: 0, tip: 'bilgi', metin: `${turTarihi(0).metin}: ${HARITA.ulkeler[oyuncu].ad} yönetimi devraldın.` }],
+    sonuc: null,
+  };
+}
+
+export const eyaletlerinden = (d: OyunDurumu, ulke: string) => d.eyaletler.filter(e => e.sahip === ulke);

@@ -1,0 +1,74 @@
+/**
+ * Tur motoru. "Turu Bitir" tasarımdaki sırayla (TASARIM 12) aşamaları çalıştırır.
+ * Giren durum değiştirilmez; yeni durum döner. Aşamaların içi ilgili görevlerde dolacak.
+ */
+import { HARITA } from '../veri/harita';
+import { OYUN_SURELERI } from '../veri/tablolar';
+import { yuvarla } from './sayi';
+import { Rastgele } from './rastgele';
+import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
+
+export interface TurBaglami {
+  d: OyunDurumu;
+  r: Rastgele;
+  rapor: (tip: RaporSatiri['tip'], metin: string) => void;
+}
+
+export interface Asama {
+  ad: string;
+  /** Bu aşamayı dolduracak görev */
+  gorev: string;
+  calistir: (b: TurBaglami) => void;
+}
+
+const bos = () => {};
+
+/** Kaybetme ve kazanma kontrolü (G21'de bağlılık şartı ve Hâkimiyet Puanı eklenecek). */
+function sonKontrol({ d, rapor }: TurBaglami): void {
+  for (const u of Object.values(d.ulkeler)) {
+    if (u.hayatta && d.eyaletler[u.baskent].sahip !== u.anahtar) {
+      u.hayatta = false;
+      rapor('savas', `${HARITA.ulkeler[u.anahtar].ad} başkentini kaybetti.`);
+    }
+  }
+  if (!d.ulkeler[d.oyuncu].hayatta) {
+    d.sonuc = { tur: d.tur, kazanan: null, neden: 'baskentDustu' };
+    return;
+  }
+  const kural = OYUN_SURELERI[d.sure];
+  const sahip = d.eyaletler.filter(e => e.sahip === d.oyuncu).length;
+  if (sahip >= yuvarla(d.eyaletler.length * kural.eyaletOrani)) {
+    d.sonuc = { tur: d.tur, kazanan: d.oyuncu, neden: 'fetih' };
+  } else if (d.tur >= kural.tur) {
+    d.sonuc = { tur: d.tur, kazanan: null, neden: 'sure' };
+  }
+}
+
+export const ASAMALAR: Asama[] = [
+  { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
+  { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: bos },
+  { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },
+  { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: bos },
+  { ad: 'Ordu artışı', gorev: 'G11', calistir: bos },
+  { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: bos },
+  { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: bos },
+  { ad: 'Ajan görevleri', gorev: 'G19', calistir: bos },
+  { ad: 'Bina sıraları ve araştırma', gorev: 'G8, G15', calistir: bos },
+  { ad: 'Kazanma ve kaybetme kontrolü', gorev: 'G21', calistir: sonKontrol },
+];
+
+export function turuBitir(onceki: OyunDurumu, asamalar: Asama[] = ASAMALAR): OyunDurumu {
+  if (onceki.sonuc) throw new Error('Oyun bitti, tur ilerletilemez');
+  const d = structuredClone(onceki);
+  const r = new Rastgele(d.rastgele);
+  d.tur += 1;
+  d.rapor = [];
+  const b: TurBaglami = { d, r, rapor: (tip, metin) => d.rapor.push({ tur: d.tur, tip, metin }) };
+  for (const a of asamalar) {
+    a.calistir(b);
+    if (d.sonuc) break;
+  }
+  d.rastgele = r.durum;
+  if (d.rapor.length === 0) d.rapor.push({ tur: d.tur, tip: 'bilgi', metin: `${turTarihi(onceki.tur).metin} sakin geçti.` });
+  return d;
+}
