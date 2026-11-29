@@ -1,6 +1,14 @@
-# Hâkimiyet — Oyun Tasarım Belgesi (Taslak v0.6)
+# Hâkimiyet — Oyun Tasarım Belgesi (Taslak v0.7)
 
-> Bölümler en yeniden eskiye sıralı: **v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
+> Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
+
+## v0.7 değişiklikleri
+
+### Gıda
+- **Tüketim: her 10 milyon kişi tur başına 1 gıda** (önceden 1 milyon başına 1). Eski oranla Çin tur başına 1.263 gıda isterdi; bir eyalet en fazla 152 üretebiliyor. Yeni oranla Çin 126, Türkiye 6 gıda tüketir.
+
+### Ülkeler
+- Oynanabilir 100 ülke `src/veri/ulkeler.ts` içinde. İsrail listede yok (kültür gruplarına uymuyor), Tayvan ve Kıbrıs var.
 
 ## v0.6 değişiklikleri
 

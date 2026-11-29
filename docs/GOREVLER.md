@@ -87,6 +87,5 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
 - Savaşta kazanan ordunun kayıp verip vermeyeceği.
 - 3D model dosyasının indirilmesi (G24'te, onayla).
-- Gıda ölçeği (G9): "1 milyon kişi = 1 gıda" ile Çin tur başına 1263 gıda ister, ama bir eyalet en fazla 152 üretir. Tüketim 10 milyon başına 1 gıda olabilir.
 - İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.
 - Küçük ada ülkelerinin kültürü haritada varsayılan olarak Batı-Orta Afrika; pasif oldukları için şimdilik sorun değil.

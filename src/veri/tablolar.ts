@@ -56,8 +56,8 @@ export const YONETIM_KILIDI_TUR = 10;
 
 /** Tarım Arazisi ve Hayvancılık Çiftliği üretimi, seviye 1–10 (v0.5). */
 export const GIDA_URETIMI = [3, 7, 13, 19, 26, 34, 43, 53, 64, 76] as const;
-/** Her 1 milyon kişi tur başına bu kadar gıda yer (taslak, G9'da dengelenecek). */
-export const GIDA_TUKETIMI_MILYON_BASINA = 1;
+/** Her 10 milyon kişi tur başına 1 gıda yer (v0.7). Sonuç en yakın tam sayıya yuvarlanır. */
+export const GIDA_TUKETIMI = { kisiBin: 10_000, gida: 1 } as const;
 
 // ---------- Binalar ----------
 
