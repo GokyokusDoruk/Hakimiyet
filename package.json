@@ -1,0 +1,26 @@
+{
+  "name": "hakimiyet",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Hâkimiyet — gerçek dünya haritasında tur bazlı strateji oyunu",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:izle": "vitest",
+    "tip": "tsc --noEmit",
+    "harita": "node araclar/harita-olustur.mjs src/veri/harita.json"
+  },
+  "devDependencies": {
+    "d3-delaunay": "^6.0.6",
+    "d3-geo": "^3.1.2",
+    "polygon-clipping": "^0.15.7",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "world-atlas": "^2.0.2"
+  }
+}

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hâkimiyet — Ekran Taslağı</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1f283c; --line:#2b3650;
+    --text:#e8ecf4; --muted:#8a96ad; --gold:#d9b25f; --gold2:#f0cf86;
+    --green:#4caf7a; --yellow:#e2b93b; --red:#e0554d; --sea:#10213a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#080b12;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;
+       display:flex;justify-content:center;align-items:center;min-height:100vh;gap:28px;padding:12px}
+  .phone{width:390px;height:844px;max-height:calc(100vh - 24px);background:var(--bg);border-radius:38px;border:10px solid #000;position:relative;overflow:hidden;
+         box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column}
+  @media (max-width:600px){ body{display:block;padding:0} .phone{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0} }
+  .notes{width:340px;max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .notes h2{color:var(--gold);font-size:16px;margin-bottom:10px}
+  .notes p,.notes li{color:#c3cbda;line-height:1.5;margin-bottom:8px;font-size:13px}
+  .notes ul{padding-left:18px}
+  .notes b{color:var(--text)}
+  @media (max-width:860px){.notes{display:none}}
+
+  svg.i{width:16px;height:16px;flex-shrink:0;vertical-align:middle}
+
+  /* Üst çubuk */
+  .top{background:linear-gradient(#141b2b,#111827);border-bottom:1px solid var(--line);padding:10px 10px 8px;flex-shrink:0}
+  .top-row{display:flex;align-items:center;gap:9px}
+  .country{font-weight:700;font-size:15px;line-height:1.1}
+  .date{color:var(--muted);font-size:12px}
+  .grow{flex:1}
+  .endturn{background:linear-gradient(var(--gold2),var(--gold));color:#2a1d05;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer}
+  .stats4{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;margin-top:9px}
+  .sbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 6px;color:var(--text);cursor:pointer;text-align:left;display:flex;align-items:center;gap:5px;min-width:0}
+  .sbtn.on{border-color:var(--gold);background:#2b2412}
+  .sbtn .v{font-weight:700;font-size:13px;white-space:nowrap}
+  .sbtn .d{font-size:10px}
+  .sbtn .l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .pos{color:var(--green)} .neg{color:var(--red)} .mut{color:var(--muted)}
+
+  .content{flex:1;position:relative;overflow:hidden}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:12px;display:none}
+  .screen.active{display:block}
+  #s-map{padding:0;overflow:hidden}
+
+  .nav{display:flex;background:#111827;border-top:1px solid var(--line);flex-shrink:0;padding-bottom:6px}
+  .nav button{flex:1;background:none;border:0;color:var(--muted);padding:8px 0 4px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+  .nav button svg{width:22px;height:22px}
+  .nav button.on{color:var(--gold2)}
+  .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
+
+  /* Harita */
+  svg#map{width:100%;height:100%;background:var(--sea);touch-action:none;cursor:grab;display:block}
+  .prov{stroke:#0b1220;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  .prov.sel{stroke:#fff;stroke-width:2.5}
+  .prov.target{stroke:var(--gold2);stroke-width:2.5;stroke-dasharray:5 3}
+  .sea{stroke:#7fa6d9;stroke-width:1.6;stroke-dasharray:2 4;vector-effect:non-scaling-stroke;fill:none;opacity:.85}
+  .lbl{fill:rgba(255,255,255,.85);paint-order:stroke;stroke:rgba(0,0,0,.65);font-weight:700;text-anchor:middle;pointer-events:none}
+  .lbl.c{fill:rgba(255,255,255,.6);letter-spacing:.12em}
+  .modes{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .modes::-webkit-scrollbar{display:none}
+  .modes button{flex-shrink:0;background:rgba(15,20,32,.88);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:5px 11px;font-size:12px;cursor:pointer}
+  .modes button.on{background:var(--gold);color:#2a1d05;border-color:var(--gold);font-weight:700}
+  .zoom{position:absolute;right:8px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+  .zoom button{width:38px;height:38px;border-radius:10px;background:rgba(15,20,32,.92);border:1px solid var(--line);color:var(--text);font-size:18px;cursor:pointer}
+  .legend{position:absolute;left:8px;bottom:12px;background:rgba(15,20,32,.92);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11px;color:#c3cbda;max-width:calc(100% - 70px)}
+  .legend span{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle}
+  .legend span:first-child{margin-left:0}
+  .hint{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1d05;font-weight:700;font-size:12px;padding:6px 12px;border-radius:14px;display:none;white-space:nowrap;z-index:4}
+
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+         padding:8px 14px 16px;transform:translateY(105%);transition:transform .25s ease;max-height:80%;overflow-y:auto;z-index:5;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+  .sheet.open{transform:none}
+  .grab{width:40px;height:4px;border-radius:2px;background:#3a4560;margin:0 auto 10px}
+  .sh-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sh-head h3{font-size:17px}
+  .sh-head .sub{color:var(--muted);font-size:12px}
+  .x{margin-left:auto;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1}
+  .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+  .bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+  .bar .l{display:flex;justify-content:space-between;font-size:11px;color:#c3cbda;margin-bottom:4px}
+  .bar .b{height:6px;background:#2a3348;border-radius:3px;overflow:hidden}
+  .bar .b i{display:block;height:100%}
+  .info{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:2px 10px;margin-bottom:12px}
+  .info .row{padding:7px 0}
+  .lbl2{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 6px;display:flex;justify-content:space-between}
+  .lbl2 span{text-transform:none;letter-spacing:0;color:#c3cbda}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .seg button{flex:1;background:none;border:0;border-right:1px solid var(--line);color:var(--muted);padding:8px 0;font-size:11px;cursor:pointer}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--gold);color:#2a1d05;font-weight:700}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:13px;cursor:pointer;text-align:left}
+  .btn small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .btn.gold{background:linear-gradient(var(--gold2),var(--gold));color:#2a1d05;border:0;font-weight:700;text-align:center}
+  .btn.red{border-color:#6b2a27;background:#2a1716}
+  .btn.green{border-color:#2d6b48;background:#15281e}
+  .btn.wide{grid-column:1/-1}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .note{color:var(--muted);font-size:12px;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.45}
+  .q{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+  .q .p{margin-left:auto;font-size:12px;color:var(--gold2)}
+  .mini{height:4px;background:#2a3348;border-radius:2px;overflow:hidden;margin-top:5px}
+  .mini i{display:block;height:100%;background:var(--gold)}
+  .pick{display:none;margin-bottom:10px}
+  .pick.open{display:block}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .card h4{font-size:13px;color:var(--gold2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .card h4 .r{margin-left:auto;color:var(--muted);font-weight:400;font-size:12px}
+  .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #222b3f;font-size:13px}
+  .row:last-child{border-bottom:0}
+  .row .v{margin-left:auto;font-weight:700;text-align:right}
+  .row .m{color:var(--muted);font-size:12px}
+  .sq{width:12px;height:12px;border-radius:3px;flex-shrink:0;display:inline-block}
+  .slider{width:100%;accent-color:var(--gold)}
+  .split{display:flex;justify-content:space-between;font-size:12px;color:#c3cbda;margin-top:4px;gap:8px}
+  .warn{display:flex;gap:9px;align-items:stretch;padding:7px 0;border-bottom:1px solid #222b3f;font-size:13px;line-height:1.4}
+  .warn:last-child{border-bottom:0}
+  .warn i{width:4px;border-radius:2px;flex-shrink:0}
+  .prog{height:8px;background:#2a3348;border-radius:4px;overflow:hidden;margin:4px 0 2px}
+  .prog i{display:block;height:100%;background:var(--gold)}
+
+  .tech{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+  .tech-h{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .tech-h .t{font-weight:700}
+  .tech-h .e{color:var(--muted);font-size:11px;margin-top:2px}
+  .pips{display:flex;gap:3px;margin-left:auto;flex-shrink:0}
+  .pips i{width:10px;height:10px;border-radius:3px;background:#2a3348;border:1px solid #3a4560}
+  .pips i.f{background:var(--gold);border-color:var(--gold)}
+  .pips i.p{background:repeating-linear-gradient(45deg,var(--gold) 0 2px,transparent 2px 4px);border-color:var(--gold)}
+  .subs{margin-top:8px;padding-top:6px;border-top:1px solid #222b3f;display:none}
+  .tech.open .subs{display:block}
+  .sub-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px}
+  .research{background:linear-gradient(135deg,#2b2412,#1f283c);border:1px solid #5a4a22}
+  .qbtn{background:#2a3348;border:1px solid var(--line);color:var(--text);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:13px}
+
+  .nb{padding:9px 0;border-bottom:1px solid #222b3f;cursor:pointer}
+  .nb:last-child{border-bottom:0}
+  .nb .h{display:flex;align-items:center;gap:8px}
+  .nb .m{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .nb .m b{color:#c3cbda;font-weight:600}
+  select{width:100%;background:#2a3348;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+  .ratio{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:end}
+  .ratio .arrow{text-align:center;color:var(--gold2);padding-bottom:9px;font-weight:700}
+  .big{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .big b{font-size:16px}
+  .stepper{display:flex;align-items:center;gap:6px}
+
+  .slot{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;margin-bottom:6px}
+  .slot.empty{border-style:dashed;color:var(--muted);justify-content:center}
+  .slot .m{color:var(--muted);font-size:11px}
+  .slot .t{margin-left:auto;font-size:12px;color:var(--gold2);white-space:nowrap}
+  .op{padding:9px 0;border-bottom:1px solid #222b3f}
+  .op:last-child{border-bottom:0}
+  .op .m{color:var(--muted);font-size:12px;margin-top:2px}
+  .tag{display:inline-block;font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;letter-spacing:.03em;vertical-align:middle}
+
+  .modal{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .modal.open{display:flex}
+  .modal .box{background:var(--panel);border:1px solid #5a4a22;border-radius:16px;padding:16px;width:100%;max-height:88%;overflow:auto}
+  .modal h3{color:var(--gold2);margin-bottom:2px}
+  .rep{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #222b3f;font-size:13px;line-height:1.4;align-items:flex-start}
+  .toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-size:12px;display:none;z-index:20;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="top">
+    <div class="top-row">
+      <svg width="30" height="20" viewBox="0 0 30 20" style="border-radius:3px;flex-shrink:0"><rect width="30" height="20" fill="#c8102e"/><circle cx="11" cy="10" r="5.2" fill="#fff"/><circle cx="12.4" cy="10" r="4.2" fill="#c8102e"/><polygon points="17.5,10 15.2,10.8 16.6,8.8 16.6,11.2 15.2,9.2" fill="#fff"/></svg>
+      <div><div class="country">Türkiye</div><div class="date" id="date">Ocak 2000</div></div>
+      <div class="grow"></div>
+      <button class="endturn" id="endturn">Turu Bitir</button>
+    </div>
+    <div class="stats4">
+      <button class="sbtn" id="b-gold"><span id="ic-gold"></span><div><div class="l">Altın</div><div class="v" id="v-gold"></div></div></button>
+      <button class="sbtn" id="b-pop"><span id="ic-pop"></span><div><div class="l">Nüfus</div><div class="v" id="v-pop"></div></div></button>
+      <button class="sbtn" id="b-army"><span id="ic-army"></span><div><div class="l">Ordu</div><div class="v" id="v-army"></div></div></button>
+      <button class="sbtn" id="b-energy"><span id="ic-energy"></span><div><div class="l">Enerji</div><div class="v" id="v-energy"></div></div></button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="screen active" id="s-map">
+      <svg id="map"><g id="world"></g><g id="links"></g><g id="over"></g></svg>
+      <div class="modes" id="modes"></div>
+      <div class="hint" id="hint"></div>
+      <div class="legend" id="legend"></div>
+      <div class="zoom"><button id="zin">+</button><button id="zout">−</button></div>
+      <div class="sheet" id="sheet"></div>
+    </div>
+    <div class="screen" id="s-country"></div>
+    <div class="screen" id="s-tech"></div>
+    <div class="screen" id="s-trade"></div>
+    <div class="screen" id="s-intel"></div>
+    <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="nav" id="nav"></div>
+</div>
+
+<aside class="notes" id="notes"></aside>
+
+<script src="harita-verisi.js"></script>
+<script>
+/* ================= SİMGELER (emoji yok) ================= */
+const IC = {
+  gold:'<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#d9b25f" stroke="#8a6a20"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#8a6a20"/></svg>',
+  pop:'<svg class="i" viewBox="0 0 16 16" fill="#9fb4d8"><circle cx="5.5" cy="5" r="2.5"/><circle cx="11" cy="5.5" r="2"/><path d="M1 14c0-3 2-5 4.5-5S10 11 10 14z"/><path d="M8.5 14c.2-2.6 1.4-4.2 2.6-4.2 1.8 0 3.4 1.6 3.4 4.2z"/></svg>',
+  army:'<svg class="i" viewBox="0 0 16 16"><path d="M8 1l6 2.5v4C14 11 11.5 14 8 15 4.5 14 2 11 2 7.5v-4z" fill="#c9764a" stroke="#6d3a1f"/><path d="M5 6l3 3 3-3" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+  energy:'<svg class="i" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4l-1 6 7-8.5H9z" fill="#f2d04a" stroke="#8d7412" stroke-linejoin="round"/></svg>',
+};
+const NAVI = {
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  country:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 20h18"/></svg>',
+  tech:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/></svg>',
+  intel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>',
+};
+['gold','pop','army','energy'].forEach(k=>document.getElementById('ic-'+k).innerHTML=IC[k]);
+
+/* ================= KURALLAR (taslak değerler) ================= */
+const RES = { // takas değeri (sabit oranlar bundan çıkar)
+  'Gıda':3,'Enerji':4,'Kömür':5,'İnşaat Malzemeleri':6,'Demir':8,'Doğalgaz':8,'Petrol':10,'Platin':24,'Zümrüt':30,'Elmas':36,'Çip':42,'Nadir Element':45,'Mücevher':48,'Pırlanta':54 };
+const RCOL = {'Gıda':'#7fb34a','Enerji':'#f2d04a','Kömür':'#55483d','İnşaat Malzemeleri':'#b08a5a','Demir':'#8f9aa8','Doğalgaz':'#5fb6d6','Petrol':'#3b3b3b','Platin':'#d7dbe2','Zümrüt':'#2fae6a','Elmas':'#a8e3ff','Çip':'#4c7be0','Nadir Element':'#b35fd6','Mücevher':'#3ccf8e','Pırlanta':'#ffd9f2'};
+const R = Math.round; // bütün kaynak sayıları tam sayıdır, en yakına yuvarlanır
+const TAX = [['Sıfır',0,+10],['Az',5,+5],['Orta',10,0],['Çok',20,-10],['Aşırı',30,-25]];             // ad, kişi başı altın (milyon kişi başına), mutluluk
+const DRAFT = [['Yok',0,0],['Gönüllü',0.5,0],['Zorunlu',1,-5],['Toplama',3,-12],['Seferberlik',5,-25]]; // ad, nüfusun %'si (hedef), mutluluk
+const GOV = { 'Nötr':{tax:1,draft:1,hap:0,slot:0}, 'Demokrasi':{tax:.7,draft:.2,hap:+15,slot:1}, 'Otoriter':{tax:1.3,draft:2,hap:-15,slot:0} };
+let gov = 'Nötr', govLock = 0;
+const FOOD = [0,3,7,13,19,26,34,43,53,64,76];   // tarım/hayvancılık seviyesine göre gıda
+const MINE = [0,2,4,7,11,16];                    // maden/tesis seviyesine göre üretim
+// bina: en yüksek seviye, seviye başına tur, inşaat malz., bakım/tur, gereken kaynak
+const BUILD = {
+  'Tarım Arazisi':{max:10,tur:5,malz:20,bakim:2,not:l=>`${FOOD[l]} gıda/tur`},
+  'Hayvancılık Çiftliği':{max:10,tur:5,malz:20,bakim:2,not:l=>`${FOOD[l]} gıda/tur`},
+  'Taş Ocağı':{max:5,tur:5,malz:15,bakim:2,need:'İnşaat Malzemeleri',not:l=>`${MINE[l]} inşaat malz./tur`},
+  'Kömür Madeni':{max:5,tur:5,malz:25,bakim:3,need:'Kömür',not:l=>`${MINE[l]} kömür/tur`},
+  'Demir Madeni':{max:5,tur:5,malz:25,bakim:3,need:'Demir',not:l=>`${MINE[l]} demir/tur`},
+  'Platin Madeni':{max:5,tur:5,malz:30,bakim:4,need:'Platin',not:l=>`${MINE[l]} platin/tur`},
+  'Zümrüt Madeni':{max:5,tur:5,malz:30,bakim:4,need:'Zümrüt',not:l=>`${MINE[l]} zümrüt/tur`},
+  'Elmas Madeni':{max:5,tur:5,malz:30,bakim:4,need:'Elmas',not:l=>`${MINE[l]} elmas/tur`},
+  'Nadir Element Madeni':{max:5,tur:5,malz:40,bakim:5,need:'Nadir Element',not:l=>`${MINE[l]} nadir element/tur`},
+  'Petrol Rafinerisi':{max:5,tur:5,malz:35,bakim:4,need:'Petrol',not:l=>`${MINE[l]} petrol/tur`},
+  'Doğalgaz Tesisi':{max:5,tur:5,malz:30,bakim:3,need:'Doğalgaz',not:l=>`${MINE[l]} doğalgaz/tur`},
+  'Çip Fabrikası':{max:5,tur:5,malz:40,bakim:6,need:'Platin',not:l=>`${l} platin → ${l} çip/tur`},
+  'Pırlanta Atölyesi':{max:5,tur:5,malz:40,bakim:6,need:'Elmas',not:l=>`${l} elmas → ${l} pırlanta/tur`},
+  'Mücevher Atölyesi':{max:5,tur:5,malz:40,bakim:6,need:'Zümrüt',not:l=>`${l} zümrüt → ${l} mücevher/tur`},
+  'Hastane':{max:1,tur:5,malz:50,bakim:8,not:()=>'mutluluk +%10, nüfus artışı +%5'},
+  'Eğitim ve Araştırma Binası':{max:1,tur:10,malz:80,bakim:10,not:()=>'+1 araştırma yuvası'},
+  'Savunma Kalesi':{max:5,tur:5,malz:40,bakim:5,not:l=>`savunma +%${l * 15}`},
+  'Polis Karakolu':{max:5,tur:5,malz:20,bakim:3,not:l=>`güvenlik seviyesi ${l} · geri alınamaz`},
+};
+const lv = (p, b) => p.build[b] || 0;
+const inQueue = (p, b) => p.queue.filter(q => q[0] === b).length;
+const foodProd = p => FOOD[lv(p,'Tarım Arazisi')] + FOOD[lv(p,'Hayvancılık Çiftliği')];
+const foodUse = p => R(p.pop);                     // her 1 milyon kişi 1 gıda/tur
+const taxIncome = p => R(p.pop * TAX[p.tax][1] * GOV[gov].tax);
+const draftTarget = p => R(p.pop * 1000 * DRAFT[p.draft][1] * GOV[gov].draft / 100); // bin asker
+const upkeep = p => Object.entries(p.build).reduce((s, [b, l]) => s + BUILD[b].bakim * l, 0);
+const BOT_TYPES = { // savaş eğilimi × ticaret eğilimi = 6 tip
+  'Greece':['Savunmacı','Ticaret seven'],'Bulgaria':['Dengeli','Ticaret seven'],'Georgia':['Savunmacı','Ticaret istemeyen'],
+  'Iran':['Saldırgan','Ticaret istemeyen'],'Iraq':['Dengeli','Ticaret istemeyen'],'Russia':['Saldırgan','Ticaret seven'],
+  'Egypt':['Dengeli','Ticaret seven'],'Saudi Arabia':['Savunmacı','Ticaret seven'],'Ukraine':['Savunmacı','Ticaret istemeyen'],'Azerbaijan':['Saldırgan','Ticaret seven'] };
+
+/* ================= OYUN DURUMU (örnek) ================= */
+const M = window.MAP, P = M.provinces, ME = 'Turkey';
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const CCOL = {}; Object.keys(M.countries).forEach(c => CCOL[c] = `hsl(${hue(c)},${28 + hue(c+'s') % 18}%,${38 + hue(c+'l') % 14}%)`);
+CCOL['Turkey'] = '#b8433a'; CCOL['REB'] = '#7a7f88';
+// Doğal kaynak listesinde gıda yok: gıda her eyalette tarım/hayvancılık binasıyla üretilir. En fazla 3 kaynak.
+const RKEYS = ['Kömür','Kömür','İnşaat Malzemeleri','İnşaat Malzemeleri','Demir','Demir','Petrol','Doğalgaz','Platin','Zümrüt','Elmas','Nadir Element'];
+P.forEach(p => {
+  p.owner = p.c; p.orig = p.c; p.cul = M.countries[p.c].culture;
+  p.pop = +(Math.max(0.2, Math.sqrt(p.area) * 0.35 * (0.4 + rnd()))).toFixed(1);
+  const n = 1 + Math.floor(rnd() * 3); p.res = []; while (p.res.length < n) { const r = RKEYS[Math.floor(rnd() * RKEYS.length)]; if (!p.res.includes(r)) p.res.push(r); }
+  p.loy = 90 + R(rnd() * 10); p.hap = 50 + R(rnd() * 35); p.reb = R(rnd() * 20);
+  p.build = {'Tarım Arazisi':3}; p.queue = []; p.tax = 2; p.draft = 1; p.energy = true; p.policy = null;
+});
+const byName = n => P.find(p => p.name === n);
+const TRP = { batı: byName('Batı Türkiye'), orta: byName('Orta Türkiye'), doğu: byName('Doğu Türkiye') };
+Object.assign(TRP.batı, {pop:32.4,res:['İnşaat Malzemeleri','Platin','Kömür'],tax:2,draft:1,hap:72,reb:8,
+  build:{'Tarım Arazisi':7,'Hayvancılık Çiftliği':4,'Taş Ocağı':2,'Platin Madeni':1,'Çip Fabrikası':1,'Eğitim ve Araştırma Binası':1,'Hastane':1,'Polis Karakolu':2}});
+Object.assign(TRP.orta, {pop:19.8,res:['Demir','Kömür'],tax:2,draft:2,hap:66,reb:11,capital:true,
+  build:{'Tarım Arazisi':5,'Demir Madeni':2,'Kömür Madeni':1,'Savunma Kalesi':1,'Polis Karakolu':2},queue:[['Eğitim ve Araştırma Binası',1,6]]});
+Object.assign(TRP.doğu, {pop:12.1,res:['Petrol','Doğalgaz','Demir'],tax:1,draft:2,hap:51,reb:27,energy:false,
+  build:{'Hayvancılık Çiftliği':4,'Petrol Rafinerisi':1,'Doğalgaz Tesisi':1,'Polis Karakolu':1}});
+const SY = byName('Suriye');
+Object.assign(SY, {owner:ME,loy:14,hap:31,reb:64,tax:1,draft:0,policy:'Hoşgörü',res:['Petrol','Doğalgaz'],energy:false,pop:16.2,
+  build:{'Tarım Arazisi':2,'Polis Karakolu':1},queue:[['Polis Karakolu',2,3]]});
+const WAR = new Set(['Syria']); const CB = new Map([['Iraq',3]]); // savaşta olunan ülkeler, casus belli geri sayımı
+const AUTO = byName('Kuzeybatı Irak'); if (AUTO) Object.assign(AUTO, {owner:'REB',loy:0,hap:20,reb:0});
+const mine = () => P.filter(p => p.owner === ME);
+const totalPop = () => mine().reduce((a, p) => a + p.pop, 0);
+const status = p => p.reb > 55 ? 'red' : p.reb > 25 ? 'yellow' : 'green';
+const STC = {green:'#4caf7a',yellow:'#e2b93b',red:'#e0554d'};
+const heat = v => { const t = Math.max(0, Math.min(1, v / 100)); return `rgb(${Math.round(224 - 148 * t)},${Math.round(85 + 90 * t)},${Math.round(77 + 45 * t)})`; };
+const cname = c => c === 'REB' ? 'Özerk bölge' : M.countries[c].tr;
+
+// ordular: [id, eyalet, bin asker, sahip]
+let ARMIES = [];
+const addArmy = (prov, n, owner) => prov && ARMIES.push({ id: ARMIES.length + 1, p: prov.id, n, owner });
+addArmy(TRP.orta, 80, ME); addArmy(TRP.doğu, 60, ME); addArmy(SY, 40, ME);
+[['Kuzeybatı İran',90,'Iran'],['Yunanistan',45,'Greece'],['Bulgaristan',30,'Bulgaria'],['Güneydoğu Irak',35,'Iraq'],['Gürcistan',15,'Georgia']].forEach(([n,s,o]) => addArmy(byName(n), s, o));
+const myArmy = () => ARMIES.filter(a => a.owner === ME).reduce((s, a) => s + a.n, 0);
+// her eyaletin askere aldığı (bin) — hedefe kadar farkın 1/10'u; örnekte eyaletin mevcut asker payı ordu toplamından paylaştırılır
+const recruits = () => { const tot = totalPop(), army = myArmy(); return mine().reduce((s, p) => s + Math.max(0, R((draftTarget(p) - army * p.pop / tot) / 10)), 0); };
+let oilToArmy = 60; // petrolün % kaçı orduya
+const oilPenalty = () => ({ power: Math.round(50 * (1 - oilToArmy / 100)), turns: 1 + Math.round(2 * (1 - oilToArmy / 100)) });
+const pNeed = p => 4 + Object.keys(p.build).length * 2;   // eyaletin enerji ihtiyacı
+const energyHave = () => 30 + R(42 * (1 - oilToArmy / 100));
+const energyUsed = () => mine().filter(p => p.energy).reduce((s, p) => s + pNeed(p), 0);
+const slots = () => 1 + GOV[gov].slot + mine().filter(p => lv(p, 'Eğitim ve Araştırma Binası')).length;
+function refreshTop() {
+  { const net = mine().reduce((s, p) => s + taxIncome(p) - upkeep(p), 0) + 66 - R(myArmy() * 1.5) - 12; document.getElementById('v-gold').innerHTML = `1.240 <span class="d ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${net}</span>`; }
+  document.getElementById('v-pop').textContent = totalPop().toFixed(1).replace('.', ',') + ' M';
+  document.getElementById('v-army').textContent = myArmy() + 'B';
+  const u = energyUsed(), h = energyHave();
+  document.getElementById('v-energy').innerHTML = `<span class="${u > h ? 'neg' : ''}">${u}/${h}</span>`;
+}
+
+/* ================= HARİTA ================= */
+const svg = document.getElementById('map'), world = document.getElementById('world'), links = document.getElementById('links'), over = document.getElementById('over');
+let mode = 'siyasi', overlay = null, selected = null, moving = null, orders = [];
+const MODES = [['siyasi','Siyasi'],['bag','Bağlılık'],['isyan','İsyan riski'],['kaynak','Kaynak'],['kultur','Kültür'],['enerji','Enerji'],['nufus','Nüfus']];
+const CULC = {}; [...new Set(Object.values(M.countries).map(c => c.culture))].forEach((c, i) => CULC[c] = `hsl(${(i * 47) % 360},45%,48%)`);
+function fill(p) {
+  const own = p.owner === ME;
+  switch (mode) {
+    case 'bag': return own ? heat(p.loy) : '#2e3546';
+    case 'isyan': return own ? heat(100 - p.reb) : '#2e3546';
+    case 'kaynak': return p.res ? RCOL[p.res[0]] : '#444';
+    case 'kultur': return CULC[p.cul];
+    case 'enerji': return own ? (p.energy ? '#3f9e68' : '#c2483f') : '#2e3546';
+    case 'nufus': return own ? '#b8433a' : '#2e3546';
+    default: {
+      const base = CCOL[p.owner];
+      return p.owner === 'REB' ? base : base;
+    }
+  }
+}
+// eyalet yolları bir kez oluşturulur, sonra sadece renk değişir
+world.innerHTML = P.map(p => `<path class="prov" data-id="${p.id}" d="${p.d}"/>`).join('');
+const PATHS = [...world.children];
+function paint() {
+  PATHS.forEach((el, i) => {
+    const p = P[i];
+    el.setAttribute('fill', fill(p));
+    el.classList.toggle('sel', selected === p);
+    el.classList.toggle('target', !!(moving && M.adj[moving.p].includes(p.id)));
+  });
+  links.innerHTML = M.sea.map(([a, b]) => `<line class="sea" x1="${P[a].cx}" y1="${P[a].cy}" x2="${P[b].cx}" y2="${P[b].cy}"/>`).join('');
+  drawOver(); legend(); refreshTop();
+}
+function drawOver() {
+  const sc = svg.clientWidth / vb.w; let s = '';
+  // isimler
+  const countryArea = {}; P.forEach(p => countryArea[p.owner] = (countryArea[p.owner] || 0) + p.area);
+  const biggest = {}; P.forEach(p => { if (!biggest[p.owner] || p.area > biggest[p.owner].area) biggest[p.owner] = p; });
+  P.forEach(p => {
+    if (!inView(p)) return;
+    const size = Math.sqrt(p.area) * sc;
+    const fs = 10.5 / sc;
+    if (mode === 'nufus' && p.owner === ME) {
+      s += `<text class="lbl" x="${p.cx}" y="${p.cy + fs * .4}" font-size="${fs * 1.6}" stroke-width="${3 / sc}">%${Math.round(p.pop / totalPop() * 100)}</text>`; return;
+    }
+    if (size > 75) s += `<text class="lbl" x="${p.cx}" y="${p.cy + fs * 1.6}" font-size="${fs}" stroke-width="${2.5 / sc}">${p.name}</text>`;
+    else if (biggest[p.owner] === p && Math.sqrt(countryArea[p.owner]) * sc > 60) s += `<text class="lbl c" x="${p.cx}" y="${p.cy}" font-size="${fs}" stroke-width="${2.5 / sc}">${cname(p.owner).toLocaleUpperCase('tr')}</text>`;
+    if (mode === 'kaynak' && size > 40) s += `<text class="lbl" x="${p.cx}" y="${p.cy - fs * .3}" font-size="${fs * .9}" stroke-width="${2.5 / sc}">${p.res.join(' · ')}</text>`;
+    if (mode === 'siyasi' && p.owner === ME) s += `<circle cx="${p.cx}" cy="${p.cy}" r="${4.5 / sc}" fill="${STC[status(p)]}" stroke="#000" stroke-width="${1 / sc}"/>`;
+    if (p.capital && mode === 'siyasi') s += `<rect x="${p.cx - 4 / sc}" y="${p.cy - 4 / sc}" width="${8 / sc}" height="${8 / sc}" fill="#f0cf86" stroke="#000" stroke-width="${1 / sc}" transform="rotate(45 ${p.cx} ${p.cy})"/>`;
+    if (p.owner === 'REB') s += `<text class="lbl" x="${p.cx}" y="${p.cy}" font-size="${fs}" stroke-width="${2.5 / sc}">ÖZERK</text>`;
+  });
+  // ordular
+  ARMIES.forEach(a => {
+    const p = P[a.p]; if (!inView(p)) return;
+    const own = a.owner === ME, hl = overlay === 'ordu';
+    if (overlay === 'ordu' && !own) return;
+    const same = ARMIES.filter(b => b.p === a.p); const k = same.indexOf(a);
+    const w = 34 / sc, h = 17 / sc, x = p.cx - w / 2 + k * (w + 3 / sc) - (same.length - 1) * (w + 3 / sc) / 2, y = p.cy - 30 / sc;
+    s += `<g class="army" data-a="${a.id}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${4 / sc}" fill="${own ? '#f0cf86' : '#1b2232'}" stroke="${hl ? '#fff' : '#000'}" stroke-width="${(hl ? 2 : 1) / sc}"/>
+      <text x="${x + w / 2}" y="${y + h * .72}" font-size="${10.5 / sc}" font-weight="800" text-anchor="middle" fill="${own ? '#2a1d05' : '#fff'}" pointer-events="none">${a.n}B</text></g>`;
+  });
+  // hareket emirleri
+  orders.forEach(o => { const a = P[o.from], b = P[o.to];
+    s += `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="#f0cf86" stroke-width="${3 / sc}" stroke-dasharray="${6 / sc} ${3 / sc}"/><circle cx="${b.cx}" cy="${b.cy}" r="${5 / sc}" fill="#f0cf86"/>`; });
+  over.innerHTML = s;
+}
+function legend() {
+  const L = document.getElementById('legend'); const dot = (c, t) => `<span style="background:${c}"></span>${t}`;
+  L.innerHTML = {
+    siyasi: dot('#4caf7a','İyi') + dot('#e2b93b','Dikkat') + dot('#e0554d','İsyan riski') + '<span style="background:none;border:1px dashed #7fa6d9;border-radius:0;width:14px;height:0"></span>Deniz geçişi',
+    bag: 'Bağlılık: ' + dot(heat(0),'düşük') + dot(heat(100),'yüksek'),
+    isyan: 'İsyan riski: ' + dot(heat(100),'düşük') + dot(heat(0),'yüksek'),
+    kaynak: 'Rengi ana kaynağı gösterir; yakınlaşınca isimler çıkar',
+    kultur: 'Kültür grupları · ' + Object.keys(CULC).slice(0, 4).map(k => dot(CULC[k], k)).join(''),
+    enerji: dot('#3f9e68','Enerjisi var') + dot('#c2483f','Enerjisi yok') + ' · eyalete dokunup aç/kapat',
+    nufus: 'Ülke nüfusunun eyaletlere dağılımı',
+  }[mode];
+}
+const modesEl = document.getElementById('modes');
+function renderModes() { modesEl.innerHTML = MODES.map(([k, v]) => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${v}</button>`).join(''); }
+modesEl.onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+function setMode(m) { mode = m; renderModes(); paint();
+  document.getElementById('b-pop').classList.toggle('on', m === 'nufus'); document.getElementById('b-energy').classList.toggle('on', m === 'enerji'); }
+
+/* kaydırma, yakınlaştırma, iki parmakla yakınlaştırma */
+let vb = { x: 0, y: 0, w: 200, h: 300 };
+const setVB = () => { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); };
+const inView = p => p.cx > vb.x - 60 && p.cx < vb.x + vb.w + 60 && p.cy > vb.y - 60 && p.cy < vb.y + vb.h + 60;
+function fitAspect() { vb.h = vb.w * svg.clientHeight / svg.clientWidth; }
+function zoom(f, cx, cy) {
+  cx = cx ?? vb.x + vb.w / 2; cy = cy ?? vb.y + vb.h / 2;
+  const nw = Math.min(M.W, Math.max(40, vb.w * f)), k = nw / vb.w;
+  vb.x = cx - (cx - vb.x) * k; vb.y = cy - (cy - vb.y) * k; vb.w = nw; vb.h *= k; setVB(); drawOver();
+}
+function focusOn(ps, pad = 1.6) {
+  const xs = ps.map(p => p.cx), ys = ps.map(p => p.cy);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  vb.w = Math.max(70, (Math.max(...xs) - Math.min(...xs)) * pad + 25); fitAspect(); vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; setVB(); drawOver();
+}
+document.getElementById('zin').onclick = () => zoom(.7);
+document.getElementById('zout').onclick = () => zoom(1.43);
+const ptrs = new Map(); let drag = null, pinch = null;
+const toMap = (x, y) => { const r = svg.getBoundingClientRect(); return [vb.x + (x - r.left) / r.width * vb.w, vb.y + (y - r.top) / r.height * vb.h]; };
+svg.addEventListener('pointerdown', e => {
+  svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, moved: false, target: e.target };
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: vb.w }; drag = null; }
+});
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const c = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoom((pinch.w * pinch.d / d) / vb.w, c[0], c[1]); return; }
+  if (!drag) return; const sc = vb.w / svg.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+  if (drag.moved) { vb.x = drag.vx - dx * sc; vb.y = drag.vy - dy * sc; setVB(); }
+});
+svg.addEventListener('pointerup', e => {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+  const d = drag; drag = null; if (!d) return;
+  if (d.moved) { drawOver(); return; }
+  const g = d.target.closest && d.target.closest('.army');
+  if (g) { tapArmy(ARMIES.find(a => a.id === +g.dataset.a)); return; }
+  const el = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset && x.dataset.id);
+  if (el) tap(P[+el.dataset.id]);
+});
+svg.addEventListener('wheel', e => { e.preventDefault(); const c = toMap(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.15 : .87, c[0], c[1]); }, { passive: false });
+window.addEventListener('resize', () => { fitAspect(); setVB(); drawOver(); });
+
+/* ================= EYALET PANELİ ================= */
+const sheet = document.getElementById('sheet');
+const hint = t => { const h = document.getElementById('hint'); h.textContent = t || ''; h.style.display = t ? 'block' : 'none'; };
+function tap(p) {
+  if (moving) {
+    const a = moving; moving = null; hint();
+    if (!M.adj[a.p].includes(p.id)) { toast('Sadece komşu eyalete yürünebilir'); paint(); return; }
+    const c = p.owner;
+    if (c !== ME && c !== 'REB' && !WAR.has(c)) { warPrompt(a, p); paint(); return; }   // savaşta değilsek önce seçim
+    giveOrder(a, p); return;
+  }
+  if (mode === 'enerji' && p.owner === ME) { p.energy = !p.energy; toast(`${p.name}: enerji ${p.energy ? 'sağlandı' : 'kesildi'}`); paint(); return; }
+  selected = p; paint();
+  if (p.owner === ME) ownSheet(p); else foreignSheet(p);
+  sheet.classList.add('open');
+}
+function giveOrder(a, p) { orders = orders.filter(o => o.army !== a.id); orders.push({ army: a.id, from: a.p, to: p.id });
+  toast(`${a.n}B asker: ${P[a.p].name} → ${p.name} · ${oilPenalty().turns} tur`); paint(); }
+function warPrompt(a, p) {
+  const c = p.owner, cb = CB.get(c);
+  modal(`<h3>${cname(c)} ile savaşta değilsin</h3><div class="date" style="margin-bottom:10px">${a.n}B asker ${P[a.p].name} → ${p.name}</div>
+    ${cb != null ? `<div class="note">Bu ülkeye savaş bahanen hazırlanıyor: <b>${cb} tur</b> sonra savaş açabilirsin.</div>` : ''}
+    <button class="btn" style="width:100%;margin-bottom:8px" ${cb != null ? 'disabled' : ''} onclick="CB.set('${c}',5);closeModal();toast('Savaş bahanesi üretiliyor · 5 tur sonra savaş açılabilir')">Savaş bahanesi üret<small>5 tur bekler · mutluluk az düşer · ${cname(c)} bunu görür</small></button>
+    <button class="btn red" style="width:100%" onclick="WAR.add('${c}');CB.delete('${c}');closeModal();giveOrder(ARMIES.find(x=>x.id===${a.id}),P[${p.id}]);toast('${cname(c)} ile sürpriz savaş başladı · mutluluk -15')">Sürpriz savaş aç<small>Ordu hemen yürür · mutluluk çok düşer · ticaret anlaşmaları biter</small></button>`, 'Vazgeç');
+}
+function closeSheet() { sheet.classList.remove('open'); selected = null; paint(); }
+const bar = (l, v, good = true) => `<div class="bar"><div class="l"><span>${l}</span><b>%${v}</b></div><div class="b"><i style="width:${v}%;background:${heat(good ? v : 100 - v)}"></i></div></div>`;
+const sqr = c => `<span class="sq" style="background:${c}"></span>`;
+function ownSheet(p) {
+  const conq = p.orig !== ME, army = ARMIES.filter(a => a.owner === ME && a.p === p.id);
+  const tax = TAX[p.tax], dr = DRAFT[p.draft], need = pNeed(p);
+  const fp = foodProd(p), fu = foodUse(p), kar = lv(p, 'Polis Karakolu');
+  const blds = Object.entries(p.build).filter(([b]) => b !== 'Polis Karakolu');
+  const next = b => lv(p, b) + inQueue(p, b) + 1;          // sıraya eklenince ulaşılacak seviye
+  sheet.innerHTML = `<div class="grab"></div>
+  <div class="sh-head"><div class="dot" style="background:${STC[status(p)]}"></div>
+    <div><h3>${p.name}${p.capital ? ' <span class="tag" style="background:#f0cf86;color:#2a1d05">BAŞKENT</span>' : ''}</h3>
+    <div class="sub">${conq ? 'Fethedilmiş · eski sahibi ' + cname(p.orig) : 'Çekirdek toprak'}</div></div>
+    <button class="x" onclick="closeSheet()">×</button></div>
+  <div class="bars">${bar('Bağlılık', p.loy)}${bar('Mutluluk', p.hap)}${bar('İsyan riski', p.reb, false)}</div>
+  <div class="info">
+    <div class="row"><span class="m">Nüfus</span><span class="v">${p.pop.toFixed(1).replace('.', ',')} M <span class="mut" style="font-weight:400">· ülke nüfusunda payı %${R(p.pop / totalPop() * 100)}</span></span></div>
+    <div class="row"><span class="m">Kaynak</span><span class="v">${p.res.map(r => sqr(RCOL[r]) + ' ' + r).join(' &nbsp;')}</span></div>
+    <div class="row"><span class="m">Kültür</span><span class="v">${p.cul}${conq && p.cul !== 'Türk' ? ' <span class="mut" style="font-weight:400">· farklı kültür, asimilasyon ×1</span>' : ''}</span></div>
+    <div class="row"><span class="m">Gıda</span><span class="v">üretim ${fp} · tüketim ${fu} <span class="${fp - fu >= 0 ? 'pos' : 'neg'}">(${fp - fu >= 0 ? '+' : ''}${fp - fu})</span></span></div>
+    <div class="row"><span class="m">Polis karakolu</span><span class="v">${kar ? 'Seviye ' + kar : 'Yok'}</span></div>
+    <div class="row"><span class="m">Binalar</span><span class="v">${blds.length ? blds.map(([b, l]) => `${b}${BUILD[b].max > 1 ? ' <span class="mut" style="font-weight:400">Sv ' + l + '</span>' : ''}`).join('<br>') : '<span class="mut">Yok</span>'}</span></div>
+    <div class="row"><span class="m">Bakım</span><span class="v">${upkeep(p)} altın/tur</span></div>
+    <div class="row"><span class="m">Enerji</span><span class="v">${p.energy ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'} <span class="mut" style="font-weight:400">· ihtiyaç ${need}</span></span></div>
+    ${army.length ? `<div class="row"><span class="m">Ordu</span><span class="v">${army.map(a => a.n + 'B').join(' + ')}</span></div>` : ''}
+  </div>
+
+  <div class="lbl2">Vergi <span>kişi başı ${R(tax[1] * GOV[gov].tax)} → ${taxIncome(p) ? '+' + taxIncome(p) + ' altın/tur' : 'gelir yok'} · mutluluk ${tax[2] > 0 ? '+' : ''}${tax[2]}</span></div>
+  <div class="seg" data-k="tax">${TAX.map((t, i) => `<button class="${i === p.tax ? 'on' : ''}" data-v="${i}">${t[0]}</button>`).join('')}</div>
+  <div class="lbl2">Askere alma <span>${dr[1] ? 'nüfusun %' + +(dr[1] * GOV[gov].draft).toFixed(1) + '\'i → hedef ' + draftTarget(p) + 'B' : 'asker alınmaz'} · mutluluk ${dr[2]}</span></div>
+  <div class="seg" data-k="draft">${DRAFT.map((t, i) => `<button class="${i === p.draft ? 'on' : ''}" data-v="${i}">${t[0]}</button>`).join('')}</div>
+  ${conq ? `<div class="lbl2">Asimilasyon politikası</div>
+  <div class="seg" data-k="policy">${['Hoşgörü','Baskı','İskân'].map(x => `<button class="${p.policy === x ? 'on' : ''}" data-v="${x}">${x}</button>`).join('')}</div>` : ''}
+
+  <div class="lbl2">Üretim sırası <span>${p.queue.length ? 'aynı anda 1 inşaat · ' + p.queue.length + ' iş' : 'boş'}</span></div>
+  ${p.queue.map((q, i) => `<div class="q"><div style="flex:1">${q[0]} <span class="mut">Sv ${q[1]}</span>${i === 0 ? `<div class="mini"><i style="width:${(BUILD[q[0]].tur - q[2]) / BUILD[q[0]].tur * 100}%"></i></div>` : ''}</div><span class="p">${i === 0 ? q[2] + ' tur' : 'sırada'}</span></div>`).join('')}
+  <div class="pick" id="pick">${Object.entries(BUILD).filter(([n]) => n !== 'Polis Karakolu').map(([n, b]) => {
+    const has = !b.need || p.res.includes(b.need), l = next(n), ok = has && l <= b.max;
+    if (!has) return '';
+    return `<button class="btn" style="width:100%;margin-bottom:6px" ${ok ? '' : 'disabled'} data-b="${n}">${n} ${b.max > 1 ? (ok ? '→ Sv ' + l : '· en yüksek seviye') : (ok ? '' : '· zaten var')}
+      <small>${ok ? `${b.malz * l} İnşaat Malz. hemen · ${b.tur} tur · bakım +${b.bakim} altın/tur · ${b.not(l)}` : ''}</small></button>`; }).join('')}
+    <div class="note" style="margin:0">Madenler ve fabrikalar sadece eyalette ilgili kaynak varsa listelenir.</div></div>
+
+  <div class="acts">
+    <button class="btn" id="addb">Sıraya bina ekle<small>İnşaat malzemesiyle</small></button>
+    <button class="btn" onclick="karakol()" ${next('Polis Karakolu') > 5 ? 'disabled' : ''}>Karakol → Sv ${Math.min(5, next('Polis Karakolu'))}<small>${next('Polis Karakolu') > 5 ? 'En yüksek seviye' : BUILD['Polis Karakolu'].malz * next('Polis Karakolu') + ' İnşaat Malz. · 5 tur · geri alınamaz'}</small></button>
+    <button class="btn ${p.energy ? 'red' : 'green'}" onclick="toggleEnergy()">${p.energy ? 'Enerjiyi kes' : 'Enerji sağla'}<small>${need} birim enerji</small></button>
+    <button class="btn" onclick="armyHere()" ${army.length ? '' : 'disabled'}>Ordu<small>${army.length ? 'Yürüt veya böl' : 'Burada ordu yok'}</small></button>
+  </div>`;
+  sheet.querySelectorAll('.seg').forEach(s => s.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    const k = s.dataset.k; p[k] = k === 'policy' ? b.dataset.v : +b.dataset.v; ownSheet(p); });
+  document.getElementById('addb').onclick = () => document.getElementById('pick').classList.toggle('open');
+  sheet.querySelectorAll('[data-b]').forEach(b => b.onclick = () => enqueue(p, b.dataset.b));
+}
+function enqueue(p, b) { const l = lv(p, b) + inQueue(p, b) + 1; p.queue.push([b, l, BUILD[b].tur]);
+  toast(`${b} Sv ${l} sıraya eklendi · ${BUILD[b].malz * l} İnşaat Malz. harcandı`); ownSheet(p); }
+function karakol() { enqueue(selected, 'Polis Karakolu'); }
+function toggleEnergy() { selected.energy = !selected.energy; ownSheet(selected); paint(); }
+function armyHere() { const a = ARMIES.find(x => x.owner === ME && x.p === selected.id); if (a) armySheet(a); }
+function tapArmy(a) { if (a.owner !== ME) { tap(P[a.p]); return; } selected = P[a.p]; paint(); armySheet(a); sheet.classList.add('open'); }
+function armySheet(a) {
+  const pen = oilPenalty();
+  sheet.innerHTML = `<div class="grab"></div>
+  <div class="sh-head">${IC.army}<div><h3>Ordu ${a.id} · ${a.n}B asker</h3><div class="sub">${P[a.p].name}</div></div><button class="x" onclick="closeSheet()">×</button></div>
+  <div class="note">Petrolün <b>%${oilToArmy}</b>'i orduya gidiyor → güç <b class="${pen.power ? 'neg' : 'pos'}">-%${pen.power}</b>, bir eyaletten diğerine <b>${pen.turns} tur</b>. Bunu Ülke sekmesindeki petrol dağılımından değiştirebilirsin.</div>
+  <div class="lbl2">Orduyu böl <span>en az 10B / parça</span></div>
+  ${a.n >= 20 ? `<input type="range" class="slider" id="spl" min="10" max="${a.n - 10}" step="5" value="${Math.round(a.n / 2 / 5) * 5}">
+  <div class="split"><span>Kalan: <b id="sp1"></b></span><span>Yeni ordu: <b id="sp2"></b></span></div>
+  <button class="btn" style="width:100%;margin:8px 0 12px" id="dosplit">Böl</button>` : '<div class="note">20B altındaki ordu bölünemez.</div>'}
+  <div class="acts"><button class="btn gold wide" onclick="startMove(${a.id})">Yürüt<small style="color:#5a4210">Komşu eyalete dokun</small></button></div>`;
+  const s = document.getElementById('spl'); if (s) { const upd = () => { document.getElementById('sp1').textContent = (a.n - s.value) + 'B'; document.getElementById('sp2').textContent = s.value + 'B'; }; s.oninput = upd; upd();
+    document.getElementById('dosplit').onclick = () => { const n = +s.value; a.n -= n; ARMIES.push({ id: Math.max(...ARMIES.map(x => x.id)) + 1, p: a.p, n, owner: ME }); toast(`Ordu bölündü: ${a.n}B + ${n}B`); armySheet(a); paint(); }; }
+}
+function startMove(id) { moving = ARMIES.find(a => a.id === id); sheet.classList.remove('open'); hint('Hedef komşu eyalete dokun'); paint(); }
+function foreignSheet(p) {
+  if (p.owner === 'REB') {
+    sheet.innerHTML = `<div class="grab"></div><div class="sh-head"><div class="dot" style="background:#7a7f88"></div><div><h3>${p.name}</h3><div class="sub">Özerk bölge · isyanla bağımsızlaştı</div></div><button class="x" onclick="closeSheet()">×</button></div>
+    <div class="note">Komşu eyaletlerin mutluluğunu düşürüyor; isyan riski yayılıyor. Fethedilirse bağlılık %0'dan başlar.</div>
+    <div class="info"><div class="row"><span class="m">Kültür</span><span class="v">${p.cul}</span></div><div class="row"><span class="m">Kaynak</span><span class="v">${p.res.join(', ')}</span></div></div>`; return;
+  }
+  const c = p.owner, bot = BOT_TYPES[c], myI = 2, theirI = { Iran: 4, Russia: 4, Greece: 2, Saudi: 2 }[c] ?? 1, diff = myI - theirI;
+  const army = ARMIES.filter(a => a.owner === c).reduce((s, a) => s + a.n, 0);
+  const lock = (need, l, v) => `<div class="row"><span class="m">${l}</span><span class="v">${diff >= need ? v : '<span class="mut">Gizli</span>'}</span></div>`;
+  const neigh = isNeighbor(c);
+  sheet.innerHTML = `<div class="grab"></div>
+  <div class="sh-head"><span class="sq" style="background:${CCOL[c]};width:24px;height:16px"></span>
+    <div><h3>${cname(c)}</h3><div class="sub">${bot ? 'Bot · ' + bot.join(' · ') : 'Pasif ülke (bot değil)'} · ${p.name}</div></div><button class="x" onclick="closeSheet()">×</button></div>
+  <div class="note">İstihbarat farkı <b>${diff > 0 ? '+' : ''}${diff}</b> (sen ${myI} · onlar ${theirI}).${diff < 1 ? ' Daha fazlası için İstihbarat dalını yükselt.' : ''}</div>
+  <div class="info">
+    <div class="row"><span class="m">Kültür</span><span class="v">${M.countries[c].culture}</span></div>
+    <div class="row"><span class="m">Eyalet sayısı</span><span class="v">${P.filter(q => q.owner === c).length}</span></div>
+    ${lock(-1, 'Ordu', diff >= 0 ? army + 'B' : '~' + Math.max(10, Math.round(army / 20) * 20) + 'B')}
+    ${lock(0, 'Kaynak stokları', 'Petrol 120 · Demir 40')}
+    ${lock(1, 'Teknoloji · Mutluluk', 'Askerî 3 · %58')}
+    ${lock(2, 'Ajan faaliyetleri', '2 görev')}
+  </div>
+  <div class="acts">
+    ${WAR.has(c) ? '<div class="note wide" style="grid-column:1/-1;margin:0">Bu ülkeyle savaştasın.</div>' : `
+    <button class="btn" onclick="CB.set('${c}',5);foreignSheet(P[${p.id}]);toast('Savaş bahanesi üretiliyor · 5 tur')" ${neigh && !CB.has(c) ? '' : 'disabled'}>Savaş bahanesi üret<small>${CB.has(c) ? CB.get(c) + ' tur kaldı' : '5 tur bekler · az mutsuzluk'}</small></button>
+    <button class="btn red" onclick="WAR.add('${c}');CB.delete('${c}');foreignSheet(P[${p.id}]);toast('Sürpriz savaş başladı')" ${neigh ? '' : 'disabled'}>Sürpriz savaş aç<small>Hemen · çok mutsuzluk</small></button>`}
+    <button class="btn wide" onclick="goTrade('${c}')" ${neigh ? '' : 'disabled'}>Ticaret teklif et${neigh ? '' : '<small>Sadece komşularla</small>'}</button>
+  </div>`;
+}
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2600); }
+
+/* ================= ÜST ÇUBUK DÜĞMELERİ ================= */
+function modal(html, close = 'Kapat') { document.getElementById('modalBox').innerHTML = html + `<button class="btn ${close === 'Kapat' ? 'gold' : ''}" style="width:100%;margin-top:12px;text-align:center" onclick="closeModal()">${close}</button>`; document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('b-gold').onclick = () => {
+  const taxRows = mine().map(p => [p.name + ' vergisi (' + TAX[p.tax][0] + ')', taxIncome(p)]);
+  const inc = [...taxRows, ['Ticaret: Gürcistan (düzenli)', 24], ['Çip satışı', 42]];
+  const kar = mine().reduce((s, p) => s + BUILD['Polis Karakolu'].bakim * lv(p, 'Polis Karakolu'), 0);
+  const exp = [['Ordu bakımı (' + myArmy() + 'B)', R(myArmy() * 1.5)], ['Karakol bakımı', kar],
+    ['Bina bakımı', mine().reduce((s, p) => s + upkeep(p), 0) - kar], ['Ticaret ödemesi: Bulgaristan', 12]];
+  const si = inc.reduce((s, r) => s + r[1], 0), se = exp.reduce((s, r) => s + r[1], 0);
+  modal(`<h3>Altın</h3><div class="date">Stok 1.240 · tur başına <b class="${si - se >= 0 ? 'pos' : 'neg'}">${si - se >= 0 ? '+' : ''}${si - se}</b></div>
+   <div class="card" style="margin-top:10px"><h4>Gelirler <span class="r pos">+${si}</span></h4>${inc.map(r => `<div class="row"><span>${r[0]}</span><span class="v pos">+${r[1]}</span></div>`).join('')}</div>
+   <div class="card"><h4>Giderler <span class="r neg">-${se}</span></h4>${exp.map(r => `<div class="row"><span>${r[0]}</span><span class="v neg">-${r[1]}</span></div>`).join('')}</div>
+   <div class="note">Altın eksiye düşerse açık kadar değerdeki kaynaklar yok olur.</div>`);
+};
+let prevMode = 'siyasi';
+document.getElementById('b-pop').onclick = () => { go('map'); if (mode === 'nufus') setMode(prevMode); else { prevMode = mode; setMode('nufus'); } };
+document.getElementById('b-energy').onclick = () => { go('map'); if (mode === 'enerji') setMode(prevMode); else { prevMode = mode; setMode('enerji'); } };
+document.getElementById('b-army').onclick = () => {
+  go('map');
+  if (overlay === 'ordu') { overlay = null; document.getElementById('b-army').classList.remove('on'); closeSheet(); return; }
+  overlay = 'ordu'; document.getElementById('b-army').classList.add('on');
+  const mineA = ARMIES.filter(a => a.owner === ME); focusOn(mineA.map(a => P[a.p]), 2.2); paint();
+  sheet.innerHTML = `<div class="grab"></div><div class="sh-head">${IC.army}<div><h3>Ordularım · ${myArmy()}B</h3><div class="sub">Yeni askerler başkentte (${P.find(p => p.capital).name}) toplanır</div></div><button class="x" onclick="document.getElementById('b-army').click()">×</button></div>
+   ${mineA.map(a => `<div class="q" style="cursor:pointer" onclick="tapArmy(ARMIES.find(x=>x.id===${a.id}))"><b>Ordu ${a.id}</b><span class="mut">${P[a.p].name}</span><span class="p">${a.n}B ›</span></div>`).join('')}
+   <div class="note" style="margin-top:8px">Bu tur katılacak: <b>+${recruits()}B</b>. Her eyalet, askere alma hedefine kadar her tur aradaki farkın onda birini askere alır; askere alınanlar nüfustan düşer ve savaş dışında ölmez.</div>`;
+  sheet.classList.add('open');
+};
+
+/* ================= ÜLKE ================= */
+const STOCK = {'Gıda':[180,null],'İnşaat Malzemeleri':[90,4],'Kömür':[30,2],'Demir':[65,4],'Doğalgaz':[20,2],'Petrol':[42,-6],'Platin':[6,1],'Zümrüt':[0,0],'Elmas':[0,0],'Nadir Element':[2,0],'Çip':[3,1],'Mücevher':[0,0],'Pırlanta':[0,0]};
+function renderCountry() {
+  const my = mine(), share = Math.round(my.length / P.length * 100), avg = Math.round(my.reduce((a, p) => a + p.loy, 0) / my.length);
+  const risky = my.filter(p => status(p) === 'red'); const u = energyUsed(), h = energyHave(), pen = oilPenalty();
+  const off = my.filter(p => !p.energy);
+  document.getElementById('s-country').innerHTML = `
+  <div class="card"><h4>Zafer ilerlemesi <span class="r">Normal oyun</span></h4>
+    <div class="split"><span>Dünya eyaletleri</span><b>%${share} / %50</b></div><div class="prog"><i style="width:${share * 2}%"></i></div>
+    <div class="split" style="margin-top:8px"><span>Ortalama bağlılık</span><b>%${avg} / %50</b></div><div class="prog"><i style="width:${Math.min(100, avg * 2)}%;background:var(--green)"></i></div>
+  </div>
+  <div class="card"><h4>Uyarılar <span class="r">${risky.length + 2}</span></h4>
+    ${risky.map(p => `<div class="warn"><i style="background:var(--red)"></i><span><b>${p.name}</b>: isyan riski %${p.reb}. Karakol seviyesini artır ya da Baskı politikasına geç.</span></div>`).join('')}
+    <div class="warn"><i style="background:var(--yellow)"></i><span><b>Petrol</b> her tur 6 azalıyor; 7 tur sonra biter. Biterse ordu %50 güç kaybeder ve 3 turda yürür.</span></div>
+    <div class="warn"><i style="background:var(--yellow)"></i><span><b>Enerji:</b> ${off.length} eyalette enerji yok (${off.map(p => p.name).join(', ')}). Buralardaki binalar ve fabrikalar yavaş çalışıyor.${u > h ? ' Ayrıca dağıtılan enerji üretimi aşıyor.' : ''}</span></div>
+  </div>
+  <div class="card"><h4>Ülke durumu</h4>
+    <div class="row"><span>Refah</span><span class="v">%62</span></div>
+    <div class="row"><span>Gıda</span><span class="v">${(() => { const f = my.reduce((s, p) => s + foodProd(p) - foodUse(p), 0); return `<span class="${f >= 0 ? 'pos' : 'neg'}">${f >= 0 ? '+' : ''}${f}/tur</span> <span class="mut" style="font-weight:400;font-size:12px">üretim ${my.reduce((s, p) => s + foodProd(p), 0)} · tüketim ${my.reduce((s, p) => s + foodUse(p), 0)}</span>`; })()}</span></div>
+    <div class="row"><span>Mutluluk</span><span class="v">%64 <span class="neg" style="font-weight:400;font-size:12px">savaş -3</span></span></div>
+    <div class="row"><span>Nüfus</span><span class="v">${totalPop().toFixed(1).replace('.', ',')} M</span></div>
+    <div class="row"><span>Ordu</span><span class="v">${myArmy()}B</span></div>
+  </div>
+  <div class="card"><h4>Kaynaklar <span class="r">stok · tur başına</span></h4>
+    ${Object.entries(STOCK).map(([n, [v, d]]) => [n, [v, d ?? my.reduce((s, p) => s + foodProd(p) - foodUse(p), 0)]]).map(([n, [v, d]]) => `<div class="row">${sqr(RCOL[n])}<span>${n}</span><span class="v">${v}</span><span class="m" style="width:34px;text-align:right">${d > 0 ? '<span class=pos>+' + d + '</span>' : d < 0 ? '<span class=neg>' + d + '</span>' : '0'}</span></div>`).join('')}
+    <div class="note" style="margin:8px 0 0">Çip ve pırlanta, fabrikası olan ve hammaddesi bulunan eyaletlerde her tur kendiliğinden üretilir.</div>
+  </div>
+  <div class="card"><h4>Petrol dağılımı</h4>
+    <input type="range" class="slider" id="oil" min="0" max="100" step="5" value="${oilToArmy}">
+    <div class="split"><span>Orduya <b>%${oilToArmy}</b></span><span>Enerjiye <b>%${100 - oilToArmy}</b></span></div>
+    <div class="split" style="margin-top:8px"><span>Ordu: güç <b class="${pen.power ? 'neg' : 'pos'}">-%${pen.power}</b> · hareket <b>${pen.turns} tur</b></span><span>Enerji: <b>${u}/${h}</b></span></div>
+  </div>
+  <div class="card"><h4>Yönetim</h4>
+    <div class="seg" id="govseg">${['Demokrasi','Nötr','Otoriter'].map(x => `<button class="${x === gov ? 'on' : ''}" data-g="${x}" ${govLock && x !== gov ? 'disabled style="opacity:.4"' : ''}>${x}</button>`).join('')}</div>
+    <div class="note" style="margin:0 0 6px">${govLock ? `Yönetim <b>${govLock} tur</b> daha değiştirilemez.` : 'Herkes Nötr başlar. Seçim yapınca 10 tur değiştirilemez.'}<br>
+      <b>Demokrasi:</b> vergi ×0,7 · askere alma ×0,2 · mutluluk +15 · +1 araştırma yuvası<br><b>Otoriter:</b> vergi ×1,3 · askere alma ×2 · mutluluk -15</div>
+    <div class="row"><span>Propaganda</span><span class="m">savaş mutsuzluğu -%30</span><span class="v">40 altın/tur</span></div>
+  </div>
+  <div class="card"><h4>Kimlik</h4>
+    <div class="row"><span>Köprü Millet</span><span class="m" style="margin-left:auto">Komşu eyaletlerde asimilasyon +%30</span></div>
+    <div class="row"><span>Türk kültürü</span><span class="m" style="margin-left:auto">Türk eyaletlerinde asimilasyon +%25</span></div>
+  </div>
+  <div class="card"><h4>Savaşlar</h4>
+    ${[...WAR].map(c => `<div class="row">${sqr(CCOL[c])} ${cname(c)} ile savaş<span class="v neg">sürüyor</span></div>`).join('')}
+    ${[...CB].map(([c, t]) => `<div class="row">${sqr(CCOL[c])} ${cname(c)}: savaş bahanesi<span class="v" style="color:var(--yellow)">${t ? t + ' tur kaldı' : 'hazır'}</span></div>`).join('')}
+  </div>`;
+  document.getElementById('oil').oninput = e => { oilToArmy = +e.target.value; renderCountry(); refreshTop(); };
+  document.getElementById('govseg').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || b.dataset.g === gov) return;
+    modal(`<h3>${b.dataset.g} seçilsin mi?</h3><div class="note" style="margin-top:8px">Seçimden sonra <b>10 tur</b> boyunca yönetim değiştirilemez.</div>
+      <button class="btn gold" style="width:100%" onclick="gov='${b.dataset.g}';govLock=10;closeModal();renderCountry()">Evet, ${b.dataset.g}</button>`, 'Vazgeç'); };
+}
+
+/* ================= TEKNOLOJİ ================= */
+const TECH = [
+  ['Askerî',2,'Saldırı ve savunma +%10, kale süresi ve ordu bakımı -%10'],
+  ['İstihbarat',2,'+1 ajan yuvası, bilgi görme ve koruma +1'],
+  ['Kaynak',null,'Alt dal başına üretim +%10 · seviye başına 5 tur',[['Gıda',2],['Doğalgaz',1],['Platin',1],['Zümrüt',0],['Elmas',0],['Nadir Element',0],['Petrol',1],['Demir',2],['İnşaat Malzemeleri',1]]],
+  ['Sanayi',1,'Demir verimi +%10, petrol tüketimi -%10, inşaat -%10, fabrika +%10'],
+  ['Refah',null,'Her seviye refah +%25 ve alt dal bonusu',[['Cep Telefonu',1],['Bilgisayar',0],['Yemek Tabletleri',2],['Hastane Ekipmanı',0]]],
+  ['Eğitim',1,'Araştırma hızı +%25'],
+  ['İç Güvenlik',1,'Karakol, propaganda, isyan bastırma ve asimilasyon +%25'],
+];
+let RQ = [['Askerî 3',10,4],['Kaynak: Petrol 2',5,5],['İç Güvenlik 2',10,10],['Refah: Bilgisayar 1',10,10]]; // [ad, toplam tur, kalan]
+const pips = (n, prog) => '<span class="pips">' + [0,1,2,3,4].map(i => `<i class="${i < n ? 'f' : (prog && i === n ? 'p' : '')}"></i>`).join('') + '</span>';
+function renderTech() {
+  const ns = slots(), edu = mine().filter(p => lv(p, 'Eğitim ve Araştırma Binası')).length;
+  const building = mine().filter(p => inQueue(p, 'Eğitim ve Araştırma Binası'));
+  document.getElementById('s-tech').innerHTML = `
+  <div class="card research"><h4>Araştırma yuvaları <span class="r">${ns} yuva</span></h4>
+    ${RQ.slice(0, ns).map((r, i) => `<div class="slot"><div style="flex:1"><b>${r[0]}</b><div class="mini"><i style="width:${(r[1] - r[2]) / r[1] * 100}%"></i></div></div><span class="t">${r[2]} tur</span></div>`).join('')}
+    <div class="note" style="margin:6px 0 0">1 temel yuva${gov === "Demokrasi" ? " + 1 demokrasi" : ""} + ${edu} Eğitim ve Araştırma Binası (eyalet başına en fazla 1, yapımı 10 tur).${building.length ? ' Yapımda: ' + building.map(p => p.name).join(', ') + '.' : ''}</div>
+  </div>
+  <div class="card"><h4>Araştırma sırası <span class="r">yuva boşalınca sıradaki başlar</span></h4>
+    ${RQ.slice(ns).map((r, i) => `<div class="row"><b style="width:18px">${i + 1}.</b><span>${r[0]}</span><span class="m">${r[1]} tur</span>
+      <span style="margin-left:auto;display:flex;gap:4px"><button class="qbtn" onclick="mvq(${i + ns},-1)">↑</button><button class="qbtn" onclick="mvq(${i + ns},1)">↓</button><button class="qbtn" onclick="rmq(${i + ns})">×</button></span></div>`).join('') || '<div class="mut" style="font-size:12px">Sıra boş. Aşağıdan araştırma ekle.</div>'}
+  </div>
+  ${TECH.map(t => `<div class="tech"><div class="tech-h"><div><div class="t">${t[0]}</div><div class="e">${t[2]}</div></div>
+     ${t[1] != null ? pips(t[1], RQ.some(r => r[0].startsWith(t[0] + ' '))) : `<span class="mut" style="margin-left:auto;font-size:12px;white-space:nowrap">${t[3].length} alt dal</span>`}</div>
+     <div class="subs">${t[3] ? t[3].map(s => `<div class="sub-row"><span>${s[0]}</span>${pips(s[1])}<button class="btn sm" onclick="addq('${t[0]}: ${s[0]} ${s[1] + 1}',${t[0] === 'Kaynak' ? 5 : 10})">Sıraya ekle</button></div>`).join('')
+       : `<button class="btn gold" style="width:100%;margin-top:4px" onclick="addq('${t[0]} ${t[1] + 1}',10)">Sıraya ekle · ${t[0]} ${t[1] + 1} · 10 tur${t[1] + 1 >= 4 ? ' · nadir element' : ''}</button>`}</div></div>`).join('')}`;
+  document.querySelectorAll('#s-tech .tech-h').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+}
+function addq(n, t) { if (RQ.some(r => r[0] === n)) { toast('Zaten sırada'); return; } RQ.push([n, t, t]); toast(n + ' sıraya eklendi'); renderTech(); }
+function mvq(i, d) { const j = i + d; if (j < slots() || j >= RQ.length) return; [RQ[i], RQ[j]] = [RQ[j], RQ[i]]; renderTech(); }
+function rmq(i) { RQ.splice(i, 1); renderTech(); }
+
+/* ================= TİCARET ================= */
+function neighborCountries() { const s = new Set(); mine().forEach(p => M.adj[p.id].forEach(i => { const o = P[i].owner; if (o !== ME && o !== 'REB') s.add(o); })); return [...s]; }
+const isNeighbor = c => neighborCountries().includes(c);
+const WANTS = c => { const ks = Object.keys(RES).filter(k => k !== 'Enerji'); const h = hue(c); return { want: [ks[h % ks.length], ks[(h >> 2) % ks.length]], give: [ks[(h >> 3) % ks.length], ks[(h >> 4) % ks.length]] }; };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+let partner = null, gRes = 'Gıda', tRes = 'Petrol', mult = 2, regular = true;
+const DEALS = [['Georgia','İnşaat Malzemeleri',4,'Gıda',8],['Bulgaria','Doğalgaz',3,'Gıda',8]];
+function renderTrade() {
+  const nb = neighborCountries(); if (!partner || !nb.includes(partner)) partner = nb.find(c => c !== 'Syria') || nb[0];
+  const war = c => c === 'Syria';
+  const g = gcd(RES[gRes], RES[tRes]); const giveU = RES[tRes] / g, takeU = RES[gRes] / g; // oran: giveU gRes = takeU tRes
+  document.getElementById('s-trade').innerHTML = `
+  <div class="card"><h4>Komşular <span class="r">kara + deniz geçişi · fetihle değişir</span></h4>
+    ${nb.map(c => { const w = WANTS(c), b = BOT_TYPES[c];
+      return `<div class="nb" data-c="${c}" style="${war(c) ? 'opacity:.45' : ''}"><div class="h">${sqr(CCOL[c])}<b>${cname(c)}</b>
+      ${c === partner ? '<span class="tag" style="background:var(--gold);color:#2a1d05">SEÇİLİ</span>' : ''}${war(c) ? '<span class="tag" style="background:#6b2a27;color:#fff">SAVAŞTA</span>' : ''}
+      <span class="mut" style="margin-left:auto;font-size:11px">${b ? b[1] : 'Pasif'}</span></div>
+      <div class="m"><b>Talep ettikleri:</b> ${w.want.join(', ')}<br><b>Verebildikleri:</b> ${w.give.join(', ')}</div></div>`; }).join('')}
+  </div>
+  <div class="card"><h4>Teklif · ${cname(partner)}</h4>
+    <div class="seg"><button class="${!regular ? 'on' : ''}" id="once">Tek seferlik</button><button class="${regular ? 'on' : ''}" id="reg">Düzenli (her tur)</button></div>
+    <div class="ratio">
+      <div><div class="lbl2">Verdiğin</div><select id="gsel">${Object.keys(RES).map(k => `<option ${k === gRes ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      <div class="arrow">→</div>
+      <div><div class="lbl2">Aldığın</div><select id="tsel">${Object.keys(RES).map(k => `<option ${k === tRes ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+    </div>
+    <div class="note" style="margin:10px 0 0">Sabit oran: <b>${giveU} ${gRes} = ${takeU} ${tRes}</b></div>
+    <div class="big"><div><b>${giveU * mult} ${gRes}</b> <span class="mut">→</span> <b>${takeU * mult} ${tRes}</b><div class="mut" style="font-size:11px">${regular ? 'her tur, savaş çıkana ya da iptal edilene kadar' : 'tek sefer'}</div></div>
+      <div class="stepper"><button class="qbtn" id="mm">−</button><b>×${mult}</b><button class="qbtn" id="mp">+</button></div></div>
+    <button class="btn gold" style="width:100%;margin-top:10px" ${gRes === tRes ? 'disabled' : ''} onclick="toast('Teklif gönderildi · ${cname(partner)} sonraki turda yanıtlar')">Teklifi gönder</button>
+  </div>
+  <div class="card"><h4>Düzenli anlaşmalar <span class="r">savaşta otomatik biter</span></h4>
+    ${DEALS.map((d, i) => `<div class="row">${sqr(CCOL[d[0]])}<span>${cname(d[0])}: ${d[2]} ${d[1]} → ${d[4]} ${d[3]}</span><button class="btn sm" style="margin-left:auto" onclick="DEALS.splice(${i},1);renderTrade()">İptal</button></div>`).join('') || '<div class="mut" style="font-size:12px">Anlaşma yok.</div>'}
+  </div>`;
+  const S = document.getElementById('s-trade');
+  S.querySelectorAll('.nb').forEach(n => n.onclick = () => { if (war(n.dataset.c)) { toast('Savaştaki ülkeyle ticaret yapılamaz'); return; } partner = n.dataset.c; renderTrade(); });
+  document.getElementById('gsel').onchange = e => { gRes = e.target.value; renderTrade(); };
+  document.getElementById('tsel').onchange = e => { tRes = e.target.value; renderTrade(); };
+  document.getElementById('mm').onclick = () => { mult = Math.max(1, mult - 1); renderTrade(); };
+  document.getElementById('mp').onclick = () => { mult++; renderTrade(); };
+  document.getElementById('once').onclick = () => { regular = false; renderTrade(); };
+  document.getElementById('reg').onclick = () => { regular = true; renderTrade(); };
+}
+function goTrade(c) { partner = c; closeSheet(); go('trade'); }
+
+/* ================= İSTİHBARAT ================= */
+function renderIntel() {
+  const nb = neighborCountries();
+  document.getElementById('s-intel').innerHTML = `
+  <div class="card"><h4>Ajan yuvaları <span class="r">İstihbarat 2 · 2/2 dolu</span></h4>
+    <div class="slot"><span class="tag" style="background:#2d6b48;color:#fff">KORUMA</span><div><b>CounterSpy</b><div class="m">Suriye · bağlılık, mutluluk ve güvenlik artar</div></div><span class="t">3 tur</span></div>
+    <div class="slot"><span class="tag" style="background:#6b2a27;color:#fff">SALDIRI</span><div><b>Karışıklık çıkar</b><div class="m">Güneydoğu Irak · isyan riski artar</div></div><span class="t">5 tur</span></div>
+    <div class="slot empty">3. yuva İstihbarat 3 ile açılır</div>
+  </div>
+  <div class="card"><h4>Yeni görev</h4>
+    <div class="op"><b>CounterSpy</b><div class="m">Kendi eyaletine. Asimilasyon, mutluluk ve güvenlik artar; rakip ajanları engeller.</div></div>
+    <div class="op"><b>Karışıklık çıkar</b><div class="m">Rakip eyalete. Mutluluk ve güvenlik düşer, isyan riski artar.</div></div>
+    <div class="op"><b>Teknoloji çal</b><div class="m">Rakip ülkeye. Senden ileride olduğu bir seviyeyi kazanırsın.</div></div>
+    <div class="note" style="margin:8px 0 0">Başarı: senin seviyen − hedefin seviyesi − hedefteki CounterSpy. Cep Telefonu teknolojisi görev süresini kısaltır.</div>
+  </div>
+  <div class="card"><h4>Komşularda görünürlük</h4>
+    ${nb.map(c => { const t = { Iran: 4, Russia: 4, Greece: 2 }[c] ?? 1, d = 2 - t; const lv = d <= -2 ? 'Sadece temel bilgi' : d === -1 ? 'Yaklaşık ordu' : d === 0 ? 'Ordu ve stoklar' : d === 1 ? '+ Teknoloji, mutluluk' : '+ Ajan faaliyetleri';
+      return `<div class="row">${sqr(CCOL[c])}${cname(c)}<span class="m" style="margin-left:auto">${lv}</span><b style="width:28px;text-align:right" class="${d < 0 ? 'neg' : 'pos'}">${d > 0 ? '+' : ''}${d}</b></div>`; }).join('')}
+  </div>
+  <div class="card"><h4>Yakalanan operasyonlar</h4>
+    <div class="warn"><i style="background:var(--red)"></i><span><b>İran</b> ajanı <b>Doğu Türkiye</b>'de karışıklık çıkarırken yakalandı (4. tur).</span></div>
+    <div class="warn"><i style="background:var(--muted)"></i><span>Kaynağı bilinmeyen sabotaj: <b>Suriye</b> mutluluk -6 (3. tur).</span></div>
+  </div>`;
+}
+
+/* ================= TUR SONU ================= */
+let turn = 1; const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+document.getElementById('endturn').onclick = () => {
+  turn++; const m = MONTHS[(turn - 1) % 12], y = 2000 + Math.floor((turn - 1) / 12);
+  document.getElementById('date').textContent = `${m} ${y}`;
+  orders.forEach(o => { const a = ARMIES.find(x => x.id === o.army); if (a && oilPenalty().turns === 1) a.p = o.to; }); orders = [];
+  const cap = P.find(p => p.capital), gain = recruits();
+  // askere alınanlar nüfustan düşer (bin kişi → milyon)
+  { const tot = totalPop(); mine().forEach(p => { const r = Math.max(0, R((draftTarget(p) - myArmy() * p.pop / tot) / 10)); p.pop = +(p.pop - r / 1000).toFixed(2); }); }
+  const capArmy = ARMIES.find(a => a.owner === ME && a.p === cap.id); if (capArmy) capArmy.n += gain; else addArmy(cap, gain, ME);
+  const done = [];
+  mine().forEach(p => { const q = p.queue[0]; if (!q) return; q[2]--; if (q[2] <= 0) { p.build[q[0]] = q[1]; p.queue.shift(); done.push(`${p.name}: ${q[0]} Sv ${q[1]}`); } }); // eyalette aynı anda 1 inşaat
+  RQ.forEach((r, i) => { if (i < slots()) r[2] = Math.max(0, r[2] - 1); });
+  if (govLock) govLock--; for (const [c, t] of CB) CB.set(c, Math.max(0, t - 1));
+  const food = mine().reduce((s, p) => s + foodProd(p) - foodUse(p), 0);
+  paint();
+  const tag = (t, c) => `<span class="tag" style="background:${c};color:#fff">${t}</span>`;
+  modal(`<h3>Tur raporu</h3><div class="date">${m} ${y}</div>
+    <div class="rep">${tag('ALTIN', '#8a6a20')}<span>Gelir <b class="pos">+${mine().reduce((s, p) => s + taxIncome(p), 0) + 66}</b> · gider <b class="neg">-${R(myArmy() * 1.5) + mine().reduce((s, p) => s + upkeep(p), 0) + 12}</b></span></div>
+    <div class="rep">${tag('GIDA', '#4f7a2a')}<span>Üretim − tüketim: <b class="${food >= 0 ? 'pos' : 'neg'}">${food >= 0 ? '+' : ''}${food}</b>${food < 0 ? ' · gıda biterse nüfus azalmaya başlar' : ''}</span></div>
+    <div class="rep">${tag('ORDU', '#6d3a1f')}<span>Başkentte <b>+${gain}B</b> yeni asker toplandı (nüfustan düştü).</span></div>
+    ${done.map(d => `<div class="rep">${tag('İNŞAAT', '#5a4a22')}<span>${d} tamamlandı.</span></div>`).join('')}
+    <div class="rep">${tag('İSYAN', '#6b2a27')}<span><b>Suriye</b>'de isyan riski %64. Karakol seviyesini artırmazsan eyalet özerk olabilir.</span></div>
+    <div class="rep">${tag('AJAN', '#2b3f6b')}<span>İran ajanı Doğu Türkiye'de yakalandı.</span></div>
+    <div class="rep">${tag('DÜNYA', '#3a4560')}<span>İran ile Irak arasında savaş başladı.</span></div>
+    <div class="rep">${tag('BİLİM', '#2d6b48')}<span>${RQ[0][0]} araştırmasına <b>${RQ[0][2]} tur</b> kaldı.</span></div>`);
+};
+
+/* ================= SEKMELER + AÇIKLAMA ================= */
+const TABS = [['map','Harita'],['country','Ülke'],['tech','Teknoloji'],['trade','Ticaret'],['intel','İstihbarat']];
+document.getElementById('nav').innerHTML = TABS.map(([k, v]) => `<button data-s="${k}">${NAVI[k]}${v}${k === 'country' ? '<span class="badge" id="wb"></span>' : ''}</button>`).join('');
+const NOTES = {
+  map: `<h2>Harita</h2><p>Oyun kendi ülkene yakınlaşmış açılır; uzaklaşınca bütün dünya görünür. Sürükle, tekerlek ya da iki parmakla yakınlaştır.</p>
+   <ul><li><b>Kendi eyaletine dokun:</b> Bağlılık, Mutluluk, İsyan riski; nüfus payı, kaynak, kültür, karakol, binalar, enerji. Altında vergi, askere alma, asimilasyon politikası, üretim sırası ve eylemler.</li>
+   <li><b>Karakol</b> anında kurulur, geri alınamaz. <b>Binalar</b> üretim sırasına girer.</li>
+   <li><b>Ordu rozetine dokun:</b> böl (en az 10B) ya da yürüt. Yürütürken komşu eyaletler çerçevelenir.</li>
+   <li><b>Yabancı eyalet:</b> bot tipi, istihbarata göre bilgiler, casus belli, sürpriz savaş, ticaret.</li>
+   <li>Noktalı mavi çizgiler <b>deniz geçişleri</b>: kara bağlantısı gibi çalışır.</li></ul>
+   <p class="mut">Eyalet bölümü otomatik yapıldı (360 eyalet; küçük ada ülkeleri dahil). Gerçek oyunda elle düzenlenip ~250'ye indirilecek.</p>`,
+  country: `<h2>Ülke</h2><ul><li>Zafer ilerlemesi</li><li>Uyarılar</li><li>Ülke durumu: refah, mutluluk, nüfus, ordu</li><li>Kaynak stokları ve tur başına değişim</li><li><b>Petrol dağılımı:</b> ordu cezası ile enerji arasındaki denge, anında hesaplanır</li><li>Yönetim, propaganda, kimlik, savaşlar</li></ul>`,
+  tech: `<h2>Teknoloji</h2><ul><li>Üstte <b>araştırma yuvaları</b>: 1 temel + her Eğitim ve Araştırma Binası için 1.</li><li>Altında <b>araştırma sırası</b>: yukarı/aşağı taşı, çıkar.</li><li>Dallar: seviye başına 10 tur; Kaynak alt dalları 5 tur.</li></ul>`,
+  trade: `<h2>Ticaret</h2><ul><li>Komşu listesi sahip olduğun eyaletlere göre hesaplanır; fetihle değişir.</li><li>Her komşu: talep ettikleri ve verebildikleri.</li><li>Teklif: iki kaynak seç, sabit oran otomatik çıkar, katını ayarla.</li><li>Düzenli anlaşmalar savaşta biter.</li></ul>`,
+  intel: `<h2>İstihbarat</h2><ul><li>Ajan yuvaları ve kalan süreler</li><li>Üç görev tipi</li><li>Komşulardaki görünürlük seviyesi</li><li>Yakalanan operasyonlar</li></ul>`,
+};
+function go(s) {
+  document.querySelectorAll('.screen').forEach(x => x.classList.toggle('active', x.id === 's-' + s));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  ({ country: renderCountry, tech: renderTech, trade: renderTrade, intel: renderIntel })[s]?.();
+  document.getElementById('notes').innerHTML = NOTES[s] + `<hr style="border-color:var(--line);margin:14px 0"><p><b>Üst çubuk:</b> Altın'a dokun → gelir/gider. Nüfus'a dokun → eyaletlerin nüfus payı (tekrar dokun → geri). Ordu'ya dokun → bütün ordular. Enerji'ye dokun → enerji haritası.</p>`;
+}
+document.getElementById('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+document.getElementById('wb').textContent = mine().filter(p => status(p) === 'red').length + 2;
+
+renderModes(); go('map');
+requestAnimationFrame(() => { focusOn(mine(), 1.3); paint(); });
+</script>
+</body>
+</html>

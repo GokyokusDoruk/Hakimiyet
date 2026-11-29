@@ -1,0 +1,88 @@
+# Hâkimiyet — Geliştirme Görevleri
+
+Kurallar için `docs/TASARIM.md`, ekran fikri için `taslak/ekran-taslagi.html`.
+
+**Teknik yol:** TypeScript + Vite · harita SVG · oyun kuralları arayüzden ayrı, saf TypeScript modüllerinde ve Vitest ile test edilir · ordu modelleri için Three.js · mobil paket Capacitor.
+
+**Çalışma şekli:** Her görev kendi dalında yapılır, testleri geçince birleştirilir. Her görevin sonunda oyun tarayıcıda açılıp denenebilir olmalı.
+
+Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
+
+---
+
+## Faz 0 — Kurulum ve veri
+
+- [x] **G1. Proje iskeleti**
+  Vite + TypeScript + Vitest, klasör yapısı (`src/oyun` kurallar, `src/arayuz` ekranlar, `src/veri` sabitler), README.
+  Bitti sayılır: `npm run dev` boş oyun ekranını açar, `npm test` geçer.
+- [x] **G2. Harita aracı v2**
+  Tasarımdaki eyalet bölümleri (Polonya 2, Fransa 3, Rusya batısı 2'şer…), eyalet başına en fazla 3 kaynak, uranyum, Türkçe eyalet isimleri için elle düzeltme dosyası, harita verisi JSON olarak.
+  Bitti sayılır: araç tek komutla `src/veri/harita.json` üretir; eyalet sayısı ve komşuluklar test edilir.
+  Sonuç: 372 eyalet (225 ülke kaydı, minik ada ülkeleri dahil), bölge isimleri büyük ülkelerde gerçek isim, diğerlerinde yöne göre. Oynanabilir 100 ülke G3'te seçilecek.
+- [ ] **G3. Oyun verileri**
+  100 oynanabilir ülke listesi, ülke özellikleri, kültür grupları, başlangıç stokları ve binaları, bina/teknoloji/kaynak tabloları tek yerde.
+  Bitti sayılır: veri doğrulama testi (her ülkenin başkenti, kültürü, en az bir eyaleti var).
+
+## Faz 1 — Çekirdek oyun (tek oyunculu, botsuz)
+
+- [ ] **G4. Oyun durumu ve tur motoru**
+  Durum modeli, tur aşamaları (tasarımdaki sıra), tam sayı yuvarlama, tekrarlanabilir rastgele sayı.
+- [ ] **G5. Harita görünümü**
+  SVG harita, kaydırma, yakınlaştırma, iki parmak, kendi ülkene yakınlaşarak açılış, harita modları, deniz geçişleri.
+- [ ] **G6. Ekran kabuğu**
+  Üst çubuk (altın, nüfus, ordu, enerji ve dokununca açılanlar), 5 sekme, alttan açılan panel, tur raporu penceresi.
+- [ ] **G7. Ekonomi**
+  Vergi (eyalet başına 5 seviye), bakımlar, altın açığında kaynakların yok olması.
+- [ ] **G8. Kaynaklar, binalar, üretim sırası**
+  Madensiz 1 üretim, madenler, kuyular, fabrikalar/atölyeler, eyalet başına tek inşaat ve sıra.
+- [ ] **G9. Gıda ve nüfus**
+  Tarım ve hayvancılık, tüketim, kıtlıkta nüfus azalması, hastane.
+- [ ] **G10. Enerji**
+  Eyalet eyalet enerji, rüzgar, baraj, doğalgaz rafinerisi, nükleer santral, petrol dağılımı.
+- [ ] **G11. Ordu**
+  Askere alma (nüfus + demir), başkentte toplanma, bölme (en az 10B), yürütme, petrol cezası.
+- [ ] **G12. Savaş**
+  Savaş bahanesi (5 tur) ve sürpriz savaş, çarpışma çözümü, fetih, başkent alınınca stok aktarımı, savaş raporu.
+- [ ] **G13. Asimilasyon, mutluluk, isyan**
+  Bağlılık, politika, karakol, isyanın yayılması, özerk bölgeler.
+- [ ] **G14. Yönetim şekli**
+  Nötr / Demokrasi / Otoriter, 10 tur kilit.
+- [ ] **G15. Teknoloji**
+  Dallar ve alt dallar, araştırma yuvaları, sıra, nadir element şartı.
+- [ ] **G16. Nadir element işleme ve askerî atılımlar**
+  İşleme tesisi, Drone / Tank / Verimli Motor seçimi.
+- [ ] **G17. Uranyum ve atom bombası**
+  Nükleer santral, bomba tesisi, bombayı herhangi bir eyalete atma (hedef + komşuları: nüfus, bina, ordu sıfırlanır).
+- [ ] **G18. Ticaret**
+  Dinamik komşular, talep/arz listeleri, sabit oranlı teklif, tek seferlik ve düzenli anlaşmalar.
+- [ ] **G19. İstihbarat**
+  Görünürlük seviyeleri, ajan yuvaları, üç görev tipi, yakalanan operasyonlar.
+
+## Faz 2 — Rakipler ve oyun döngüsü
+
+- [ ] **G20. Bot yapay zekâsı**
+  6 bot tipi, en fazla 10 bot, pasif ülkeler, dünya gerginliği, lidere tepki.
+- [ ] **G21. Oyunun sonu**
+  Kazanma ve kaybetme koşulları, 150 tur sınırı, Hâkimiyet Puanı, oyun süresi seçenekleri.
+- [ ] **G22. Kayıt ve yükleme**
+  Her tur otomatik kayıt, kaldığın yerden devam.
+- [ ] **G23. Ana menü**
+  Yeni oyun, ülke seçimi (100 ülke), süre seçimi, devam et.
+- [ ] **G24. 3D ordu modeli**
+  Lisanssız (CC0) bir asker modeli, haritada eyaletten eyalete yürüme animasyonu.
+- [ ] **G25. Denge simülasyonu**
+  Botların kendi aralarında 150 tur oynadığı otomatik test; oyun süresi, ekonomi ve savaş dengesinin ölçülmesi.
+
+## Faz 3 — Mobil
+
+- [ ] **G26. Android paketi** (Capacitor)
+- [ ] **G27. iOS paketi** (Mac ya da bulut derleme)
+- [ ] **G28. Performans, simgeler, mağaza hazırlığı**
+
+---
+
+## Karar bekleyenler
+
+- Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
+- Savaşta kazanan ordunun kayıp verip vermeyeceği.
+- 3D model dosyasının indirilmesi (G24'te, onayla).
