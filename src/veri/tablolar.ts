@@ -51,11 +51,11 @@ export const VERGI_SEVIYELERI = [
 
 /** Askere alma: nüfusun yüzde kaçı askerde olacak (binde olarak, tam sayı). */
 export const ASKERE_ALMA_SEVIYELERI = [
-  { ad: 'Yok', binde: 0 },
-  { ad: 'Gönüllü', binde: 5 },
-  { ad: 'Zorunlu', binde: 10 },
-  { ad: 'Toplama', binde: 30 },
-  { ad: 'Seferberlik', binde: 50 },
+  { ad: 'Yok', binde: 0, mutluluk: 0 },
+  { ad: 'Gönüllü', binde: 5, mutluluk: 0 },
+  { ad: 'Zorunlu', binde: 10, mutluluk: -2 },
+  { ad: 'Toplama', binde: 30, mutluluk: -5 },
+  { ad: 'Seferberlik', binde: 50, mutluluk: -10 },
 ] as const;
 /** Eyalet her tur hedefle mevcut arasındaki farkın onda birini askere alır. */
 export const ASKERE_ALMA_HIZI = 0.1;

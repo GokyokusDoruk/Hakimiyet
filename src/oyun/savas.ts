@@ -21,6 +21,8 @@ export const KALE_CARPANI = 2;
 export const ATILIM_CARPANI = 1.5;
 /** Çarpışmada küçük şans: güç ×0,9–1,1 */
 export const SANS = 0.1;
+/** Özerk eyaletin milis gücü: nüfusun binde 3'ü kadar asker gibi savunur */
+export const MILIS_ORANI = 0.003;
 /** Kazanan, kaybedenin gücünün bu oranı kadar güç kaybeder ([AÇIK] karar: yarısı) */
 export const KAZANAN_KAYBI = 0.5;
 
@@ -96,7 +98,9 @@ export function fethet(d: OyunDurumu, eyalet: number, fatih: string, rapor: TurB
   const e = d.eyaletler[eyalet];
   const eski = e.sahip;
   e.sahip = fatih;
-  e.baglilik = e.cekirdek === fatih ? 100 : FETIH_BAGLILIGI;
+  // Özerk eyalet ele geçirilince bağlılık %0'dan başlar (TASARIM 4.4)
+  e.baglilik = e.cekirdek === fatih ? 100 : eski === null ? 0 : FETIH_BAGLILIGI;
+  e.politika = 'hosgoru';
   e.insaatSirasi = [];
   e.alinanAskerBin = 0;
   e.enerjiAcik = true;
@@ -161,6 +165,19 @@ export function eyaleteGir(d: OyunDurumu, o: Ordu, eyalet: number, r: Rastgele, 
   if (!girebilir(d, o.sahip, e.sahip)) return false;
   const savunanlar = d.ordular.filter(x => x.eyalet === eyalet && x.sahip === e.sahip);
   const ilgili = o.sahip === d.oyuncu || e.sahip === d.oyuncu;
+  if (e.sahip === null) {
+    // Özerk eyalette milisler savunur
+    const milis = e.nufusBin * MILIS_ORANI * (1 - SANS + r.sonraki() * 2 * SANS);
+    const saldiri = saldiriGucu(d, o) * (1 - SANS + r.sonraki() * 2 * SANS);
+    const kazandi = saldiri > milis;
+    const kayip = kazandi ? yuvarla(o.askerBin * Math.min(1, (KAZANAN_KAYBI * milis) / saldiri)) : o.askerBin;
+    o.askerBin -= kayip;
+    if (o.askerBin <= 0) d.ordular = d.ordular.filter(x => x !== o);
+    if (ilgili && milis >= 1) rapor('savas', `${HARITA.eyaletler[eyalet].ad} özerk milisleriyle çarpışma (güç ${yuvarla(saldiri)} / ${yuvarla(milis)}): ${kazandi ? `kazandın, ${bin(kayip)} kayıp` : 'ordun yok oldu'}.`);
+    if (!kazandi) return false;
+    fethet(d, eyalet, o.sahip, rapor);
+    return true;
+  }
   if (savunanlar.length) {
     const toplam = savunanlar.reduce((s, x) => s + x.askerBin, 0);
     const sonuc = carpis(d, o, savunanlar, r);

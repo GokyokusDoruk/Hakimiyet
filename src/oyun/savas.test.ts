@@ -61,7 +61,9 @@ describe('çarpışma ve fetih', () => {
     yuruyusEmri(d, 'Turkey', ordu(d, 'Turkey').id, SELANIK);
     d = turuBitir(d);
     expect(d.eyaletler[SELANIK].sahip).toBe('Turkey');
-    expect(d.eyaletler[SELANIK].baglilik).toBe(10);
+    // %10'dan başlar; aynı turun sonunda asimilasyon biraz artırır
+    expect(d.eyaletler[SELANIK].baglilik).toBeGreaterThanOrEqual(10);
+    expect(d.eyaletler[SELANIK].baglilik).toBeLessThanOrEqual(15);
     expect(ordu(d, 'Turkey').eyalet).toBe(SELANIK);
     expect(d.rapor.some(r => r.tip === 'savas' && r.metin.includes('ele geçirildi'))).toBe(true);
   });

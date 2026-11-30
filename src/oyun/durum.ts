@@ -16,6 +16,8 @@ export const DURUM_SURUMU = 1;
 
 export type OyunSuresi = keyof typeof OYUN_SURELERI;
 export type UlkeRolu = 'oyuncu' | 'bot' | 'pasif';
+/** Fethedilmiş eyalette asimilasyon politikası (TASARIM 4.3) */
+export type Politika = 'hosgoru' | 'baski' | 'iskan';
 
 export interface UlkeDurumu {
   anahtar: string;
@@ -73,6 +75,8 @@ export interface EyaletDurumu {
   enerjili: boolean;
   /** Bu eyaletten bugüne kadar askere alınan (bin kişi); askere alma hedefi buna göre hesaplanır */
   alinanAskerBin: number;
+  /** Fethedilmiş eyalette asimilasyon politikası (çekirdek toprakta etkisiz) */
+  politika: Politika;
 }
 
 export interface Ordu {
@@ -155,7 +159,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
-    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true, enerjili: true, alinanAskerBin: 0,
+    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true, enerjili: true, alinanAskerBin: 0, politika: 'hosgoru',
   }));
 
   // Kalabalık ülkeler kıtlıkla başlamasın (G9)

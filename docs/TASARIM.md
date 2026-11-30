@@ -51,6 +51,15 @@
 - **Başkent alınırsa:** o ülkenin bütün stokları fatihe geçer, ülke yıkılır: kalan eyaletleri özerk olur, orduları dağılır, savaşları biter. Oyuncunun başkenti düşerse oyun biter.
 - Barış yapma henüz yok (botlarla birlikte G20'de düşünülecek).
 
+### Mutluluk, bağlılık, isyan (G13)
+- **Mutluluk hedefi** (eyalet) = 60 + vergi (+10/+5/0/-10/-25) + askere alma (0/0/-2/-5/-10) + yönetim (+15/0/-15) + ülke özelliği + hastane (+10) + savaş (her savaş -3) + kıtlık (-20) + enerji yok (-5) + özerk komşu (her biri -5, en fazla -15) + Baskı (-10). Mutluluk her tur hedefe en fazla 3 puan yaklaşır. Savaş açmanın anlık bedeli (-5 / -15) de böyle zamanla geri gelir.
+- **Bağlılık artışı** (fethedilmiş eyalet, tur başına) = 1 × kültür çarpanı (aynı 2, akraba 1,3, farklı 1) × ülke özelliği × politika + karakol seviye başına 0,3 + çekirdek toprağa komşuysa 0,5. Mutluluk %30'un altındaysa yarıya iner. Bağlılık 100 olunca eyalet çekirdek toprak olur.
+- **Politika:** Hoşgörü (×1), Baskı (asimilasyon durur, isyan riski -25, mutluluk -10), İskân (×3; her tur başkentten 50 bin kişi ve 20 altın; yetmezse Hoşgörü'ye döner).
+- **İsyan riski** = (50 − mutluluk, 0'dan az değil) + (100 − bağlılık) × 0,3 + özerk komşu başına 10 − karakol seviye başına 8 + politika; ülke özelliği (İsyan riski) uygulanır; %0–100. Başkent isyan etmez.
+- Risk %40'ı geçince uyarı; %60'ı geçince eyalet her tur (risk − 50)% ihtimalle isyan edip **özerk** olur. Sahibinin oradaki ordusu komşu kendi eyaletine çekilir.
+- Özerk eyalet komşularının mutluluğunu düşürür ve riskini artırır: isyan yayılır, sınır ötesine de sıçrar. Özerk eyalete savaş açmadan girilir; nüfusun binde 3'ü kadar milis savunur. Ele geçirilince bağlılık %0'dan başlar.
+- Haritaya İsyan riski modu eklendi. Propaganda ve kültür pasiflerinin çoğu henüz yok.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

@@ -16,6 +16,8 @@ import {
 } from '../oyun/ordu';
 import { bahaneKalan, bahaneUret, saldiriGucu, savasAc, savasta, savunmaGucu, SAVAS_MUTLULUK } from '../oyun/savas';
 import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
+import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '../oyun/toplum';
+import type { Politika } from '../oyun/durum';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
 import { enerjiAyarla, enerjiIhtiyaci, enerjiPlanla, petrolPayiAyarla } from '../oyun/enerji';
 import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
@@ -205,6 +207,9 @@ export class Kabuk {
       } else if (eylem === 'savas-ilan' || eylem === 'surpriz') {
         savasAc(this.d, this.d.oyuncu, t.dataset.ulke!, eylem === 'surpriz');
         this.savastanSonraYuru(t);
+      } else if (eylem === 'politika') {
+        politikaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), t.dataset.v as Politika);
+        this.yenile();
       } else if (eylem === 'askere-alma') {
         askereAlmaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
         this.yenile();
@@ -330,9 +335,11 @@ export class Kabuk {
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
       </div>
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
+      ${this.uyariKarti()}
       ${this.savasKarti()}
       <div class="kart"><h4>Ülke durumu</h4>
         <div class="satir"><span>Yönetim</span><span class="v">${u.yonetim}</span></div>
+        <div class="satir"><span>Ortalama mutluluk</span><span class="v">%${(() => { const b = d.eyaletler.filter(e => e.sahip === d.oyuncu); return b.length ? Math.round(b.reduce((s, e) => s + e.mutluluk, 0) / b.length) : 0; })()}</span></div>
         <div class="satir"><span>Nüfus</span><span class="v">${milyon(o.nufusBin)} M ${(() => { const n = nufusTahmini(d, d.oyuncu); return n ? `<span class="ince ${n > 0 ? 'pos' : 'neg'}">${n > 0 ? '+' : '-'}${sayi(Math.abs(n))} bin/tur</span>` : ''; })()}</span></div>
         <div class="satir"><span>Gıda</span><span class="v">${(() => { const g = gidaDengesi(d, d.oyuncu); return `<span class="${g.net >= 0 ? 'pos' : 'neg'}">${g.net >= 0 ? '+' : ''}${g.net}/tur</span> <span class="soluk ince">üretim ${g.uretim} · tüketim ${g.tuketim}</span>`; })()}</span></div>
         <div class="satir"><span>Ordu</span><span class="v">${sayi(o.orduBin)}B</span></div>
@@ -384,15 +391,17 @@ export class Kabuk {
       : ulkeAdi(e.sahip) + (e.sahip in OYNANABILIR ? '' : ' · oynanamayan ülke')
         + (savasta(d, d.oyuncu, e.sahip) ? ' · <span class="neg">savaştasın</span>'
           : bahaneKalan(d, d.oyuncu, e.sahip) !== null ? ` · bahane ${bahaneKalan(d, d.oyuncu, e.sahip) || 'hazır'}${bahaneKalan(d, d.oyuncu, e.sahip) ? ' tur' : ''}` : '');
-    const cubuk = (ad: string, deger: number) => `<div class="cubuk"><div class="l"><span>${ad}</span><b>%${deger}</b></div>
-      <div class="b"><i style="width:${deger}%;background:hsl(${Math.round(deger * 1.2)},55%,45%)"></i></div></div>`;
+    const cubuk = (ad: string, deger: number, iyi = true) => `<div class="cubuk"><div class="l"><span>${ad}</span><b>%${deger}</b></div>
+      <div class="b"><i style="width:${deger}%;background:hsl(${Math.round((iyi ? deger : 100 - deger) * 1.2)},55%,45%)"></i></div></div>`;
+    const risk = isyanRiski(d, e), mh = mutlulukHedefi(d, e);
     const ordular = eyaletOrdusu(d, id);
     const binalar = binaListesi(e);
     this.paneliAc(`
       <div class="panel-bas"><span class="nokta" style="background:${eyaletRengi('siyasi', d, id)}"></span>
         <div><h3>${v.ad}${baskent ? ' <span class="etiket">BAŞKENT</span>' : ''}</h3><div class="alt-yazi">${alt}</div></div>
         <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
-      ${benim ? `<div class="cubuklar">${cubuk('Bağlılık', e.baglilik)}${cubuk('Mutluluk', e.mutluluk)}</div>` : ''}
+      ${benim ? `<div class="cubuklar">${cubuk('Bağlılık', e.baglilik)}${cubuk('Mutluluk', e.mutluluk)}${cubuk('İsyan riski', risk, false)}</div>
+      <div class="not ince-not">Mutluluk her tur %${mh.hedef} hedefine doğru gider${mh.kalemler.length ? `: ${mh.kalemler.map(k => `${k.ad} ${k.puan > 0 ? '+' : ''}${k.puan}`).join(', ')}` : ''}.${risk >= ISYAN.esik ? ' <span class="neg">İsyan edebilir!</span>' : ''}</div>` : ''}
       <div class="bilgi">
         <div class="satir"><span class="m">Nüfus</span><span class="v">${milyon(e.nufusBin)} M <span class="soluk ince">· ülkenin %${ulkeNufusu ? Math.round((e.nufusBin / ulkeNufusu) * 100) : 0}'i</span></span></div>
         <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? (benim ? eyaletUretimi(e).map(([k, n]) => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k} <span class="pos ince">+${n}</span>`) : v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`)).join('<br>') : '<span class="soluk">Yok</span>'}</span></div>
@@ -404,11 +413,24 @@ export class Kabuk {
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjili ? '<span class="pos">Sağlanıyor</span>' : e.enerjiAcik ? '<span class="neg">Yetmiyor</span>' : '<span class="soluk">Kesildi</span>'} <span class="soluk ince">· ihtiyaç ${enerjiIhtiyaci(e)}</span></span></div>` : ''}
         ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
       </div>
+      ${benim && e.cekirdek !== d.oyuncu ? this.politikaSecimi(id) : ''}
       ${benim ? this.askereAlmaSecimi(id) : ''}
       ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Ülke sayfasındaki uyarılar: isyan riski yüksek eyaletler */
+  private uyariKarti(): string {
+    const d = this.d;
+    const riskli = d.eyaletler.filter(e => e.sahip === d.oyuncu).map(e => ({ e, risk: isyanRiski(d, e) }))
+      .filter(x => x.risk >= ISYAN.uyari).sort((a, b) => b.risk - a.risk);
+    if (!riskli.length) return '';
+    return `<div class="kart"><h4>Uyarılar <span class="sag">${riskli.length}</span></h4>
+      ${riskli.map(({ e, risk }) => `<button type="button" class="sira" data-eylem="eyalete-git" data-id="${e.id}"><span><b>${HARITA.eyaletler[e.id].ad}</b>: isyan riski %${risk}</span><span class="sag ${risk >= ISYAN.esik ? 'neg' : ''}">${risk >= ISYAN.esik ? 'isyan edebilir' : 'yüksek'} ›</span></button>`).join('')}
+      <p class="soluk ince">Karakol kur, vergiyi düşür ya da fethedilmiş eyalette Baskı politikasına geç.</p>
+    </div>`;
   }
 
   /** Ülke sayfasındaki savaşlar ve hazırlanan bahaneler */
@@ -497,6 +519,13 @@ export class Kabuk {
     </div>
     ${t.demirYetmiyor ? '<div class="not" style="margin-top:8px">Demir yetmiyor: askere alma demirin yettiği kadar yapılacak.</div>' : ''}
     <div class="not" style="margin-top:8px">Askere alma eyalet panelinden ayarlanır. Her eyalet hedefiyle arasındaki farkın onda birini her tur alır; her 5 bin asker 1 demir ister. Askerler nüfustan düşer ve başkentte toplanır.</div>`;
+  }
+
+  /** Fethedilmiş eyalette asimilasyon politikası */
+  private politikaSecimi(id: number): string {
+    const e = this.d.eyaletler[id], p = POLITIKALAR[e.politika];
+    return `<div class="etiket2">Politika <span>${p.aciklama}</span></div>
+      <div class="secim">${(Object.keys(POLITIKALAR) as Politika[]).map(k => `<button type="button" class="${k === e.politika ? 'secili' : ''}" data-eylem="politika" data-id="${id}" data-v="${k}">${POLITIKALAR[k].ad}</button>`).join('')}</div>`;
   }
 
   /** Eyalet panelindeki askere alma seçimi */

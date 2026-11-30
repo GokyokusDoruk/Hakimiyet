@@ -10,6 +10,7 @@ import { ekonomiAsamasi } from './ekonomi';
 import { enerjiAsamasi } from './enerji';
 import { gidaAsamasi } from './gida';
 import { askereAlmaAsamasi, hareketAsamasi } from './ordu';
+import { isyanAsamasi, toplumAsamasi } from './toplum';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -58,8 +59,8 @@ export const ASAMALAR: Asama[] = [
   // Enerji dağıtımı (G10), üretim (G8), gıda ve nüfus (G9), en son bakımlar (G7).
   { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: b => { enerjiAsamasi(b); uretimAsamasi(b); gidaAsamasi(b); ekonomiAsamasi(b); } },
   { ad: 'Ordu artışı', gorev: 'G11', calistir: b => askereAlmaAsamasi(b) },
-  { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: bos },
-  { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: bos },
+  { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: b => toplumAsamasi(b) },
+  { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: b => isyanAsamasi(b) },
   { ad: 'Ajan görevleri', gorev: 'G19', calistir: bos },
   { ad: 'Bina sıraları ve araştırma', gorev: 'G8, G15', calistir: b => insaatAsamasi(b) },
   { ad: 'Kazanma ve kaybetme kontrolü', gorev: 'G21', calistir: sonKontrol },

@@ -6,12 +6,13 @@ import { KULTURLER, type Kultur } from '../veri/kultur';
 import { KAYNAK_DEGERI } from '../veri/tablolar';
 import { OYNANABILIR } from '../veri/ulkeler';
 import type { OyunDurumu } from '../oyun/durum';
+import { isyanRiski } from '../oyun/toplum';
 
-export const HARITA_MODLARI = ['siyasi', 'kaynak', 'nufus', 'kultur', 'baglilik', 'enerji'] as const;
+export const HARITA_MODLARI = ['siyasi', 'kaynak', 'nufus', 'kultur', 'baglilik', 'isyan', 'enerji'] as const;
 export type HaritaModu = (typeof HARITA_MODLARI)[number];
 
 export const MOD_ADI: Record<HaritaModu, string> = {
-  siyasi: 'Siyasi', kaynak: 'Kaynak', nufus: 'Nüfus', kultur: 'Kültür', baglilik: 'Bağlılık', enerji: 'Enerji',
+  siyasi: 'Siyasi', kaynak: 'Kaynak', nufus: 'Nüfus', kultur: 'Kültür', baglilik: 'Bağlılık', isyan: 'İsyan riski', enerji: 'Enerji',
 };
 
 export interface LejantSatiri { renk: string; ad: string }
@@ -106,6 +107,8 @@ export function eyaletRengi(mod: HaritaModu, d: OyunDurumu, id: number): string 
       return KULTUR_RENGI[HARITA.ulkeler[e.cekirdek].kultur as Kultur] ?? BOS_RENGI;
     case 'baglilik':
       return benim ? yuzdeRengi(e.baglilik) : BOS_RENGI;
+    case 'isyan':
+      return benim ? yuzdeRengi(100 - isyanRiski(d, e)) : e.sahip === null ? OZERK_RENGI : BOS_RENGI;
     case 'enerji':
       return benim ? (e.enerjili ? '#3f9a62' : e.enerjiAcik ? '#c0463f' : '#5a4a3a') : BOS_RENGI;
   }
@@ -123,6 +126,8 @@ export function lejant(mod: HaritaModu): LejantSatiri[] {
       return KULTURLER.map(k => ({ renk: KULTUR_RENGI[k], ad: k }));
     case 'baglilik':
       return [{ renk: yuzdeRengi(0), ad: '%0' }, { renk: yuzdeRengi(50), ad: '%50' }, { renk: yuzdeRengi(100), ad: '%100' }];
+    case 'isyan':
+      return [{ renk: yuzdeRengi(100), ad: 'Risk yok' }, { renk: yuzdeRengi(60), ad: '%40 uyarı' }, { renk: yuzdeRengi(40), ad: '%60 isyan edebilir' }, { renk: OZERK_RENGI, ad: 'Özerk' }];
     case 'enerji':
       return [{ renk: '#3f9a62', ad: 'Enerjisi var' }, { renk: '#c0463f', ad: 'Enerji yetmiyor' }, { renk: '#5a4a3a', ad: 'Enerjisi kesildi' }];
   }

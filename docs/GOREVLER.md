@@ -55,8 +55,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G12. Savaş**
   Savaş bahanesi (5 tur) ve sürpriz savaş, çarpışma çözümü, fetih, başkent alınınca stok aktarımı, savaş raporu.
   Sonuç: `src/oyun/savas.ts` (bahane, sürpriz savaş, saldırı ve savunma gücü, çarpışma, fetih, başkent düşünce stok aktarımı ve ülkenin yıkılması). Yabancı eyalete yürüme emrinde savaş penceresi (güç karşılaştırması, bahane, sürpriz savaş), Ülke sayfasında savaşlar ve bahaneler, tur raporunda çarpışma satırları. Kurallar TASARIM v0.8'de.
-- [ ] **G13. Asimilasyon, mutluluk, isyan**
+- [x] **G13. Asimilasyon, mutluluk, isyan**
   Bağlılık, politika, karakol, isyanın yayılması, özerk bölgeler.
+  Sonuç: `src/oyun/toplum.ts` (mutluluk hedefi ve kalemleri, bağlılık artışı, Hoşgörü/Baskı/İskân, isyan riski, isyan ve özerklik), özerk eyalette milis savunması (`savas.ts`). Eyalet panelinde bağlılık/mutluluk/isyan riski çubukları ve mutluluğun nedenleri, politika seçimi; Ülke sayfasında ortalama mutluluk ve isyan uyarıları; haritada İsyan riski modu. Kurallar TASARIM v0.8'de. Propaganda ve kültür pasifleri sonraya kaldı.
 - [ ] **G14. Yönetim şekli**
   Nötr / Demokrasi / Otoriter, 10 tur kilit.
 - [ ] **G15. Teknoloji**
