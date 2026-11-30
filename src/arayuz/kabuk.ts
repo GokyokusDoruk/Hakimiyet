@@ -76,6 +76,11 @@ function sonucMetni(neden: 'fetih' | 'puan' | 'baskentDustu', kazandin: boolean,
   return kazandin ? 'Süre doldu ve en yüksek Hâkimiyet Puanı senin.' : `Süre doldu; en yüksek Hâkimiyet Puanı ${ulkeAdi(kazanan)} ülkesinin.`;
 }
 
+export interface KabukSecenekleri {
+  /** Her tur sonunda ve sayfa kapanırken çağrılır (otomatik kayıt) */
+  kaydet?: (d: OyunDurumu) => void;
+}
+
 export class Kabuk {
   private harita!: HaritaGorunumu;
   private sekme: Sekme = 'harita';
@@ -104,7 +109,7 @@ export class Kabuk {
     sekmeler: Map<Sekme, HTMLButtonElement>;
   };
 
-  constructor(private kok: HTMLElement, private d: OyunDurumu) {
+  constructor(private kok: HTMLElement, private d: OyunDurumu, private secenek: KabukSecenekleri = {}) {
     kok.innerHTML = `
       <header class="ust">
         <div class="ust-satir">
@@ -179,6 +184,11 @@ export class Kabuk {
 
   get durum(): OyunDurumu { return this.d; }
 
+  /** Otomatik kayıt; kayıt yapılamazsa (depo dolu vb.) oyuncu uyarılır ama oyun sürer */
+  kaydet(): void {
+    try { this.secenek.kaydet?.(this.d); } catch { this.bildirim('Oyun kaydedilemedi'); }
+  }
+
   // ---------- Olaylar ----------
 
   private olaylariBagla(): void {
@@ -194,6 +204,9 @@ export class Kabuk {
       if (!t) return;
       try { this.eylemYap(t); } catch (hata) { this.bildirim((hata as Error).message); }
     });
+    // Tur içinde verilen emirler (vergi, inşaat, yürüyüş) sayfa kapanırken de kaydedilir
+    addEventListener('pagehide', () => this.kaydet());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.kaydet(); });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (!this.el.pencere.hidden) this.pencereyiKapat();
@@ -265,7 +278,7 @@ export class Kabuk {
           <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
           <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
       } else if (eylem === 'yeni-oyun') {
-        location.reload();
+        location.href = `${location.pathname}?yeni=1&ulke=${encodeURIComponent(this.d.oyuncu)}&sure=${encodeURIComponent(this.d.sure)}`;
       } else if (eylem === 'gorev-tipi') {
         this.gorev = { tip: t.dataset.v as GorevTipi, ulke: null, eyalet: null };
         this.sayfaCiz();
@@ -378,6 +391,7 @@ export class Kabuk {
     if (this.d.sonuc) return;
     const onceki = turTarihi(this.d.tur).metin;
     this.d = turuBitir(this.d);
+    this.kaydet();
     this.harita.durumGuncelle(this.d);
     this.yenile();
     this.turRaporu(onceki);

@@ -85,8 +85,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G21. Oyunun sonu**
   Kazanma ve kaybetme koşulları, 150 tur sınırı, Hâkimiyet Puanı, oyun süresi seçenekleri.
   Sonuç: `src/oyun/sonuc.ts` (Hâkimiyet Puanı, sıralama, zafer durumu, kazanma/kaybetme/süre, yaklaşanın ilanı). Ülke sayfasında puan sıralaması, bitiş penceresinde sonuç, ilk 5 ve "Yeni oyun". Süre şimdilik `?sure=Hızlı`.
-- [ ] **G22. Kayıt ve yükleme**
+- [x] **G22. Kayıt ve yükleme**
   Her tur otomatik kayıt, kaldığın yerden devam.
+  Sonuç: `src/oyun/kayit.ts` (soyut depo, kaydet, yükle, sürüm ve bozukluk kontrolü, özet, sil). Her tur sonunda ve sayfa kapanırken/arka plana geçerken otomatik kayıt (tarayıcıda localStorage, ~200 KB). Açılışta kayıt varsa kaldığın yerden devam; yeni oyun `?ulke=…` ya da `?yeni=1` ile (G23'te menüden). Yüklenen oyun rastgele üreteç dahil aynen devam eder.
 - [ ] **G23. Ana menü**
   Yeni oyun, ülke seçimi (100 ülke), süre seçimi, devam et.
 - [ ] **G24. 3D ordu modeli**
