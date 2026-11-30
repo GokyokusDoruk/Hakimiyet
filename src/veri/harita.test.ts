@@ -12,11 +12,13 @@ describe('harita verisi', () => {
   it('tasarımdaki eyalet sayılarına uyar (v0.6)', () => {
     const beklenen: Record<string, number> = {
       Turkey: 3, Iran: 3, France: 3, Germany: 3, Egypt: 3, Mexico: 4, Poland: 2, Italy: 3, Spain: 2,
-      'United Kingdom': 3, Finland: 2, 'Saudi Arabia': 2, Romania: 2, Portugal: 2,
+      'United Kingdom': 3, Finland: 2, 'Saudi Arabia': 2, Romania: 2, Portugal: 2, Greece: 2, Greenland: 2,
     };
     for (const [ulke, n] of Object.entries(beklenen)) expect(eyaletlerOf(ulke).length, ulke).toBe(n);
-    expect(eyaletlerOf('Russia').length).toBeGreaterThanOrEqual(14);
-    expect(eyaletlerOf('Canada').length).toBe(9);
+    // Rusya ve Kanada isimli merkez noktalarına göre bölünür; Moskova, Krasnoyarsk, Alberta ve Kuzeybatı Toprakları ikiye ayrıldı
+    expect(eyaletlerOf('Russia').length).toBe(21);
+    expect(eyaletlerOf('Canada').length).toBe(13);
+    for (const ad of ['Smolensk', 'Evenkiya', 'Saskatchewan', 'Mackenzie']) expect(E.some(e => e.ad === ad), ad).toBe(true);
     expect(eyaletlerOf('China').length).toBe(9);
   });
 

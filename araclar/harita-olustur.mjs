@@ -43,25 +43,29 @@ const cultureOf = n => { for (const k in CULT) if (CULT[k].includes(n)) return k
 // ---- Eyalet sayıları (TASARIM v0.6) ----
 const FIXED_K = {'Russia':10,'United States of America':8,'China':8,'Canada':6,'Brazil':6,'Australia':6,'India':6,
   'Turkey':3,'Iran':3,'France':3,'Germany':3,'Egypt':3,'Mexico':4,
-  'Poland':2,'Italy':3,'Spain':2,'United Kingdom':3,'Finland':2,'Saudi Arabia':2,'Romania':2,'Portugal':2,'Greenland':1};
+  'Poland':2,'Italy':3,'Spain':2,'United Kingdom':3,'Finland':2,'Saudi Arabia':2,'Romania':2,'Portugal':2,'Greenland':2,'Greece':2};
 // Ülke bölündükten sonra ikiye bölünecek eyaletler: [ülke, (boylam, enlem) => bölünsün mü]
 const SUBSPLIT = [
-  ['Russia', (lon) => lon > 0 && lon < 80],                    // Batı ve Güney Rusya'nın (Urallar dahil) her eyaleti 2
-  ['Canada', (lon, lat) => lon < -110 && lat < 62],            // Güneybatı Kanada 2
-  ['Canada', (lon) => lon > -80],                              // Doğu Kanada 2
   ['China', (lon, lat) => lat < 27],                           // Güney Çin 2
 ];
+// Bu ülkeler k-ortalamayla değil, BOLGE listesindeki isimli merkez noktalarına göre bölünür (her nokta bir eyalet).
+// Merkatör'de kuzey adaları çok büyük göründüğü için k-ortalama bu ülkelerde eyaletleri Kuzey Kutbu adalarına harcıyordu.
+const TOHUMLU = new Set(['Russia', 'Canada']);
 const MERGE = {'Luxembourg':'Belgium','Andorra':'Spain','Monaco':'France','San Marino':'Italy','Vatican':'Italy','Liechtenstein':'Switzerland',
   'Palestine':'Israel','Kosovo':'Serbia','Somaliland':'Somalia','N. Cyprus':'Cyprus','W. Sahara':'Morocco','Bahrain':'Saudi Arabia','Singapore':'Malaysia','Brunei':'Malaysia'};
 
 // Bölge isimleri: her parçaya en yakın isim verilir (boylam, enlem). Listede olmayan ülkelerde yöne göre isim.
 const BOLGE = {
+  'Greece':[['Atina ve Mora',22.5,37.8],['Selanik ve Makedonya',23,40.5]],
+  'Greenland':[['Kuzey Grönland',-40,80],['Güney Grönland',-42,70]],
   'Turkey':[['Marmara ve Ege',28,39.6],['İç Anadolu',33.5,39],['Doğu Anadolu',41,39]],
-  'Russia':[['Moskova',37.6,55.7],['St. Petersburg',30.3,59.9],['Arhangelsk',42,64.5],['Volga',47,55],['Kuzey Kafkasya',43,44.5],['Rostov',40,48],['Kazan',50,56],['Komi',55,63],['Ural',60,57],
-    ['Batı Sibirya',73,61],['Novosibirsk',83,55],['Krasnoyarsk',93,60],['Taymır',95,71],['İrkutsk',105,55],['Yakutistan',125,63],['Uzak Doğu',135,48],['Magadan',150,62],['Kamçatka',160,57],['Çukotka',172,66]],
+  'Russia':[['Moskova',38,56],['Smolensk',32.5,54.5],['St. Petersburg',31,59.5],['Arhangelsk',42,64.5],['Volga',45.5,52],['Kuzey Kafkasya',43,44.5],['Rostov',40.5,48.5],
+    ['Kazan',50,56],['Komi',56,64],['Ural',60,57],['Batı Sibirya',73,61],['Novosibirsk',82,55],['Krasnoyarsk',93,56],['Evenkiya',100,64.5],['Taymır',95,72],
+    ['İrkutsk',106,55],['Yakutistan',125,64],['Uzak Doğu',134,48],['Magadan',150,63],['Kamçatka',160,57],['Çukotka',172,67]],
   'United States of America':[['Kuzeydoğu ABD',-74,41],['Güneydoğu ABD',-84,33],['Ortabatı',-89,42],['Teksas',-99,31],['Dağlık Batı',-108,42],['Kaliforniya',-120,37],['Pasifik Kuzeybatı',-121,46],['Alaska',-150,63]],
   'China':[['Pekin',116,40],['Şanghay',120,31],['Guangdong',113,23],['Yunnan',101,25],['Guangxi',108,23.5],['Siçuan',104,30],['Tibet',88,31],['Sincan',85,42],['İç Moğolistan',111,42],['Mançurya',126,45],['Gansu',100,37]],
-  'Canada':[['Ontario',-80,47],['Quebec',-72,50],['Atlantik Kanada',-63,46],['Labrador',-62,54],['Manitoba',-98,54],['Alberta',-114,54],['Britanya Kolumbiyası',-123,53],['Yukon',-135,63],['Kuzeybatı Toprakları',-118,64],['Nunavut',-95,68]],
+  'Canada':[['Ontario',-82,47],['Quebec',-71,51],['Atlantik Kanada',-63,46],['Labrador',-62,55],['Manitoba',-97,55],['Saskatchewan',-106,54],['Alberta',-114.5,54],
+    ['Britanya Kolumbiyası',-124,53],['Yukon',-136,64],['Mackenzie',-127,67],['Kuzeybatı Toprakları',-114,63],['Nunavut',-93,66],['Kutup Adaları',-95,76]],
   'Brazil':[['São Paulo',-47,-22],['Minas Gerais',-44,-18],['Bahia',-40,-10],['Amazonas',-63,-4],['Mato Grosso',-55,-13],['Rio Grande do Sul',-53,-29],['Pará',-52,-4]],
   'Australia':[['Yeni Güney Galler',147,-32],['Victoria',144,-37],['Queensland',145,-21],['Batı Avustralya',120,-26],['Kuzey Bölgesi',133,-19],['Güney Avustralya',136,-30],['Tazmanya',146,-42]],
   'India':[['Delhi',77,28.6],['Maharaştra',75,19],['Batı Bengal',88,23],['Tamil Nadu',79,11],['Gucarat',71,22.5],['Assam',93,26],['Karnataka',76,14],['Uttar Pradeş',81,27],['Madya Pradeş',78,23],['Racastan',73,27]],
@@ -128,9 +132,9 @@ function centroid(mp){ // en büyük parçanın ağırlık merkezi
   let cx=0,cy=0,A=0; for(let i=0;i<best.length-1;i++){ const f=best[i][0]*best[i+1][1]-best[i+1][0]*best[i][1]; cx+=(best[i][0]+best[i+1][0])*f; cy+=(best[i][1]+best[i+1][1])*f; A+=f; }
   A/=2; return [cx/(6*A), cy/(6*A)];
 }
-function toPath(mp){
+function toPath(mp, esik = 0.5){
   let d=''; for(const poly of mp) for(const r of poly){ let last=null, seg='';
-    for(const [x,y] of r){ if(last && Math.hypot(x-last[0],y-last[1])<0.5) continue; seg+=(seg?'L':'M')+x.toFixed(1)+','+y.toFixed(1); last=[x,y]; }
+    for(const [x,y] of r){ if(last && Math.hypot(x-last[0],y-last[1])<esik) continue; seg+=(seg?'L':'M')+x.toFixed(1)+','+y.toFixed(1); last=[x,y]; }
     d+=seg+'Z'; } return d;
 }
 /** Çokgeni k parçaya böler (içinden alınan örnek noktalarda k-ortalamalar + Voronoi). */
@@ -153,6 +157,18 @@ function bol(mp, k) {
 }
 const lonlat = mp => proj.invert(centroid(mp));
 
+/** Ülkeyi isimli noktaların Voronoi hücrelerine böler. Tarih değiştirme çizgisi için noktalar ±W kaydırılarak da eklenir. */
+function tohumlaBol(mp, etiketler) {
+  const n = etiketler.length;
+  const noktalar = etiketler.map(([, lon, lat]) => proj([lon, lat]));
+  const hepsi = [...noktalar, ...noktalar.map(([x, y]) => [x - W, y]), ...noktalar.map(([x, y]) => [x + W, y])];
+  const [x0, y0, x1, y1] = bbox(mp);
+  const vor = Delaunay.from(hepsi).voronoi([Math.min(x0, -W) - 5, y0 - 5, Math.max(x1, 2 * W) + 5, y1 + 5]);
+  const parcalar = etiketler.map(() => []);
+  hepsi.forEach((_, i) => { const cell = vor.cellPolygon(i); if (!cell) return; const p = pc.intersection(mp, [cell]); if (p.length) parcalar[i % n].push(p); });
+  return parcalar.map((ps, i) => ({ name: etiketler[i][0], mp: ps.length ? pc.union(...ps) : [] })).filter(p => p.mp.length);
+}
+
 // ---- Ülkeleri topla, küçükleri birleştir ----
 const countries = {};
 for (const f of fc.features) {
@@ -172,6 +188,7 @@ const DIRS = ['Doğu','Kuzeydoğu','Kuzey','Kuzeybatı','Batı','Güneybatı','G
 for (const [n, c] of Object.entries(countries)) {
   const k = FIXED_K[n] ?? (c.km2 > 2e6 ? 4 : c.km2 > 9e5 ? 3 : c.km2 > 3.5e5 ? 2 : 1);
   const trName = TR[n] || n;
+  if (TOHUMLU.has(n)) { for (const p of tohumlaBol(c.mp, BOLGE[n])) provinces.push({ c: n, name: p.name, mp: p.mp }); continue; }
   let parts = bol(c.mp, k);
   for (const [ulke, kosul] of SUBSPLIT) if (ulke === n) parts = parts.flatMap(p => { const [lo, la] = lonlat(p); return kosul(lo, la) ? bol(p, 2) : [p]; });
   if (parts.length === 1) { provinces.push({ c: n, name: trName, mp: parts[0] }); continue; }
@@ -226,7 +243,7 @@ for (const [a, b] of SEA) {
 const out = {
   kaynak: 'Natural Earth (kamu malı), world-atlas paketiyle; araclar/harita-olustur.mjs ile üretildi',
   genislik: W, yukseklik: H,
-  ulkeler: Object.fromEntries(Object.entries(countries).map(([n, c]) => [n, { ad: TR[n] || n, kultur: cultureOf(n), km2: Math.round(c.km2) }])),
+  ulkeler: Object.fromEntries(Object.entries(countries).map(([n, c]) => [n, { ad: TR[n] || n, kultur: cultureOf(n), km2: Math.round(c.km2), sinir: toPath(c.mp, 2) }])),
   eyaletler: provinces.map(p => { const [x, y] = centroid(p.mp); const [lon, lat] = proj.invert([x, y]);
     return { id: p.id, ulke: p.c, ad: p.name, yol: toPath(p.mp), x: +x.toFixed(1), y: +y.toFixed(1), lon: +lon.toFixed(2), lat: +lat.toFixed(2), alan: Math.round(mpArea(p.mp)), kaynaklar: p.res }; }),
   komsu: adj.map(s => [...s].sort((a, b) => a - b)),

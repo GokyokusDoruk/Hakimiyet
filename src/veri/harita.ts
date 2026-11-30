@@ -11,6 +11,8 @@ export interface UlkeVerisi {
   ad: string;
   kultur: string;
   km2: number;
+  /** Ülkenin dış sınırı (SVG yolu, sınır çizgisi için) */
+  sinir: string;
 }
 
 export interface EyaletVerisi {

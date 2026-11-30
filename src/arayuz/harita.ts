@@ -21,6 +21,7 @@ export class HaritaGorunumu {
   readonly kok: HTMLDivElement;
   private svg: SVGSVGElement;
   private yollar: SVGPathElement[] = [];
+  private secimCizgisi: SVGPathElement;
   private lejantKutusu: HTMLDivElement;
   private modDugmeleri = new Map<HaritaModu, HTMLButtonElement>();
   private v: Kutu = { x: 0, y: 0, w: HARITA.genislik, h: HARITA.yukseklik };
@@ -48,6 +49,16 @@ export class HaritaGorunumu {
       eyaletG.append(p);
       this.yollar.push(p);
     }
+    // Ülke sınırları eyalet sınırlarından kalın çizilir
+    const sinirG = document.createElementNS(SVG, 'g');
+    sinirG.setAttribute('class', 'ulke-sinirlari');
+    for (const u of Object.values(HARITA.ulkeler)) {
+      const p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', u.sinir);
+      sinirG.append(p);
+    }
+    this.secimCizgisi = document.createElementNS(SVG, 'path');
+    this.secimCizgisi.setAttribute('class', 'secim-cizgisi');
     const denizG = document.createElementNS(SVG, 'g');
     denizG.setAttribute('class', 'deniz-gecisi');
     for (const [a, b] of HARITA.deniz) {
@@ -59,7 +70,7 @@ export class HaritaGorunumu {
     }
     const baskentG = document.createElementNS(SVG, 'g');
     baskentG.setAttribute('class', 'baskentler');
-    this.svg.append(eyaletG, denizG, baskentG);
+    this.svg.append(eyaletG, sinirG, denizG, this.secimCizgisi, baskentG);
     this.baskentleriCiz(baskentG);
 
     const modCubugu = document.createElement('div');
@@ -121,11 +132,9 @@ export class HaritaGorunumu {
   sec(id: number | null): void {
     if (this.secili !== null) this.yollar[this.secili].classList.remove('secili');
     this.secili = id;
-    if (id !== null) {
-      const p = this.yollar[id];
-      p.classList.add('secili');
-      p.parentNode!.append(p); // seçili eyaletin kenarı komşuların altında kalmasın
-    }
+    if (id !== null) this.yollar[id].classList.add('secili');
+    // Seçili eyaletin kenarı ülke sınırlarının üstünde ayrı bir çizgiyle gösterilir
+    this.secimCizgisi.setAttribute('d', id === null ? '' : HARITA.eyaletler[id].yol);
     this.secenek.secince?.(id);
   }
 

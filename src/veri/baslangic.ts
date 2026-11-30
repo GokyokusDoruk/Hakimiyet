@@ -72,8 +72,9 @@ export function ulkeNufusuBin(ulke: string): number {
 export const NUFUS_PAYI: Record<string, Record<string, number>> = {
   'Turkey': { 'Marmara ve Ege': 45, 'İç Anadolu': 30, 'Doğu Anadolu': 25 },
   'Russia': {
-    'Moskova': 30, 'St. Petersburg': 10, 'Rostov': 14, 'Kazan': 12, 'Ural': 12, 'Batı Sibirya': 6, 'Novosibirsk': 6,
-    'Krasnoyarsk': 3, 'Uzak Doğu': 3, 'Arhangelsk': 2, 'Komi': 2, 'Yakutistan': 1, 'Taymır': 0.5, 'Çukotka': 0.5,
+    'Moskova': 22, 'Smolensk': 6, 'St. Petersburg': 8, 'Rostov': 10, 'Kuzey Kafkasya': 7, 'Volga': 9, 'Kazan': 10,
+    'Ural': 10, 'Arhangelsk': 2, 'Komi': 1.5, 'Batı Sibirya': 4, 'Novosibirsk': 5, 'Krasnoyarsk': 2, 'İrkutsk': 2.5,
+    'Uzak Doğu': 4, 'Yakutistan': 0.7, 'Kamçatka': 0.3, 'Evenkiya': 0.2, 'Taymır': 0.2, 'Magadan': 0.2, 'Çukotka': 0.1,
   },
   'China': {
     'Pekin': 25, 'Guangdong': 22, 'Siçuan': 18, 'Mançurya': 12, 'Yunnan': 10, 'Gansu': 5, 'İç Moğolistan': 4,
@@ -84,8 +85,9 @@ export const NUFUS_PAYI: Record<string, Record<string, number>> = {
     'Pasifik Kuzeybatı': 4, 'Alaska': 0.3,
   },
   'Canada': {
-    'Ontario': 38, 'Quebec': 24, 'Britanya Kolumbiyası': 13, 'Alberta': 10, 'Manitoba': 7, 'Labrador': 7,
-    'Yukon': 0.2, 'Kuzeybatı Toprakları': 0.2, 'Nunavut': 0.1,
+    'Ontario': 38, 'Quebec': 23, 'Britanya Kolumbiyası': 13, 'Alberta': 10, 'Atlantik Kanada': 7, 'Manitoba': 4,
+    'Saskatchewan': 3.5, 'Labrador': 1, 'Yukon': 0.1, 'Kuzeybatı Toprakları': 0.1, 'Nunavut': 0.1, 'Mackenzie': 0.05,
+    'Kutup Adaları': 0.02,
   },
   'Brazil': { 'Minas Gerais': 40, 'Bahia': 20, 'Rio Grande do Sul': 15, 'Pará': 8, 'Mato Grosso': 8, 'Amazonas': 5 },
   'Australia': {

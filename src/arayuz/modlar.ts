@@ -21,13 +21,44 @@ export const PASIF_RENGI = '#3a4152';
 export const OZERK_RENGI = '#6b6f78';
 const BOS_RENGI = '#283044';
 
-/** Ülke adından kararlı, birbirinden ayırt edilebilir renk. */
+/**
+ * Komşu ülkeler farklı renkte görünsün diye ülkeler sınır komşuluğuna göre boyanır (açgözlü graf boyama).
+ * Kırmızı tonlar oyuncuya ayrıldığı için palette yok. Oynanamayan ülkeler aynı tonun soluk hâliyle çizilir.
+ */
+const TONLAR = [40, 62, 95, 140, 175, 200, 225, 255, 285, 315];
+
+function ulkeKomsulari(): Map<string, Set<string>> {
+  const k = new Map<string, Set<string>>();
+  for (const u of Object.keys(HARITA.ulkeler)) k.set(u, new Set());
+  HARITA.komsu.forEach((liste, a) => {
+    const ua = HARITA.eyaletler[a].ulke;
+    for (const b of liste) { const ub = HARITA.eyaletler[b].ulke; if (ua !== ub) k.get(ua)!.add(ub); }
+  });
+  return k;
+}
+
+export const ULKE_KOMSULARI = ulkeKomsulari();
+
+/** Ülke → palet sırası. En çok komşusu olandan başlanır; komşuların kullanmadığı, en az kullanılan ton seçilir. */
+export const ULKE_TONU: Record<string, number> = (() => {
+  const ton: Record<string, number> = {};
+  const kullanim = TONLAR.map(() => 0);
+  const sira = [...ULKE_KOMSULARI.keys()].sort((a, b) => ULKE_KOMSULARI.get(b)!.size - ULKE_KOMSULARI.get(a)!.size || a.localeCompare(b));
+  for (const u of sira) {
+    const dolu = new Set([...ULKE_KOMSULARI.get(u)!].map(k => ton[k]).filter(t => t !== undefined));
+    const bos = TONLAR.map((_, i) => i).filter(i => !dolu.has(i));
+    const secilen = (bos.length ? bos : TONLAR.map((_, i) => i)).reduce((en, i) => (kullanim[i] < kullanim[en] ? i : en));
+    ton[u] = secilen;
+    kullanim[secilen]++;
+  }
+  return ton;
+})();
+
+/** Ülkenin haritadaki rengi; komşularınınkinden farklıdır. */
 export function ulkeRengi(anahtar: string): string {
-  let h = 0;
-  for (const c of anahtar) h = (h * 31 + c.charCodeAt(0)) % 3600;
-  // Kırmızı tonlar (oyuncunun rengi) başkalarına verilmez: ton 30–330 arasında.
-  const ton = 30 + (h % 300);
-  return `hsl(${ton},${28 + (h % 3) * 6}%,${38 + (h % 4) * 4}%)`;
+  const i = ULKE_TONU[anahtar] ?? 0;
+  const acik = i % 2 === 0 ? 40 : 47;
+  return anahtar in OYNANABILIR ? `hsl(${TONLAR[i]},42%,${acik}%)` : `hsl(${TONLAR[i]},30%,${acik - 9}%)`;
 }
 
 export const KAYNAK_RENGI: Record<DogalKaynak, string> = {
@@ -64,8 +95,7 @@ export function eyaletRengi(mod: HaritaModu, d: OyunDurumu, id: number): string 
     case 'siyasi':
       if (e.sahip === null) return OZERK_RENGI;
       if (benim) return OYUNCU_RENGI;
-      // Oynanabilir olmayan ülkeler gri görünür.
-      return e.sahip in OYNANABILIR ? ulkeRengi(e.sahip) : PASIF_RENGI;
+      return ulkeRengi(e.sahip);
     case 'kaynak': {
       const k = enDegerliKaynak(veri.kaynaklar);
       return k ? KAYNAK_RENGI[k] : BOS_RENGI;
@@ -84,7 +114,7 @@ export function eyaletRengi(mod: HaritaModu, d: OyunDurumu, id: number): string 
 export function lejant(mod: HaritaModu): LejantSatiri[] {
   switch (mod) {
     case 'siyasi':
-      return [{ renk: OYUNCU_RENGI, ad: 'Senin ülken' }, { renk: PASIF_RENGI, ad: 'Oynanamayan ülke' }, { renk: OZERK_RENGI, ad: 'Özerk bölge' }];
+      return [{ renk: OYUNCU_RENGI, ad: 'Senin ülken' }, { renk: PASIF_RENGI, ad: 'Oynanamayan ülke (soluk)' }, { renk: OZERK_RENGI, ad: 'Özerk bölge' }];
     case 'kaynak':
       return [...DOGAL_KAYNAKLAR].sort((a, b) => KAYNAK_DEGERI[b] - KAYNAK_DEGERI[a]).map(k => ({ renk: KAYNAK_RENGI[k], ad: k }));
     case 'nufus':

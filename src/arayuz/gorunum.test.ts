@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HARITA } from '../veri/harita';
 import { yeniOyun } from '../oyun/durum';
 import { EN_DAR_GENISLIK, haritaNoktasi, kaydir, sigdir, sinirla, yakinlas, yolKutusu } from './gorunum';
-import { eyaletRengi, HARITA_MODLARI, lejant, OYUNCU_RENGI, PASIF_RENGI, enDegerliKaynak, yuzdeRengi } from './modlar';
+import { eyaletRengi, HARITA_MODLARI, lejant, OYUNCU_RENGI, enDegerliKaynak, ULKE_KOMSULARI, ULKE_TONU, ulkeRengi, yuzdeRengi } from './modlar';
 
 const harita = { w: HARITA.genislik, h: HARITA.yukseklik };
 const ekran = { w: 800, h: 600 };
@@ -63,10 +63,11 @@ describe('harita modları', () => {
     }
   });
 
-  it('siyasi: oyuncu kırmızı, oynanamayan ülke gri', () => {
+  it('siyasi: oyuncu kırmızı, komşu ülkeler farklı renkte', () => {
     expect(eyaletRengi('siyasi', d, d.ulkeler.Turkey.baskent)).toBe(OYUNCU_RENGI);
-    const gronland = HARITA.eyaletler.find(e => e.ulke === 'Greenland')!.id;
-    expect(eyaletRengi('siyasi', d, gronland)).toBe(PASIF_RENGI);
+    for (const [u, komsular] of ULKE_KOMSULARI) for (const k of komsular) expect(ULKE_TONU[u], `${u}-${k}`).not.toBe(ULKE_TONU[k]);
+    // Oynanamayan ülke soluk çizilir
+    expect(ulkeRengi('Greenland')).not.toBe(ulkeRengi('Canada'));
   });
 
   it('en değerli kaynak ve yüzde rengi', () => {
