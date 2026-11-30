@@ -19,6 +19,8 @@ import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
 import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '../oyun/toplum';
 import type { Politika } from '../oyun/durum';
 import { teknolojiSayfasi } from './teknolojiSayfasi';
+import { ticaretSayfasi, type TicaretSecimi } from './ticaretSayfasi';
+import { anlasmaIptal, komsuUlkeler, teklifGonder } from '../oyun/ticaret';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { atilimYap, type AtilimId } from '../oyun/atilim';
 import { ATOM_MUTLULUK_BEDELI, atomTesisiVar, bombaAlani, bombaAt, bombaYap } from '../oyun/atom';
@@ -58,7 +60,6 @@ const SEKME_SIMGESI: Record<Sekme, string> = {
 
 /** Henüz yapılmamış sekmelerde ne olacağı. */
 const YAKINDA: Partial<Record<Sekme, [string, string]>> = {
-  ticaret: ['Ticaret', 'Komşu ülkelerin talep ve arz listeleri, sabit oranlı teklifler, tek seferlik ve düzenli anlaşmalar burada olacak.'],
   istihbarat: ['İstihbarat', 'Ülkelerin görünürlük seviyeleri, ajan yuvaları ve operasyonlar burada olacak.'],
 };
 
@@ -79,6 +80,8 @@ export class Kabuk {
   private hedefOrdu: number | null = null;
   /** Atom bombasının hedefi seçiliyor mu */
   private bombaHedefi = false;
+  /** Ticaret sekmesindeki seçimler */
+  private ticaret: TicaretSecimi = { ortak: null, ver: 'Gıda', al: 'Petrol', kat: 1, duzenli: false };
   private ipucu!: HTMLDivElement;
   private bildirimKutusu!: HTMLDivElement;
   private bildirimZamani = 0;
@@ -150,6 +153,10 @@ export class Kabuk {
     this.bildirimKutusu.className = 'bildirim';
     this.bildirimKutusu.hidden = true;
     this.el.haritaEkrani.append(this.ipucu, this.bildirimKutusu);
+    kok.addEventListener('change', e => {
+      const t = e.target as HTMLSelectElement;
+      if (t.dataset.secim === 'ver' || t.dataset.secim === 'al') { this.ticaret[t.dataset.secim] = t.value as Kaynak; this.sayfaCiz(); }
+    });
     kok.addEventListener('input', e => {
       const t = e.target as HTMLInputElement;
       if (t.classList.contains('bol-araligi')) t.parentElement!.querySelector('b')!.textContent = `${t.value}B`;
@@ -247,6 +254,27 @@ export class Kabuk {
           <div class="kart"><div class="satir"><span>Etkilenen eyalet</span><span class="v">${sonuc.eyaletler.length}</span></div>
           <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
           <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
+      } else if (eylem === 'ticaret-ortak') {
+        this.ticaret.ortak = t.dataset.v!;
+        this.sayfaCiz();
+      } else if (eylem === 'ticaret-tur') {
+        this.ticaret.duzenli = t.dataset.v === '1';
+        this.sayfaCiz();
+      } else if (eylem === 'ticaret-kat') {
+        this.ticaret.kat = Math.max(1, this.ticaret.kat + Number(t.dataset.v));
+        this.sayfaCiz();
+      } else if (eylem === 'ticaret-gonder') {
+        const s = this.ticaret;
+        teklifGonder(this.d, this.d.oyuncu, { ortak: s.ortak!, ver: s.ver, al: s.al, kat: s.kat, duzenli: s.duzenli });
+        this.yenile();
+        this.bildirim(`${ulkeAdi(s.ortak)} teklifi kabul etti${s.duzenli ? ': düzenli anlaşma başladı' : ''}`);
+      } else if (eylem === 'anlasma-iptal') {
+        anlasmaIptal(this.d, this.d.oyuncu, Number(t.dataset.id));
+        this.yenile();
+      } else if (eylem === 'ticarete-git') {
+        this.ticaret.ortak = t.dataset.v!;
+        this.paneliKapat();
+        this.sekmeSec('ticaret');
       } else if (eylem === 'atilim') {
         atilimYap(this.d, this.d.oyuncu, t.dataset.v as AtilimId);
         this.yenile();
@@ -369,6 +397,7 @@ export class Kabuk {
   private sayfaCiz(): void {
     if (this.sekme === 'ulke') { this.el.sayfa.innerHTML = this.ulkeSayfasi(); return; }
     if (this.sekme === 'teknoloji') { this.el.sayfa.innerHTML = teknolojiSayfasi(this.d); return; }
+    if (this.sekme === 'ticaret') { this.el.sayfa.innerHTML = ticaretSayfasi(this.d, this.ticaret); return; }
     const [baslik, metin] = YAKINDA[this.sekme] ?? ['', ''];
     this.el.sayfa.innerHTML = `<div class="kart"><h4>${baslik}</h4><p class="soluk">${metin}</p><p class="soluk">Bu bölüm sonraki geliştirme adımlarında eklenecek.</p></div>`;
   }
@@ -472,6 +501,8 @@ export class Kabuk {
       ${benim && e.cekirdek !== d.oyuncu ? this.politikaSecimi(id) : ''}
       ${benim ? this.askereAlmaSecimi(id) : ''}
       ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}
+      ${!benim && e.sahip !== null && komsuUlkeler(d, d.oyuncu).includes(e.sahip) && !savasta(d, d.oyuncu, e.sahip)
+        ? `<button type="button" class="dugme genis-ince" style="margin-top:10px" data-eylem="ticarete-git" data-v="${e.sahip}">Ticaret teklif et<small>${ulkeAdi(e.sahip)} komşun</small></button>` : ''}
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');

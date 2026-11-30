@@ -12,6 +12,7 @@ import { gidaAsamasi } from './gida';
 import { askereAlmaAsamasi, hareketAsamasi } from './ordu';
 import { isyanAsamasi, toplumAsamasi } from './toplum';
 import { arastirmaAsamasi } from './teknoloji';
+import { ticaretAsamasi } from './ticaret';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -53,7 +54,7 @@ function sonKontrol({ d, rapor }: TurBaglami): void {
 }
 
 export const ASAMALAR: Asama[] = [
-  { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
+  { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: b => ticaretAsamasi(b) },
   // Yürüyüş ve petrol (G11), çarpışma ve fetih (G12).
   { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: b => hareketAsamasi(b) },
   { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },

@@ -11,6 +11,7 @@ import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gidaDengesi } from './gida';
+import { anlasmaDegisimi } from './ticaret';
 import { sanayiEtkisi, tek } from './teknoloji';
 import { enerjiPlanla } from './enerji';
 import { askereAlmaTahmini, orduPetrolIhtiyaci } from './ordu';
@@ -79,6 +80,7 @@ function uret(d: OyunDurumu, ulke: string, stok: Stok): Partial<Record<Kaynak, n
 export function uretimDegisimi(d: OyunDurumu, ulke = d.oyuncu): Partial<Record<Kaynak, number>> {
   const once = { ...d.ulkeler[ulke].stok };
   const stok = { ...once };
+  for (const [k, n] of Object.entries(anlasmaDegisimi(d, ulke)) as [Kaynak, number][]) if (k !== 'Altın') stok[k] = (stok[k] ?? 0) + n;
   stok['Petrol'] = Math.max(0, (stok['Petrol'] ?? 0) - orduPetrolIhtiyaci(d, ulke));
   for (const k of enerjiPlanla(d, ulke, stok).kaynaklar) if (k.yakit && k.yakilan) stok[k.yakit] = (stok[k.yakit] ?? 0) - k.yakilan;
   uret(d, ulke, stok);

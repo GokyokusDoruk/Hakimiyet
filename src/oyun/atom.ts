@@ -13,6 +13,7 @@ import type { OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { savasta } from './savas';
 import { sinirla } from './sayi';
+import { anlasmalariBitir } from './ticaret';
 
 export const ATOM_MUTLULUK_BEDELI = 20;
 
@@ -61,6 +62,7 @@ export function bombaAt(d: OyunDurumu, ulke: string, hedef: number, rapor?: TurB
     u.savaslar.push(s);
     d.ulkeler[s].savaslar.push(ulke);
     delete u.bahaneler[s];
+    anlasmalariBitir(d, ulke, s);
   }
 
   const yaz = (metin: string) => rapor?.('savas', metin);

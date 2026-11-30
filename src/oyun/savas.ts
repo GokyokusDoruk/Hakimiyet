@@ -10,6 +10,7 @@ import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gucCarpani } from './ordu';
 import { sinirla, yuvarla } from './sayi';
+import { anlasmalariBitir } from './ticaret';
 
 /** Savaş açmanın mutluluk bedeli (bütün eyaletlerde, puan) */
 export const SAVAS_MUTLULUK = { bahane: 5, surpriz: 15 } as const;
@@ -67,7 +68,7 @@ export function savasAc(d: OyunDurumu, ulke: string, hedef: string, surpriz: boo
   d.ulkeler[hedef].savaslar.push(ulke);
   delete d.ulkeler[ulke].bahaneler[hedef];
   if (surpriz) mutlulukDusur(d, ulke, SAVAS_MUTLULUK.surpriz);
-  // Ticaret anlaşmalarının bitmesi G18'de
+  anlasmalariBitir(d, ulke, hedef);
 }
 
 // ---------- Güç ----------

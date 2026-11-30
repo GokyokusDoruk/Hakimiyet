@@ -78,6 +78,14 @@
 - **Bedeli:** atanın bütün eyaletlerinde mutluluk -20. Etkilenen eyaletlerin sahipleriyle savaşta değilsen savaş başlar. Botların tepkisi G20'de.
 - Nüfusu sıfırlanan eyalet kendiliğinden büyümez (nüfus artışı orantılı).
 
+### Ticaret (G18)
+- Komşular: eyaletlerine kara ya da deniz geçişiyle komşu eyaleti olan ülkeler (toprakla değişir). Savaştaki ülkeyle ticaret yok.
+- Takas edilebilen: bütün kaynaklar ve **altın** (değeri 1). Oran değerlerden okunur (10 Gıda = 3 Petrol, 1 Petrol = 10 Altın); teklif oranın katıyla.
+- **Tek seferlik:** kabul edilirse hemen yapılır. **Düzenli:** ilki hemen, sonra her tur "Ticaret teslimatları" aşamasında; savaş, komşuluğun bitmesi ya da iptal ile biter; o tur stok yetmezse yapılmaz.
+- Alınan kaynağa ülke özelliği (Ticaret +%) eklenir (ör. Türkiye +%15).
+- Pasif ülke kabul eder: verdiği kaynak elinde yedeğin (gıda 30, altın 300, diğerleri 10) üstünde kalıyorsa. **Talep ettikleri:** yedeğin altında olanlar; **verebildikleri:** yedeğin iki katından fazla olanlar.
+- Altınlı düzenli anlaşmalar gelir/gider dökümünde görünür. Fazla enerjinin satışı henüz yok.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

@@ -70,8 +70,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G17. Uranyum ve atom bombası**
   Nükleer santral, bomba tesisi, bombayı herhangi bir eyalete atma (hedef + komşuları: nüfus, bina, ordu sıfırlanır).
   Sonuç: `src/oyun/atom.ts` (bomba yapma, atma, bedel). Tesis Uranyum 5. seviye ister; nükleer santral G10'da. Ülke sayfasında atom kartı, haritada hedef seçimi ve etkilenen eyaletleri gösteren onay penceresi. Kullanıcı kararı: atan bütün eyaletlerinde mutluluk -20, eyaletler sahibinde kalır.
-- [ ] **G18. Ticaret**
+- [x] **G18. Ticaret**
   Dinamik komşular, talep/arz listeleri, sabit oranlı teklif, tek seferlik ve düzenli anlaşmalar.
+  Sonuç: `src/oyun/ticaret.ts` (komşular, talep/arz, oran, kabul kontrolü, tek seferlik ve düzenli anlaşma, savaşta bitme, tur teslimatı). Ticaret sekmesi (komşular, teklif, anlaşmalar), yabancı eyalet panelinde "Ticaret teklif et", altınlı anlaşmalar dökümde. Kurallar TASARIM v0.8'de. Fazla enerji satışı sonraya kaldı.
 - [ ] **G19. İstihbarat**
   Görünürlük seviyeleri, ajan yuvaları, üç görev tipi, yakalanan operasyonlar.
 

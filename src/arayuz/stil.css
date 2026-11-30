@@ -170,3 +170,22 @@ button { font: inherit; color: inherit; }
 .pipler i.dolu { background: var(--gold); border-color: var(--gold); }
 .pipler i.sirada { background: repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 4px); border-color: var(--gold); }
 .kucuk-dugme { padding: 6px 10px; font-size: 12px; flex-shrink: 0; min-width: 64px; text-align: center; }
+
+/* ---------- Ticaret ---------- */
+.komsu { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #222b3f; padding: 9px 0; cursor: pointer; }
+.komsu:last-child { border-bottom: 0; }
+.komsu[disabled] { opacity: .45; cursor: default; }
+.komsu-ust { display: flex; align-items: center; gap: 8px; }
+.komsu small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.5; }
+.komsu small b { color: #c3cbda; font-weight: 600; }
+.secili-komsu .komsu-ust b { color: var(--gold2); }
+.kirmizi-etiket { background: #6b2a27; color: #fff; }
+.oran { display: grid; grid-template-columns: 1fr 30px 1fr; gap: 6px; align-items: end; margin-top: 10px; }
+.oran .ok { text-align: center; color: var(--gold2); padding-bottom: 9px; font-weight: 700; }
+.oran .etiket2 { margin-top: 0; }
+select { width: 100%; background: #2a3348; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; }
+.buyuk { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.buyuk b { font-size: 15px; }
+.buyuk small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.adimlayici { display: flex; align-items: center; gap: 6px; }
+.adimlayici .kapat { margin: 0; }

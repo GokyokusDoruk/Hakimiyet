@@ -11,7 +11,7 @@ import type { TurBaglami } from './tur';
 import { yuvarla } from './sayi';
 import { tek } from './teknoloji';
 
-export interface DokumSatiri { ad: string; miktar: number; eyalet?: number }
+export interface DokumSatiri { ad: string; miktar: number; eyalet?: number; /** Ticaret satırı: altını ticaret aşamasında el değiştirir */ ticaret?: boolean }
 
 export interface EkonomiDokumu {
   gelirler: DokumSatiri[];
@@ -71,6 +71,14 @@ export function ekonomiDokumu(d: OyunDurumu, ulke: string): EkonomiDokumu {
     { ad: 'Bina bakımı', miktar: bina },
     { ad: 'Karakol bakımı', miktar: karakol },
   ].filter(s => s.miktar > 0);
+  for (const a of d.anlasmalar) {
+    const ben = a.a === ulke ? 'a' : a.b === ulke ? 'b' : null;
+    if (!ben) continue;
+    const ortak = HARITA.ulkeler[ben === 'a' ? a.b : a.a].ad;
+    const [verdigim, vMiktar, aldigim, aMiktar] = ben === 'a' ? [a.aVerir, a.aMiktar, a.bVerir, a.bMiktar] : [a.bVerir, a.bMiktar, a.aVerir, a.aMiktar];
+    if (aldigim === 'Altın') gelirler.push({ ad: `Ticaret: ${ortak} (${vMiktar} ${verdigim})`, miktar: yuvarla(aMiktar * (1 + etki(ulke, 'ticaret') / 100)), ticaret: true });
+    if (verdigim === 'Altın') giderler.push({ ad: `Ticaret ödemesi: ${ortak} (${aMiktar} ${aldigim})`, miktar: vMiktar, ticaret: true });
+  }
   const gelir = gelirler.reduce((s, x) => s + x.miktar, 0);
   const gider = giderler.reduce((s, x) => s + x.miktar, 0);
   return { gelirler, giderler, gelir, gider, net: gelir - gider };
@@ -115,7 +123,9 @@ export function ekonomiAsamasi({ d, rapor }: TurBaglami): void {
   for (const u of Object.values(d.ulkeler)) {
     if (!u.hayatta) continue;
     const dokum = ekonomiDokumu(d, u.anahtar);
-    u.stok['Altın'] = (u.stok['Altın'] ?? 0) + dokum.net;
+    // Ticaret satırlarının altını ticaret aşamasında el değiştirdi; burada sadece vergi ve bakımlar
+    const net = dokum.gelirler.filter(x => !x.ticaret).reduce((t, x) => t + x.miktar, 0) - dokum.giderler.filter(x => !x.ticaret).reduce((t, x) => t + x.miktar, 0);
+    u.stok['Altın'] = (u.stok['Altın'] ?? 0) + net;
     const yokOlan = altinAcigiKapat(u.stok);
     if (u.anahtar !== d.oyuncu) continue;
     rapor('ekonomi', `Altın ${dokum.net >= 0 ? '+' : ''}${dokum.net.toLocaleString('tr-TR')}: gelir ${dokum.gelir.toLocaleString('tr-TR')}, gider ${dokum.gider.toLocaleString('tr-TR')}.`);

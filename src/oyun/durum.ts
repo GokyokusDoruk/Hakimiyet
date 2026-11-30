@@ -11,6 +11,7 @@ import { BASLANGIC, OYUN_SURELERI, type YonetimSekli } from '../veri/tablolar';
 import { baslangicCiftlikleri } from './gida';
 import { baslangicEnerjisi } from './enerji';
 import { tohumOf } from './rastgele';
+import type { Anlasma } from './ticaret';
 
 export const DURUM_SURUMU = 1;
 
@@ -120,6 +121,9 @@ export interface OyunDurumu {
   eyaletler: EyaletDurumu[];
   ordular: Ordu[];
   sonrakiOrduId: number;
+  /** Düzenli ticaret anlaşmaları */
+  anlasmalar: Anlasma[];
+  sonrakiAnlasmaId: number;
   /** Son turun raporu (tur başında gösterilir) */
   rapor: RaporSatiri[];
   sonuc: OyunSonu | null;
@@ -187,7 +191,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   return {
     surum: DURUM_SURUMU, tur: 0, sure, oyuncu, rastgele: ayarlar.tohum ?? tohumOf(oyuncu),
-    ulkeler, eyaletler, ordular, sonrakiOrduId,
+    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1,
     rapor: [{ tur: 0, tip: 'bilgi', metin: `${turTarihi(0).metin}: ${HARITA.ulkeler[oyuncu].ad} yönetimi devraldın.` }],
     sonuc: null,
   };
