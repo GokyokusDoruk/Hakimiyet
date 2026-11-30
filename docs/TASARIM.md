@@ -69,6 +69,15 @@
 - **Nadir element:** 4. seviye 5, 5. seviye 10; araştırma başlarken harcanır. Yetmezse o iş bekler, yerine sıradaki başlar. Sıradan çıkarılan başlamış iş ilerlemesini kaybeder, nadir element iade edilir.
 - **Etkiler:** Askerî saldırı ve savunma +%10, ordu bakımı -%10, kale süresi -%10; Kaynak alt dalı o kaynağın üretimi +%10 (Gıda dahil); Sanayi demir +%10, yürüyüş petrolü -%10, inşaat malzemesi ihtiyacı -%10, fabrika ürünü +%10; Eğitim araştırma hızı +%25; İç Güvenlik karakolun ve asimilasyonun etkisi +%25; Refah: Bilgisayar Sanayi etkisini +%10, Yemek Tabletleri gıdayı +%25, Hastane Ekipmanı hastaneli eyaletlerde mutluluk +2 ve nüfus artışı +%5 artırır. Refahta dünya ortalamasının 2 seviye gerisinde kalan ülkede mutluluk -5 (botlar gelince anlam kazanır). İstihbarat ve Cep Telefonu G19'da.
 
+### Nadir element işleme ve atılımlar (G16)
+- İşleme tesisi her eyalete kurulur. Atılım 10 işlenmiş nadir element, her biri bir kez; Verimli Motor yürüyüş petrolünü yarıya indirir.
+
+### Atom bombası (G17, kullanıcı kararı)
+- Atom Bombası Tesisi Kaynak dalında Uranyum 5. seviye ister. Tesisi olan ülke 50 uranyumla bomba yapar (anında).
+- Bomba herhangi bir eyalete atılır (kendi eyaletin hariç); hedefte ve komşularında nüfus, binalar ve bütün ordular (kendi ordun dahil) yok olur. **Eyaletler sahiplerinde kalır.**
+- **Bedeli:** atanın bütün eyaletlerinde mutluluk -20. Etkilenen eyaletlerin sahipleriyle savaşta değilsen savaş başlar. Botların tepkisi G20'de.
+- Nüfusu sıfırlanan eyalet kendiliğinden büyümez (nüfus artışı orantılı).
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

@@ -11,7 +11,7 @@ describe('nadir element işleme ve atılımlar', () => {
     let d = yeniOyun({ oyuncu: 'Turkey' });
     const id = d.ulkeler.Turkey.baskent;
     expect(insaatSecenekleri(d, 'Turkey', id).some(s => s.bina.id === 'nadirIsleme')).toBe(true);
-    expect(insaatSecenekleri(d, 'Turkey', id).some(s => s.bina.id === 'atomTesisi')).toBe(false);
+    expect(insaatSecenekleri(d, 'Turkey', id).find(s => s.bina.id === 'atomTesisi')!.engel).toContain('Uranyum 5');
     insaatEkle(d, 'Turkey', id, 'nadirIsleme');
     for (let i = 0; i < 5; i++) d = turuBitir(d);
     expect(d.eyaletler[id].binalar.nadirIsleme).toBe(1);

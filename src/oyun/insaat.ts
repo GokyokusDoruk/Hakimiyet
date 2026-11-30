@@ -3,15 +3,15 @@
  * Bina inşaat malzemesiyle, sıraya eklenirken ödenir. Sıradan çıkarılan iş tam iade edilir.
  */
 import { HARITA } from '../veri/harita';
-import { BINA, BINALAR, binaMaliyeti, type Bina } from '../veri/tablolar';
+import { ATOM_BOMBASI, BINA, BINALAR, binaMaliyeti, type Bina } from '../veri/tablolar';
 import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { yuvarla } from './sayi';
 import { sanayiEtkisi, tek } from './teknoloji';
 
-/** Kendi görevinde açılacak bina: atom bombası tesisi (G17). */
-export const HENUZ_KURULAMAZ = new Set(['atomTesisi']);
+/** Henüz kurulamayan binalar (şu an yok; ileride gerekirse) */
+export const HENUZ_KURULAMAZ = new Set<string>();
 
 const MALZEME = 'İnşaat Malzemeleri';
 
@@ -46,6 +46,8 @@ export function insaatSecenekleri(d: OyunDurumu, ulke: string, eyalet: number): 
       const seviye = siradakiSeviye(e, b.id);
       const maliyet = insaatMaliyeti(ulke, Math.min(seviye, b.enYuksekSeviye), d);
       const engel = seviye > b.enYuksekSeviye ? 'En yüksek seviyede'
+        : b.id === 'atomTesisi' && tek(d, ulke, 'kaynak/Uranyum') < ATOM_BOMBASI.gerekenUranyumSeviyesi
+          ? `Kaynak dalında Uranyum ${ATOM_BOMBASI.gerekenUranyumSeviyesi}. seviye gerekli`
         : maliyet > malzeme ? 'İnşaat malzemesi yetmiyor' : undefined;
       return { bina: b, seviye, maliyet, engel };
     });

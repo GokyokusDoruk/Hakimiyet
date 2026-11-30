@@ -67,8 +67,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G16. Nadir element işleme ve askerî atılımlar**
   İşleme tesisi, Drone / Tank / Verimli Motor seçimi.
   Sonuç: Nadir Element İşleme Tesisi kurulabilir (her eyalete; seviye başına 1 nadir element → 1 işlenmiş). `src/oyun/atilim.ts`: 10 işlenmiş nadir element ile atılım, her biri bir kez; Drone saldırı ×1,5, Tank savunma ×1,5, Verimli Motor yürüyüş petrolü -%50. Teknoloji sekmesinde atılım kartı.
-- [ ] **G17. Uranyum ve atom bombası**
+- [x] **G17. Uranyum ve atom bombası**
   Nükleer santral, bomba tesisi, bombayı herhangi bir eyalete atma (hedef + komşuları: nüfus, bina, ordu sıfırlanır).
+  Sonuç: `src/oyun/atom.ts` (bomba yapma, atma, bedel). Tesis Uranyum 5. seviye ister; nükleer santral G10'da. Ülke sayfasında atom kartı, haritada hedef seçimi ve etkilenen eyaletleri gösteren onay penceresi. Kullanıcı kararı: atan bütün eyaletlerinde mutluluk -20, eyaletler sahibinde kalır.
 - [ ] **G18. Ticaret**
   Dinamik komşular, talep/arz listeleri, sabit oranlı teklif, tek seferlik ve düzenli anlaşmalar.
 - [ ] **G19. İstihbarat**
@@ -99,7 +100,7 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 
 ## Karar bekleyenler
 
-- Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
+- Atom bombasına botların tepkisi (G20).
 - Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
 - Barış yapma (G20'de botlarla).
 - 3D model dosyasının indirilmesi (G24'te, onayla).

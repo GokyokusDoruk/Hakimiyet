@@ -45,6 +45,8 @@ export interface UlkeDurumu {
   toplananAskerBin: number;
   /** Son tur yürüyen orduların petrol ihtiyacının karşılanan oranı (0–1) */
   petrolOrani: number;
+  /** Elindeki atom bombası sayısı */
+  atomBombasi: number;
 }
 
 export interface InsaatIsi {
@@ -142,7 +144,7 @@ export function turTarihi(tur: number): { yil: number; ay: number; metin: string
 function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
   return {
     anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
-    teknoloji: {}, arastirmaSirasi: [], arastirmaIlerlemesi: {}, savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1,
+    teknoloji: {}, arastirmaSirasi: [], arastirmaIlerlemesi: {}, savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1, atomBombasi: 0,
   };
 }
 

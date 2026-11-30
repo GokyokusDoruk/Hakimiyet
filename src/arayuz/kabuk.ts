@@ -21,6 +21,9 @@ import type { Politika } from '../oyun/durum';
 import { teknolojiSayfasi } from './teknolojiSayfasi';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { atilimYap, type AtilimId } from '../oyun/atilim';
+import { ATOM_MUTLULUK_BEDELI, atomTesisiVar, bombaAlani, bombaAt, bombaYap } from '../oyun/atom';
+import { ATOM_BOMBASI } from '../veri/tablolar';
+import { tek } from '../oyun/teknoloji';
 import { YONETIM_SEKILLERI, yonetimDegistir, yonetimEtkileri, yonetimKilidi } from '../oyun/yonetim';
 import { YONETIM_KILIDI_TUR, type YonetimSekli } from '../veri/tablolar';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
@@ -74,6 +77,8 @@ export class Kabuk {
   private seciliOrdu: number | null = null;
   /** Yürüyüş hedefi seçilen ordu (haritada eyalete dokunulmasını bekler) */
   private hedefOrdu: number | null = null;
+  /** Atom bombasının hedefi seçiliyor mu */
+  private bombaHedefi = false;
   private ipucu!: HTMLDivElement;
   private bildirimKutusu!: HTMLDivElement;
   private bildirimZamani = 0;
@@ -127,6 +132,7 @@ export class Kabuk {
     this.harita = new HaritaGorunumu(this.el.haritaEkrani, d, {
       secince: id => {
         if (id !== null && this.hedefOrdu !== null) { this.hedefSec(id); return; }
+        if (id !== null && this.bombaHedefi) { this.hedefBitir(); this.harita.sec(null); this.bombaOnayi(id); return; }
         if (id === null) this.paneliKapat(); else this.eyaletPaneli(id);
       },
       orduSecince: id => this.orduDetayPaneli(id),
@@ -174,7 +180,7 @@ export class Kabuk {
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (!this.el.pencere.hidden) this.pencereyiKapat();
-      else if (this.hedefOrdu !== null) this.hedefBitir();
+      else if (this.hedefOrdu !== null || this.bombaHedefi) this.hedefBitir();
       else if (this.panelTuru) this.paneliKapat();
     });
   }
@@ -222,6 +228,25 @@ export class Kabuk {
         this.pencereyiKapat();
         this.yenile();
         this.bildirim(`Yönetim şekli: ${t.dataset.v}`);
+      } else if (eylem === 'bomba-yap') {
+        bombaYap(this.d, this.d.oyuncu);
+        this.yenile();
+        this.bildirim('Atom bombası yapıldı');
+      } else if (eylem === 'bomba-hedef') {
+        this.bombaHedefi = true;
+        this.ipucu.querySelector('span')!.textContent = 'Atom bombası: hedef eyalete dokun';
+        this.ipucu.hidden = false;
+        this.sekmeSec('harita');
+        this.harita.odaklan([], 1);
+      } else if (eylem === 'bomba-at') {
+        const hedef = Number(t.dataset.id);
+        const sonuc = bombaAt(this.d, this.d.oyuncu, hedef, (tip, metin) => this.d.rapor.push({ tur: this.d.tur, tip, metin }));
+        this.harita.durumGuncelle(this.d);
+        this.yenile();
+        this.pencereAc(`<h3>Atom bombası atıldı</h3><div class="alt-yazi">${HARITA.eyaletler[hedef].ad}</div>
+          <div class="kart"><div class="satir"><span>Etkilenen eyalet</span><span class="v">${sonuc.eyaletler.length}</span></div>
+          <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
+          <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
       } else if (eylem === 'atilim') {
         atilimYap(this.d, this.d.oyuncu, t.dataset.v as AtilimId);
         this.yenile();
@@ -365,6 +390,7 @@ export class Kabuk {
       </div>
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
       ${this.yonetimKarti()}
+      ${this.atomKarti()}
       ${this.uyariKarti()}
       ${this.savasKarti()}
       <div class="kart"><h4>Ülke durumu</h4>
@@ -449,6 +475,34 @@ export class Kabuk {
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Atom bombası kartı: Uranyum alt dalı 5'e ulaşınca ya da tesis/bomba varsa görünür */
+  private atomKarti(): string {
+    const d = this.d, u = d.ulkeler[d.oyuncu];
+    const tesis = atomTesisiVar(d, d.oyuncu);
+    if (!tesis && !u.atomBombasi && tek(d, d.oyuncu, 'kaynak/Uranyum') < ATOM_BOMBASI.gerekenUranyumSeviyesi) return '';
+    const uranyum = u.stok['Uranyum'] ?? 0;
+    return `<div class="kart"><h4>Atom bombası <span class="sag">${u.atomBombasi} bomba · ${sayi(uranyum)} uranyum</span></h4>
+      ${tesis ? '' : '<p class="soluk">Bomba yapmak için bir eyalete Atom Bombası Tesisi kur (10 tur).</p>'}
+      <div class="eylemler">
+        <button type="button" class="dugme" data-eylem="bomba-yap" ${tesis && uranyum >= ATOM_BOMBASI.uranyum ? '' : 'disabled'}>Bomba yap<small>${ATOM_BOMBASI.uranyum} uranyum</small></button>
+        <button type="button" class="dugme kirmizi" data-eylem="bomba-hedef" ${u.atomBombasi ? '' : 'disabled'}>Bomba at<small>Hedef ve komşuları yok olur</small></button>
+      </div></div>`;
+  }
+
+  /** Bomba atmadan önce onay: etkilenen eyaletler, nüfus ve ordular */
+  private bombaOnayi(hedef: number): void {
+    const d = this.d, alan = bombaAlani(hedef);
+    if (d.eyaletler[hedef].sahip === d.oyuncu) { this.bildirim('Kendi eyaletine bomba atamazsın'); return; }
+    const nufus = alan.reduce((s, id) => s + d.eyaletler[id].nufusBin, 0);
+    const ordu = d.ordular.filter(o => alan.includes(o.eyalet)).reduce((s, o) => s + o.askerBin, 0);
+    const kendi = alan.filter(id => d.eyaletler[id].sahip === d.oyuncu).length;
+    this.pencereAc(`<h3>${HARITA.eyaletler[hedef].ad} eyaletine atom bombası atılsın mı?</h3>
+      <div class="alt-yazi">Hedef ve ona komşu bütün eyaletlerde nüfus, binalar ve ordular yok olur. Eyaletler sahiplerinde kalır.</div>
+      <div class="kart">${alan.map(id => `<div class="satir"><span>${HARITA.eyaletler[id].ad}</span><span class="v">${ulkeAdi(d.eyaletler[id].sahip)} · ${milyon(d.eyaletler[id].nufusBin)} M</span></div>`).join('')}</div>
+      <div class="not">Ölecek: ${sayi(nufus)} bin kişi · yok olacak asker: ${sayi(ordu)}B${kendi ? ` · <span class="neg">${kendi} eyaletin de etkilenir</span>` : ''}. Bütün eyaletlerinde mutluluk -${ATOM_MUTLULUK_BEDELI}; savaşta olmadığın ülkelerle savaş başlar.</div>
+      <button type="button" class="dugme genis-ince kirmizi" style="margin-top:10px" data-eylem="bomba-at" data-id="${hedef}">Bombayı at</button>`, 'Vazgeç');
   }
 
   /** Ülke sayfasındaki yönetim şekli seçimi */
@@ -657,6 +711,7 @@ export class Kabuk {
 
   private hedefBitir(): void {
     this.hedefOrdu = null;
+    this.bombaHedefi = false;
     this.ipucu.hidden = true;
   }
 
