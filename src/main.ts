@@ -1,36 +1,41 @@
 import './arayuz/stil.css';
 import { OYNANABILIR } from './veri/ulkeler';
 import { turTarihi, yeniOyun, type OyunDurumu } from './oyun/durum';
-import { kaydet, tarayiciDeposu, yukle } from './oyun/kayit';
+import { kaydet, kayitOzeti, tarayiciDeposu, yukle } from './oyun/kayit';
 import { Kabuk } from './arayuz/kabuk';
+import { AnaMenu, type YeniOyunSecimi } from './arayuz/menu';
 
-// Ana menü G23'te gelecek. Şimdilik: kayıt varsa kaldığın yerden devam edilir;
-// yeni oyun için adres satırına ?ulke=Japan&sure=Hızlı (ya da ?yeni=1) yazılır.
+// Açılışta ana menü (G23). Geliştirirken kısa yol: ?ulke=Japan&sure=Hızlı doğrudan yeni oyun açar.
 const kok = document.querySelector<HTMLDivElement>('#uygulama');
 if (!kok) throw new Error('#uygulama bulunamadı');
+const depo = tarayiciDeposu();
+
+function oyunuAc(d: OyunDurumu, mesaj = ''): void {
+  kok!.replaceChildren();
+  const kabuk = new Kabuk(kok!, d, { kaydet: depo ? x => kaydet(depo, x) : undefined });
+  if (mesaj) kabuk.bildirim(mesaj);
+  // Geliştirirken konsoldan bakmak için
+  (window as unknown as { kabuk: Kabuk }).kabuk = kabuk;
+}
+
+function yeniBasla(s: YeniOyunSecimi): void {
+  const d = yeniOyun(s);
+  if (depo) kaydet(depo, d);
+  oyunuAc(d);
+}
 
 const p = new URLSearchParams(location.search);
-const depo = tarayiciDeposu();
-let durum: OyunDurumu | null = null;
-let mesaj = '';
-
-if (depo && !p.has('ulke') && !p.has('yeni')) {
-  const y = yukle(depo);
-  if (y && 'durum' in y) { durum = y.durum; mesaj = `Kaldığın yerden devam: ${turTarihi(durum.tur).metin}`; }
-  else if (y) mesaj = `${y.hata}; yeni oyun başladı`;
-}
-if (!durum) {
-  const ulke = p.get('ulke') ?? 'Turkey', sure = p.get('sure');
-  durum = yeniOyun({
-    oyuncu: ulke in OYNANABILIR ? ulke : 'Turkey', botSayisi: 10,
-    sure: sure === 'Hızlı' || sure === 'Uzun' ? sure : 'Normal',
+if (p.has('ulke')) {
+  const ulke = p.get('ulke')!, sure = p.get('sure');
+  history.replaceState(null, '', location.pathname);
+  yeniBasla({ oyuncu: ulke in OYNANABILIR ? ulke : 'Turkey', botSayisi: 10, sure: sure === 'Hızlı' || sure === 'Uzun' ? sure : 'Normal' });
+} else {
+  new AnaMenu(kok, {
+    kayit: depo ? kayitOzeti(depo) : null,
+    devamEt: () => {
+      const y = depo ? yukle(depo) : null;
+      if (y && 'durum' in y) oyunuAc(y.durum, `Kaldığın yerden devam: ${turTarihi(y.durum.tur).metin}`);
+    },
+    basla: yeniBasla,
   });
-  if (depo) kaydet(depo, durum);
 }
-
-const kabuk = new Kabuk(kok, durum, { kaydet: depo ? d => kaydet(depo, d) : undefined });
-if (mesaj) kabuk.bildirim(mesaj);
-// Adres satırındaki seçimler bir kez kullanıldı; yenileyince kayıttan devam edilsin
-if (p.has('ulke') || p.has('yeni')) history.replaceState(null, '', location.pathname);
-// Geliştirirken konsoldan bakmak için
-(window as unknown as { kabuk: Kabuk }).kabuk = kabuk;

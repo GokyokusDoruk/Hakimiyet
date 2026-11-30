@@ -195,3 +195,42 @@ select { width: 100%; background: #2a3348; color: var(--text); border: 1px solid
 .gorev-hedef { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
 .gorev-hedef label:only-child { grid-column: 1 / -1; }
 .gorev-hedef .etiket2 { margin-top: 0; }
+
+/* ---------- Ana menü ---------- */
+.menu { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 16px; overflow-y: auto;
+  background: radial-gradient(ellipse at top, #1d2740, var(--bg) 70%); }
+.menu-ust { text-align: center; }
+.menu-ust h1 { font-size: 40px; letter-spacing: .14em; color: var(--gold2); }
+.menu-ust p { color: var(--muted); margin-top: 6px; }
+.menu-dugmeler { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); }
+.menu-dugme { text-align: left; padding: 14px 16px; font-size: 16px; font-weight: 700; }
+.menu-alt { margin-top: 8px; }
+.secim-ekrani { justify-content: flex-start; align-items: stretch; gap: 12px; }
+.menu-baslik { display: flex; align-items: center; gap: 10px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.menu-baslik h2 { color: var(--gold2); font-size: 20px; }
+.menu-baslik .kapat { margin-left: 0; font-size: 22px; }
+.secim-govde { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.3fr); gap: 14px; max-width: 1100px; width: 100%; margin: 0 auto; min-height: 0; flex: 1; }
+.ulke-secimi { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.arama { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--text); font: inherit; }
+.ulke-listesi { flex: 1; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; max-height: 70vh; }
+.ulke-satiri { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: none; border: 0; border-radius: 8px; cursor: pointer; text-align: left; font-size: 14px; }
+.ulke-satiri span { margin-left: auto; }
+.ulke-satiri:hover { background: var(--panel2); }
+.ulke-satiri.secili-ulke { background: #2b2412; outline: 1px solid var(--gold); }
+.ulke-ayrinti { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-y: auto; }
+.ulke-ayrinti h3 { font-size: 22px; color: var(--gold2); margin-top: 10px; }
+.ulke-ayrinti .kart { margin-top: 10px; background: var(--panel2); }
+.onizleme { background: var(--sea); border-radius: 10px; overflow: hidden; height: 180px; }
+.onizleme-svg { width: 100%; height: 100%; display: block; }
+.onizleme-svg path { fill: #2a3348; stroke: #0b1220; stroke-width: .6; vector-effect: non-scaling-stroke; }
+.onizleme-svg path.benim { fill: var(--gold); }
+.sureler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sureler .dugme { text-align: left; }
+.dugme.secili-dugme { border-color: var(--gold); background: #2b2412; }
+@media (max-width: 760px) {
+  .secim-govde { grid-template-columns: 1fr; flex: none; }
+  .ulke-ayrinti { overflow: visible; }
+  .ulke-listesi { max-height: 45vh; }
+  .sureler { grid-template-columns: 1fr; }
+  .menu-ust h1 { font-size: 32px; }
+}

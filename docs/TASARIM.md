@@ -110,7 +110,7 @@
 - **Süre dolunca** (Hızlı 100, Normal 150, Uzun 250 tur) en yüksek **Hâkimiyet Puanı** kazanır; yarışanlar oyuncu ve botlar.
 - **Hâkimiyet Puanı** = eyalet sayısı × ortalama bağlılık + 10 × toplam teknoloji seviyesi + 10 × refah seviyesi.
 - Kazanma şartının %80'ine yaklaşan rakip bir kez herkese ilan edilir. Son 20 turda puan sıralaması öne çıkar (Ülke sayfasında sıralama her zaman var).
-- Oyun süresi şimdilik adres satırından seçilir (`?sure=Hızlı`), G23'te ana menüye gelecek.
+- Oyun süresi ve rakip sayısı (Yok/3/6/10) ana menüden seçilir (G23).
 
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.

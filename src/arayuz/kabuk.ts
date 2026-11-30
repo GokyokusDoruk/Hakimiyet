@@ -278,7 +278,10 @@ export class Kabuk {
           <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
           <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
       } else if (eylem === 'yeni-oyun') {
-        location.href = `${location.pathname}?yeni=1&ulke=${encodeURIComponent(this.d.oyuncu)}&sure=${encodeURIComponent(this.d.sure)}`;
+        location.href = location.pathname; // ana menü
+      } else if (eylem === 'ana-menu') {
+        this.kaydet();
+        location.href = location.pathname;
       } else if (eylem === 'gorev-tipi') {
         this.gorev = { tip: t.dataset.v as GorevTipi, ulke: null, eyalet: null };
         this.sayfaCiz();
@@ -408,7 +411,7 @@ export class Kabuk {
         <div class="kart">${sonucMetni(son.neden, kazandin, son.kazanan)}</div>
         <div class="kart"><h4>Hâkimiyet Puanı</h4>${son.siralama.map((s, i) => `<div class="satir"><span>${i + 1}. ${ulkeAdi(s.ulke)}${s.ulke === this.d.oyuncu ? ' <span class="etiket">SEN</span>' : ''}</span><span class="v">${sayi(s.puan)}</span></div>`).join('')}</div>
         <div class="kart">${satirlar}</div>
-        <button type="button" class="dugme genis-ince" data-eylem="yeni-oyun">Yeni oyun<small>Aynı ülkeyle baştan başlar</small></button>`);
+        <button type="button" class="dugme genis-ince" data-eylem="yeni-oyun">Ana menü<small>Yeni oyun başlat</small></button>`);
       return;
     }
     this.pencereAc(`<h3>Tur raporu</h3><div class="alt-yazi">${ay} · ${this.d.rapor.length} olay</div>
@@ -482,6 +485,7 @@ export class Kabuk {
           return `<div class="satir"><span><i class="kare" style="background:${k in KAYNAK_RENGI ? KAYNAK_RENGI[k as keyof typeof KAYNAK_RENGI] : '#7fb34a'}"></i> ${k}</span><span class="v">${sayi(stokta.get(k) ?? 0)} ${f ? `<span class="ince ${f > 0 ? 'pos' : 'neg'}">${f > 0 ? '+' : ''}${sayi(f)}</span>` : ''}</span></div>`;
         }).join('')}
       </div>
+      <button type="button" class="dugme genis-ince" data-eylem="ana-menu">Ana menü<small>Oyun kaydedilir; menüden devam edebilir ya da yeni oyun başlatabilirsin</small></button>
       <p class="soluk ince surum">Hâkimiyet · Sürüm ${__SURUM__}</p>`;
   }
 

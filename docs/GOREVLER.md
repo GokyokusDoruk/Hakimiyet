@@ -88,8 +88,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G22. Kayıt ve yükleme**
   Her tur otomatik kayıt, kaldığın yerden devam.
   Sonuç: `src/oyun/kayit.ts` (soyut depo, kaydet, yükle, sürüm ve bozukluk kontrolü, özet, sil). Her tur sonunda ve sayfa kapanırken/arka plana geçerken otomatik kayıt (tarayıcıda localStorage, ~200 KB). Açılışta kayıt varsa kaldığın yerden devam; yeni oyun `?ulke=…` ya da `?yeni=1` ile (G23'te menüden). Yüklenen oyun rastgele üreteç dahil aynen devam eder.
-- [ ] **G23. Ana menü**
+- [x] **G23. Ana menü**
   Yeni oyun, ülke seçimi (100 ülke), süre seçimi, devam et.
+  Sonuç: `src/arayuz/menu.ts`. Açılışta menü: kayıt varsa "Devam et" (ülke, tarih, süre), "Yeni oyun": aranabilir 100 ülke listesi, seçilen ülkenin harita önizlemesi, özelliği ve kültür pasifi, süre (Hızlı/Normal/Uzun ve kazanma şartları), rakip sayısı (Yok/3/6/10). Oyunda Ülke sayfasından ve oyun sonundan ana menüye dönülür. Geliştirici kısa yolu: `?ulke=Japan&sure=Hızlı`.
 - [ ] **G24. 3D ordu modeli**
   Lisanssız (CC0) bir asker modeli, haritada eyaletten eyalete yürüme animasyonu.
 - [ ] **G25. Denge simülasyonu**
