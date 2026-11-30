@@ -34,7 +34,8 @@ describe('ekran özetleri', () => {
   it('başkent, binalar ve ordu', () => {
     const b = d.ulkeler.Turkey.baskent;
     expect(baskentiOlan(d, b)).toBe('Turkey');
-    expect(binaListesi(d.eyaletler[b]).length).toBe(3);
+    // Tarım, Hayvancılık, Karakol ve başlangıç enerjisi için Rüzgar Türbini
+    expect(binaListesi(d.eyaletler[b]).map(x => x.ad)).toEqual(['Hayvancılık Çiftliği', 'Polis Karakolu', 'Rüzgar Türbini', 'Tarım Arazisi']);
     expect(eyaletOrdusu(d, b)).toEqual([{ sahip: 'Turkey', askerBin: 256 }]);
   });
 

@@ -107,7 +107,7 @@ export function eyaletRengi(mod: HaritaModu, d: OyunDurumu, id: number): string 
     case 'baglilik':
       return benim ? yuzdeRengi(e.baglilik) : BOS_RENGI;
     case 'enerji':
-      return benim ? (e.enerjiAcik ? '#3f9a62' : '#c0463f') : BOS_RENGI;
+      return benim ? (e.enerjili ? '#3f9a62' : e.enerjiAcik ? '#c0463f' : '#5a4a3a') : BOS_RENGI;
   }
 }
 
@@ -124,6 +124,6 @@ export function lejant(mod: HaritaModu): LejantSatiri[] {
     case 'baglilik':
       return [{ renk: yuzdeRengi(0), ad: '%0' }, { renk: yuzdeRengi(50), ad: '%50' }, { renk: yuzdeRengi(100), ad: '%100' }];
     case 'enerji':
-      return [{ renk: '#3f9a62', ad: 'Enerjisi var' }, { renk: '#c0463f', ad: 'Enerjisi yok' }];
+      return [{ renk: '#3f9a62', ad: 'Enerjisi var' }, { renk: '#c0463f', ad: 'Enerji yetmiyor' }, { renk: '#5a4a3a', ad: 'Enerjisi kesildi' }];
   }
 }

@@ -27,7 +27,8 @@ describe('ekonomi', () => {
   });
 
   it('bakımlar: bina seviye başına 2, ordu bin asker başına 1, Moğolistan -%20', () => {
-    expect(binaBakimi(baskent)).toEqual({ karakol: 2, diger: 4 });
+    // Tarım 1, Hayvancılık 1, Rüzgar 2 (başlangıç enerjisi) ve Karakol 1
+    expect(binaBakimi(baskent)).toEqual({ karakol: 2, diger: 2 + 2 + 4 });
     expect(orduBakimi(d, 'Turkey')).toEqual({ askerBin: 256, altin: 256 });
     const m = yeniOyun({ oyuncu: 'Mongolia' });
     const ordu = orduBakimi(m, 'Mongolia');
@@ -38,7 +39,8 @@ describe('ekonomi', () => {
     const k = ekonomiDokumu(d, 'Turkey');
     expect(k.gelirler.length).toBe(3);
     expect(k.gelir).toBe(640);
-    expect(k.gider).toBe(256 + 18);
+    // ordu 256 + 3 eyalette tarım/hayvancılık/karakol 18 + rüzgar türbinleri (2+1+1 seviye) 8
+    expect(k.gider).toBe(256 + 18 + 8);
     expect(k.net).toBe(k.gelir - k.gider);
     for (const s of [...k.gelirler, ...k.giderler]) expect(Number.isInteger(s.miktar)).toBe(true);
   });

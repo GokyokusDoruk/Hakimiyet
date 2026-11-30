@@ -18,6 +18,26 @@ export const KAYNAK_DEGERI: Record<Exclude<Kaynak, 'Altın'>, number> = {
 };
 export const ENERJI_DEGERI = 4;
 
+// ---------- Enerji (TASARIM 5.3, v0.6; taslak sayılar) ----------
+
+/** Enerji binaları: seviye başına üretim; yakıt gerekiyorsa seviye başına yakıt. */
+export const ENERJI_URETIMI: Record<string, { enerji: number; yakit?: Kaynak; yakitMiktari?: number }> = {
+  ruzgar: { enerji: 2 },
+  baraj: { enerji: 5 },
+  dogalgazRafinerisi: { enerji: 8, yakit: 'Doğalgaz', yakitMiktari: 2 },
+  nukleerSantral: { enerji: 30, yakit: 'Uranyum', yakitMiktari: 1 },
+};
+/** Enerjiye ayrılan 1 petrol bu kadar enerji verir. */
+export const PETROL_ENERJISI = 2;
+/** Eyaletin temel enerji ihtiyacı: her 10 milyon kişi için 1 (en az 1). */
+export const ENERJI_TEMEL_KISI_BIN = 10_000;
+/** Binaların seviye başına ek enerji ihtiyacı (listede olmayanlar enerji istemez). */
+export const BINA_ENERJI_IHTIYACI: Partial<Record<string, number>> = {
+  tasOcagi: 1, demirMadeni: 1, petrolKuyusu: 1, dogalgazKuyusu: 1, uranyumMadeni: 1, platinMadeni: 1, zumrutMadeni: 1,
+  elmasMadeni: 1, nadirElementMadeni: 1, cipFabrikasi: 2, pirlantaAtolyesi: 2, mucevherAtolyesi: 2, nadirIsleme: 3,
+  hastane: 2, egitim: 3, kale: 1, atomTesisi: 5,
+};
+
 // ---------- Vergi, askere alma, yönetim ----------
 
 /** Kişi başı vergi: milyon kişi başına altın (v0.5). */

@@ -11,6 +11,7 @@ import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gidaDengesi } from './gida';
+import { enerjiPlanla } from './enerji';
 import { yuvarla } from './sayi';
 
 /** Hangi kaynağı hangi ülke özelliği artırır */
@@ -41,7 +42,7 @@ export interface IslemeSonucu { eyalet: number; bina: string; hammadde: Kaynak; 
 export function isle(d: OyunDurumu, ulke: string, stok: Stok, tur: number): IslemeSonucu[] {
   const sonuc: IslemeSonucu[] = [];
   for (const e of d.eyaletler) {
-    if (e.sahip !== ulke || (!e.enerjiAcik && tur % 2 !== 0)) continue;
+    if (e.sahip !== ulke || (!e.enerjili && tur % 2 !== 0)) continue;
     for (const b of ISLEME_BINALARI) {
       const seviye = e.binalar[b.id] ?? 0;
       if (seviye <= 0) continue;
@@ -69,10 +70,11 @@ function uret(d: OyunDurumu, ulke: string, stok: Stok): Partial<Record<Kaynak, n
   return eklenen;
 }
 
-/** Gelecek turda stokların üretimden ve gıda tüketiminden ne kadar değişeceği (ekranda "+3/tur" için). Durumu değiştirmez. */
+/** Gelecek turda stokların enerji yakıtı, üretim ve gıda tüketiminden ne kadar değişeceği (ekranda "+3/tur" için). Durumu değiştirmez. */
 export function uretimDegisimi(d: OyunDurumu, ulke = d.oyuncu): Partial<Record<Kaynak, number>> {
   const once = { ...d.ulkeler[ulke].stok };
   const stok = { ...once };
+  for (const k of enerjiPlanla(d, ulke, stok).kaynaklar) if (k.yakit && k.yakilan) stok[k.yakit] = (stok[k.yakit] ?? 0) - k.yakilan;
   uret(d, ulke, stok);
   isle(d, ulke, stok, d.tur + 1);
   stok['Gıda'] = Math.max(0, (stok['Gıda'] ?? 0) + gidaDengesi(d, ulke).net);

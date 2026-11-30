@@ -7,6 +7,7 @@ import { OYUN_SURELERI } from '../veri/tablolar';
 import { yuvarla } from './sayi';
 import { Rastgele } from './rastgele';
 import { ekonomiAsamasi } from './ekonomi';
+import { enerjiAsamasi } from './enerji';
 import { gidaAsamasi } from './gida';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
@@ -52,8 +53,8 @@ export const ASAMALAR: Asama[] = [
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
   { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: bos },
   { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },
-  // Önce üretim (G8), sonra gıda ve nüfus (G9), en son bakımlar (G7). Enerji G10'da eklenecek.
-  { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: b => { uretimAsamasi(b); gidaAsamasi(b); ekonomiAsamasi(b); } },
+  // Enerji dağıtımı (G10), üretim (G8), gıda ve nüfus (G9), en son bakımlar (G7).
+  { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: b => { enerjiAsamasi(b); uretimAsamasi(b); gidaAsamasi(b); ekonomiAsamasi(b); } },
   { ad: 'Ordu artışı', gorev: 'G11', calistir: bos },
   { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: bos },
   { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: bos },

@@ -36,7 +36,7 @@ describe('üretim', () => {
     const stok = { 'Platin': 2 };
     expect(isle(d, 'Turkey', stok, 1)).toHaveLength(1);
     expect(stok).toEqual({ 'Platin': 0, 'Çip': 2 }); // hammadde yettiği kadar
-    e.enerjiAcik = false;
+    e.enerjili = false;
     const s2 = { 'Platin': 10 };
     expect(isle(d, 'Turkey', s2, 1)).toHaveLength(0);
     isle(d, 'Turkey', s2, 2);

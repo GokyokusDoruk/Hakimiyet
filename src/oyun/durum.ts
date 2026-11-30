@@ -9,6 +9,7 @@ import {
 } from '../veri/baslangic';
 import { BASLANGIC, OYUN_SURELERI, type YonetimSekli } from '../veri/tablolar';
 import { baslangicCiftlikleri } from './gida';
+import { baslangicEnerjisi } from './enerji';
 import { tohumOf } from './rastgele';
 
 export const DURUM_SURUMU = 1;
@@ -34,6 +35,8 @@ export interface UlkeDurumu {
   /** Hazırlanan savaş bahaneleri: hedef ülke → bahanenin hazır olacağı tur */
   bahaneler: Record<string, number>;
   atilimlar: string[];
+  /** Petrol stoğunun her tur en fazla yüzde kaçı enerjiye çevrilebilir (0–100, kalanı orduya) */
+  petrolEnerjiPayi: number;
 }
 
 export interface InsaatIsi {
@@ -60,7 +63,10 @@ export interface EyaletDurumu {
   askereAlma: number;
   binalar: Record<string, number>;
   insaatSirasi: InsaatIsi[];
+  /** Oyuncunun seçimi: bu eyalete enerji verilsin mi */
   enerjiAcik: boolean;
+  /** Bu tur enerjisi gerçekten karşılandı mı (dağıtımın sonucu) */
+  enerjili: boolean;
 }
 
 export interface Ordu {
@@ -121,7 +127,7 @@ export function turTarihi(tur: number): { yil: number; ay: number; metin: string
 function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
   return {
     anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
-    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [],
+    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0,
   };
 }
 
@@ -142,11 +148,15 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
-    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true,
+    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true, enerjili: true,
   }));
 
   // Kalabalık ülkeler kıtlıkla başlamasın (G9)
-  for (const ulke of Object.keys(HARITA.ulkeler)) baslangicCiftlikleri(eyaletler.filter(e => e.sahip === ulke));
+  for (const ulke of Object.keys(HARITA.ulkeler)) {
+    const benim = eyaletler.filter(e => e.sahip === ulke);
+    baslangicCiftlikleri(benim);
+    baslangicEnerjisi(benim, ulkeler[ulke].baskent); // G10: her ülke enerjisi yetecek kadar rüzgar ve barajla başlar
+  }
 
   const ordular: Ordu[] = [];
   let sonrakiOrduId = 1;

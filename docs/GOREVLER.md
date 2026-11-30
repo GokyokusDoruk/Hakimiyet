@@ -45,8 +45,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G9. Gıda ve nüfus**
   Tarım ve hayvancılık, tüketim, kıtlıkta nüfus azalması, hastane.
   Sonuç: `src/oyun/gida.ts` (gıda üretimi ve tüketimi, nüfus artışı, kıtlık, başlangıç çiftlikleri, nüfus tahmini). Eyalet panelinde gıda, Ülke sayfasında gıda dengesi ve tur başı nüfus değişimi, tur raporunda gıda ve nüfus satırları. Kurallar TASARIM v0.8'de.
-- [ ] **G10. Enerji**
+- [x] **G10. Enerji**
   Eyalet eyalet enerji, rüzgar, baraj, doğalgaz rafinerisi, nükleer santral, petrol dağılımı.
+  Sonuç: `src/oyun/enerji.ts` (ihtiyaç, kaynaklar, öncelikli dağıtım, yakıt yakma, başlangıç enerjisi, enerji aç/kes, petrol payı). Üst çubukta karşılanan/ihtiyaç, eyalet panelinde Enerjiyi kes / Enerji sağla, Ülke sayfasında enerji kartı ve petrol payı, enerji haritasında kesilen eyaletler ayrı renkte. Kurallar TASARIM v0.8'de.
 - [ ] **G11. Ordu**
   Askere alma (nüfus + demir), başkentte toplanma, bölme (en az 10B), yürütme, petrol cezası.
 - [ ] **G12. Savaş**

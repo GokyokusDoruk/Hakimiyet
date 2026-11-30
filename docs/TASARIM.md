@@ -24,6 +24,14 @@
 - **Başlangıç:** kalabalık ülkeler kıtlıkla başlamasın diye çiftlikler üretim tüketimin 1,2 katına ulaşana kadar yükseltilir (örneğin Hindistan, Çin). Diğer ülkelerde Tarım 1, Hayvancılık 1.
 - Hastanenin mutluluk etkisi G13'te devreye girecek.
 
+### Enerji (G10)
+- **İhtiyaç** (eyalet) = temel (10 milyon kişi başına 1, en az 1) + binalar (seviye başına: maden 1, fabrika/atölye 2, nadir işleme 3, hastane 2, eğitim 3, kale 1, atom tesisi 5). Tarım, hayvancılık, karakol ve enerji binaları enerji istemez.
+- **Üretim** ülke genelinde toplanır: Rüzgar seviye başına 2, Baraj 5 (bedava); Doğalgaz Rafinerisi seviye başına 2 doğalgaz → 8; Nükleer Santral seviye başına 1 uranyum → 30; petrol, Ülke sekmesindeki paya göre (stoğun en fazla %0/25/50/75/100'ü), 1 petrol → 2 enerji.
+- Yakıt sadece kullanılan enerji kadar yakılır (önce bedava kaynaklar, sonra doğalgaz, uranyum, petrol). Fazla enerji yok olur (satışı G18'de).
+- **Dağıtım:** enerjisi açık eyaletler sırayla beslenir: önce başkent, sonra binaları çok enerji isteyenler. Bir eyalet ya tamamen beslenir ya hiç. Oyuncu eyalet panelinden enerjiyi kesip açabilir.
+- Enerjisiz eyalette fabrika ve atölyeler 2 turda bir çalışır. Tur sırasında enerji, üretimden önce dağıtılır.
+- **Başlangıç:** her ülke temel ihtiyacını karşılayacak kadar rüzgar türbini (yetmezse baraj) ile başlar; başkent ve kalabalık eyaletler önce.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

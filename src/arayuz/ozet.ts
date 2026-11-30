@@ -4,6 +4,7 @@
 import { HARITA } from '../veri/harita';
 import { BINA, KAYNAK_DEGERI, OYUN_SURELERI, type Kaynak } from '../veri/tablolar';
 import { ekonomiDokumu } from '../oyun/ekonomi';
+import { enerjiPlanla } from '../oyun/enerji';
 import type { EyaletDurumu, OyunDurumu, RaporSatiri } from '../oyun/durum';
 
 /** Tam sayı, Türkçe binlik ayırıcıyla: 1.240 */
@@ -20,6 +21,9 @@ export interface UlkeOzeti {
   orduBin: number;
   eyaletSayisi: number;
   enerjiliEyalet: number;
+  /** Enerjisi açık eyaletlerin ihtiyacı ve bunun karşılanan kısmı */
+  enerjiIhtiyaci: number;
+  enerjiKarsilanan: number;
   /** Dünya eyaletlerindeki payı, % (tam sayı) */
   dunyaPayi: number;
   /** Kazanmak için gereken pay, % */
@@ -39,7 +43,8 @@ export function ulkeOzeti(d: OyunDurumu, ulke = d.oyuncu): UlkeOzeti {
     nufusBin,
     orduBin: d.ordular.filter(o => o.sahip === ulke).reduce((s, o) => s + o.askerBin, 0),
     eyaletSayisi: benim.length,
-    enerjiliEyalet: benim.filter(e => e.enerjiAcik).length,
+    enerjiliEyalet: benim.filter(e => e.enerjili).length,
+    ...(p => ({ enerjiIhtiyaci: p.ihtiyac, enerjiKarsilanan: p.karsilanan }))(enerjiPlanla(d, ulke)),
     dunyaPayi: Math.round((benim.length / d.eyaletler.length) * 100),
     hedefPay: Math.round(sure.eyaletOrani * 100),
     ortalamaBaglilik: nufusBin ? Math.round(benim.reduce((s, e) => s + e.baglilik * e.nufusBin, 0) / nufusBin) : 0,

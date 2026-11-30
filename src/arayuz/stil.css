@@ -130,3 +130,6 @@ button { font: inherit; color: inherit; }
 .dugme.bina { text-align: left; width: 100%; }
 .bina-ust { display: flex; justify-content: space-between; gap: 8px; }
 .bina-ust span { color: var(--gold2); font-size: 12px; white-space: nowrap; }
+.dugme.kirmizi { border-color: #6b2a27; background: #2a1716; }
+.dugme.yesil { border-color: #2d6b48; background: #15281e; }
+.genis-ince + .etiket2 { margin-top: 14px; }

@@ -10,6 +10,7 @@ import { turuBitir } from '../oyun/tur';
 import { ekonomiDokumu, eyaletVergisi, vergiAyarla } from '../oyun/ekonomi';
 import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
 import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
+import { enerjiAyarla, enerjiIhtiyaci, enerjiPlanla, petrolPayiAyarla } from '../oyun/enerji';
 import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
 import { HaritaGorunumu } from './harita';
 import { eyaletRengi, KAYNAK_RENGI, type HaritaModu } from './modlar';
@@ -145,6 +146,14 @@ export class Kabuk {
       } else if (eylem === 'insaat-iptal') {
         insaatIptal(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.sira));
         this.yenile();
+      } else if (eylem === 'enerji') {
+        enerjiAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), t.dataset.v === '1');
+        this.harita.durumGuncelle(this.d);
+        this.yenile();
+      } else if (eylem === 'petrol-payi') {
+        petrolPayiAyarla(this.d, this.d.oyuncu, Number(t.dataset.v));
+        this.harita.durumGuncelle(this.d);
+        this.yenile();
       } else if (eylem === 'vergi') {
         vergiAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
         this.yenile();
@@ -216,7 +225,7 @@ export class Kabuk {
     this.el.altin.innerHTML = `${sayi(o.altin)} <span class="d ${o.altinDegisimi >= 0 ? 'pos' : 'neg'}">${o.altinDegisimi >= 0 ? '+' : ''}${sayi(o.altinDegisimi)}</span>`;
     this.el.nufus.textContent = `${milyon(o.nufusBin)} M`;
     this.el.ordu.textContent = `${sayi(o.orduBin)}B`;
-    this.el.enerji.innerHTML = `<span class="${o.enerjiliEyalet < o.eyaletSayisi ? 'neg' : ''}">${o.enerjiliEyalet}/${o.eyaletSayisi}</span>`;
+    this.el.enerji.innerHTML = `<span class="${o.enerjiKarsilanan < o.enerjiIhtiyaci ? 'neg' : ''}">${o.enerjiKarsilanan}/${o.enerjiIhtiyaci}</span>`;
     this.el.turuBitir.disabled = !!this.d.sonuc;
     this.el.turuBitir.textContent = this.d.sonuc ? 'Oyun bitti' : 'Turu Bitir';
     if (this.sekme !== 'harita') this.sayfaCiz();
@@ -252,8 +261,8 @@ export class Kabuk {
         <div class="satir"><span>Gıda</span><span class="v">${(() => { const g = gidaDengesi(d, d.oyuncu); return `<span class="${g.net >= 0 ? 'pos' : 'neg'}">${g.net >= 0 ? '+' : ''}${g.net}/tur</span> <span class="soluk ince">üretim ${g.uretim} · tüketim ${g.tuketim}</span>`; })()}</span></div>
         <div class="satir"><span>Ordu</span><span class="v">${sayi(o.orduBin)}B</span></div>
         <div class="satir"><span>Eyalet</span><span class="v">${o.eyaletSayisi}</span></div>
-        <div class="satir"><span>Enerjisi olan eyalet</span><span class="v">${o.enerjiliEyalet}/${o.eyaletSayisi}</span></div>
       </div>
+      ${this.enerjiKarti()}
       <div class="kart"><h4>Kaynaklar <span class="sag">stok · üretim/tur</span></h4>
         <div class="satir"><span>${SIMGE.altin} Altın</span><span class="v">${sayi(o.altin)}</span></div>
         ${kaynaklar.map(k => {
@@ -312,11 +321,27 @@ export class Kabuk {
         <div class="satir"><span class="m">Gıda</span><span class="v">${(() => { const u = eyaletGidaUretimi(e), t = gidaTuketimi(e.nufusBin); return `üretim ${u} · tüketim ${t} <span class="${u - t >= 0 ? 'pos' : 'neg'}">(${u - t >= 0 ? '+' : ''}${u - t})</span>`; })()}</span></div>
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
-        <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjiAcik ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'}</span></div>` : ''}
+        <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjili ? '<span class="pos">Sağlanıyor</span>' : e.enerjiAcik ? '<span class="neg">Yetmiyor</span>' : '<span class="soluk">Kesildi</span>'} <span class="soluk ince">· ihtiyaç ${enerjiIhtiyaci(e)}</span></span></div>` : ''}
         ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
       </div>
       ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}
+      ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
+        <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Ülke sayfasındaki enerji kartı: kaynaklar, ihtiyaç, petrol payı. */
+  private enerjiKarti(): string {
+    const d = this.d, p = enerjiPlanla(d, d.oyuncu), pay = d.ulkeler[d.oyuncu].petrolEnerjiPayi;
+    const benim = d.eyaletler.filter(e => e.sahip === d.oyuncu);
+    const karanlik = benim.filter(e => e.enerjiAcik && !e.enerjili).map(e => HARITA.eyaletler[e.id].ad);
+    return `<div class="kart"><h4>Enerji <span class="sag">karşılanan ${p.karsilanan} / ihtiyaç ${p.ihtiyac}</span></h4>
+      ${p.kaynaklar.map(k => `<div class="satir"><span>${k.ad}</span><span class="v">${k.kullanilan} / ${k.kapasite}${k.yakilan ? ` <span class="soluk ince">· ${k.yakilan} ${k.yakit} yanar</span>` : ''}</span></div>`).join('')}
+      <div class="satir"><span>Boşta kalan</span><span class="v soluk">${p.kapasite - p.karsilanan}</span></div>
+      ${karanlik.length ? `<div class="not">Enerji yetmeyen eyaletler: ${karanlik.join(', ')}. Rüzgar, baraj, doğalgaz rafinerisi ya da nükleer santral kur, ya da petrolü enerjiye ayır.</div>` : ''}
+      <div class="etiket2">Petrolün enerjiye ayrılan payı <span>her tur stoktan en fazla %${pay} · 1 petrol = 2 enerji · kalanı orduya</span></div>
+      <div class="secim">${[0, 25, 50, 75, 100].map(v => `<button type="button" class="${v === pay ? 'secili' : ''}" data-eylem="petrol-payi" data-v="${v}">%${v}</button>`).join('')}</div>
+    </div>`;
   }
 
   /** Eyaletin üretim sırası ve eklenebilecek binalar. */
