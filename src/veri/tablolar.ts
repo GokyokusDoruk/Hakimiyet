@@ -52,6 +52,9 @@ export const YONETIM: Record<YonetimSekli, { vergi: number; askereAlma: number; 
 };
 export const YONETIM_KILIDI_TUR = 10;
 
+/** Ordu bakımı: her bin asker için tur başına altın (taslak, G25'te dengelenecek). */
+export const ORDU_BAKIMI_BIN = 1;
+
 // ---------- Gıda ----------
 
 /** Tarım Arazisi ve Hayvancılık Çiftliği üretimi, seviye 1–10 (v0.5). */

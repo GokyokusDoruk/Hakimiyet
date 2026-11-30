@@ -7,6 +7,7 @@ import { ASKERE_ALMA_SEVIYELERI, VERGI_SEVIYELERI } from '../veri/tablolar';
 import { OYNANABILIR } from '../veri/ulkeler';
 import { turTarihi, type OyunDurumu } from '../oyun/durum';
 import { turuBitir } from '../oyun/tur';
+import { ekonomiDokumu, eyaletVergisi, vergiAyarla } from '../oyun/ekonomi';
 import { HaritaGorunumu } from './harita';
 import { eyaletRengi, KAYNAK_RENGI, type HaritaModu } from './modlar';
 import {
@@ -128,7 +129,14 @@ export class Kabuk {
       const eylem = t.dataset.eylem;
       if (eylem === 'pencere-kapat') this.pencereyiKapat();
       else if (eylem === 'panel-kapat') this.harita.sec(null);
-      else if (eylem === 'eyalete-git') {
+      else if (eylem === 'vergi') {
+        vergiAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
+        this.yenile();
+      } else if (eylem === 'vergi-hepsi') {
+        for (const e of this.d.eyaletler) if (e.sahip === this.d.oyuncu) vergiAyarla(this.d, this.d.oyuncu, e.id, Number(t.dataset.v));
+        this.yenile();
+        this.altinPenceresi();
+      } else if (eylem === 'eyalete-git') {
         const id = Number(t.dataset.id);
         this.sekmeSec('harita');
         this.harita.odaklan([id], 4);
@@ -189,7 +197,7 @@ export class Kabuk {
     const o = ulkeOzeti(this.d);
     const t = turTarihi(this.d.tur);
     this.el.tarih.textContent = `${t.metin} · ${this.d.sonuc ? 'Oyun bitti' : `Tur ${this.d.tur + 1}`}`;
-    this.el.altin.textContent = sayi(o.altin);
+    this.el.altin.innerHTML = `${sayi(o.altin)} <span class="d ${o.altinDegisimi >= 0 ? 'pos' : 'neg'}">${o.altinDegisimi >= 0 ? '+' : ''}${sayi(o.altinDegisimi)}</span>`;
     this.el.nufus.textContent = `${milyon(o.nufusBin)} M`;
     this.el.ordu.textContent = `${sayi(o.orduBin)}B`;
     this.el.enerji.innerHTML = `<span class="${o.enerjiliEyalet < o.eyaletSayisi ? 'neg' : ''}">${o.enerjiliEyalet}/${o.eyaletSayisi}</span>`;
@@ -235,8 +243,10 @@ export class Kabuk {
   // ---------- Alt panel ----------
 
   private paneliAc(html: string, tur: 'eyalet' | 'ordu'): void {
+    const kaydirma = this.panelTuru === tur ? this.el.panel.scrollTop : 0;
     this.panelTuru = tur;
     this.el.panel.innerHTML = `<div class="tutamac"></div>${html}`;
+    this.el.panel.scrollTop = kaydirma;
     this.el.panel.classList.add('acik');
     this.el.panel.setAttribute('aria-hidden', 'false');
     this.el.dugme.ordu.classList.toggle('secili', tur === 'ordu');
@@ -274,11 +284,18 @@ export class Kabuk {
         <div class="satir"><span class="m">Kültür</span><span class="v">${HARITA.ulkeler[e.cekirdek].kultur}</span></div>
         ${benim ? `
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
-        <div class="satir"><span class="m">Vergi</span><span class="v">${VERGI_SEVIYELERI[e.vergi].ad}</span></div>
         <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjiAcik ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'}</span></div>` : ''}
         ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
-      </div>`, 'eyalet');
+      </div>
+      ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}`, 'eyalet');
+  }
+
+  /** Vergi seviyesi düğmeleri. id verilmezse bütün eyaletlere uygular. */
+  private vergiSecimi(secili: number | null, aciklama: string, eylem: 'vergi' | 'vergi-hepsi', id?: number): string {
+    const m = secili === null ? null : VERGI_SEVIYELERI[secili].mutluluk;
+    return `<div class="etiket2">Vergi <span>${aciklama}${m === null ? '' : ` · mutluluk ${m > 0 ? '+' : ''}${m}`}</span></div>
+      <div class="secim">${VERGI_SEVIYELERI.map((v, i) => `<button type="button" class="${i === secili ? 'secili' : ''}" data-eylem="${eylem}" data-v="${i}"${id === undefined ? '' : ` data-id="${id}"`}>${v.ad}</button>`).join('')}</div>`;
   }
 
   private orduPaneli(): void {
@@ -307,10 +324,19 @@ export class Kabuk {
   pencereyiKapat(): void { this.el.pencere.hidden = true; }
 
   private altinPenceresi(): void {
-    const o = ulkeOzeti(this.d);
-    this.pencereAc(`<h3>Altın</h3><div class="alt-yazi">Stok ${sayi(o.altin)}</div>
-      <div class="kart"><h4>Gelirler ve giderler</h4>
-        <p class="soluk">Vergi geliri, bina ve ordu bakımı ekonomi kuralları eklenince burada tek tek görünecek.</p></div>
-      <div class="not">Altın eksiye düşerse açık kadar değerdeki kaynaklar yok olur.</div>`);
+    const d = this.d, o = ulkeOzeti(d), k = ekonomiDokumu(d, d.oyuncu);
+    const benim = d.eyaletler.filter(e => e.sahip === d.oyuncu);
+    const ortak = benim.every(e => e.vergi === benim[0]?.vergi) ? benim[0]?.vergi ?? null : null;
+    const satir = (ad: string, n: number, sinif: string, isaret: string) => `<div class="satir"><span>${ad}</span><span class="v ${sinif}">${isaret}${sayi(n)}</span></div>`;
+    const kaydirma = this.el.pencere.hidden ? 0 : this.el.pencereKutusu.scrollTop;
+    this.pencereAc(`<h3>Altın</h3>
+      <div class="alt-yazi">Stok ${sayi(o.altin)} · tur başına <b class="${k.net >= 0 ? 'pos' : 'neg'}">${k.net >= 0 ? '+' : ''}${sayi(k.net)}</b></div>
+      <div class="kart"><h4>Gelirler <span class="sag pos">+${sayi(k.gelir)}</span></h4>
+        ${k.gelirler.map(s => satir(s.ad, s.miktar, 'pos', '+')).join('') || '<p class="soluk">Gelir yok.</p>'}</div>
+      <div class="kart"><h4>Giderler <span class="sag neg">-${sayi(k.gider)}</span></h4>
+        ${k.giderler.map(s => satir(s.ad, s.miktar, 'neg', '-')).join('') || '<p class="soluk">Gider yok.</p>'}</div>
+      ${benim.length > 1 ? `<div class="kart">${this.vergiSecimi(ortak, 'bütün eyaletlerde', 'vergi-hepsi')}</div>` : ''}
+      <div class="not">Altın eksiye düşerse açık kadar değerdeki kaynaklar yok olur (önce stokta toplam değeri en yüksek olan).</div>`);
+    this.el.pencereKutusu.scrollTop = kaydirma;
   }
 }

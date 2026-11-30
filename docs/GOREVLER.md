@@ -35,8 +35,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G6. Ekran kabuğu**
   Üst çubuk (altın, nüfus, ordu, enerji ve dokununca açılanlar), 5 sekme, alttan açılan panel, tur raporu penceresi.
   Sonuç: `src/arayuz/kabuk.ts` (üst çubuk, Harita/Ülke/Teknoloji/Ticaret/İstihbarat sekmeleri, eyalet ve ordu paneli, pencere), `ozet.ts` (ekrandaki sayılar). Turu Bitir tur motorunu çalıştırıp raporu gösteriyor; oyun bitince düğme kapanıyor. Nüfus ve Enerji düğmeleri harita modunu açıp kapatıyor. Teknoloji, Ticaret ve İstihbarat sayfaları kendi görevlerinde dolacak; altın gelir/gider dökümü G7'de.
-- [ ] **G7. Ekonomi**
+- [x] **G7. Ekonomi**
   Vergi (eyalet başına 5 seviye), bakımlar, altın açığında kaynakların yok olması.
+  Sonuç: `src/oyun/ekonomi.ts` (vergi, bina/karakol/ordu bakımı, altın açığı, gelir-gider dökümü), tur motorunun "Üretim ve tüketim" aşamasında çalışıyor. Üst çubukta altının tur başı değişimi, Altın penceresinde döküm ve bütün eyaletlere vergi, eyalet panelinde vergi seçimi. Kurallar TASARIM v0.8'de.
 - [ ] **G8. Kaynaklar, binalar, üretim sırası**
   Madensiz 1 üretim, madenler, kuyular, fabrikalar/atölyeler, eyalet başına tek inşaat ve sıra.
 - [ ] **G9. Gıda ve nüfus**
@@ -90,5 +91,6 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
 - Savaşta kazanan ordunun kayıp verip vermeyeceği.
 - 3D model dosyasının indirilmesi (G24'te, onayla).
+- Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.
 - İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.
 - Küçük ada ülkelerinin kültürü haritada varsayılan olarak Batı-Orta Afrika; pasif oldukları için şimdilik sorun değil.

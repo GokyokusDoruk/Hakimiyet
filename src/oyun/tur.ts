@@ -6,6 +6,7 @@ import { HARITA } from '../veri/harita';
 import { OYUN_SURELERI } from '../veri/tablolar';
 import { yuvarla } from './sayi';
 import { Rastgele } from './rastgele';
+import { ekonomiAsamasi } from './ekonomi';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
 
 export interface TurBaglami {
@@ -48,7 +49,8 @@ export const ASAMALAR: Asama[] = [
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
   { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: bos },
   { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },
-  { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: bos },
+  // G7: altın (vergi ve bakımlar). Üretim, gıda ve enerji G8–G10'da bu aşamaya eklenecek.
+  { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: b => ekonomiAsamasi(b) },
   { ad: 'Ordu artışı', gorev: 'G11', calistir: bos },
   { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: bos },
   { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: bos },

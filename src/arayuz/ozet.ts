@@ -3,6 +3,7 @@
  */
 import { HARITA } from '../veri/harita';
 import { BINA, KAYNAK_DEGERI, OYUN_SURELERI, type Kaynak } from '../veri/tablolar';
+import { ekonomiDokumu } from '../oyun/ekonomi';
 import type { EyaletDurumu, OyunDurumu, RaporSatiri } from '../oyun/durum';
 
 /** Tam sayı, Türkçe binlik ayırıcıyla: 1.240 */
@@ -13,6 +14,8 @@ export const milyon = (bin: number): string => (bin / 1000).toLocaleString('tr-T
 
 export interface UlkeOzeti {
   altin: number;
+  /** Tur başına altın değişimi */
+  altinDegisimi: number;
   nufusBin: number;
   orduBin: number;
   eyaletSayisi: number;
@@ -32,6 +35,7 @@ export function ulkeOzeti(d: OyunDurumu, ulke = d.oyuncu): UlkeOzeti {
   const sure = OYUN_SURELERI[d.sure];
   return {
     altin: d.ulkeler[ulke].stok['Altın'] ?? 0,
+    altinDegisimi: ekonomiDokumu(d, ulke).net,
     nufusBin,
     orduBin: d.ordular.filter(o => o.sahip === ulke).reduce((s, o) => s + o.askerBin, 0),
     eyaletSayisi: benim.length,

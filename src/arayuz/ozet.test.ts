@@ -41,6 +41,6 @@ describe('ekran özetleri', () => {
   it('tur bitince rapor dolu gelir', () => {
     const s = turuBitir(d);
     expect(s.rapor.length).toBeGreaterThan(0);
-    expect(ulkeOzeti(s).altin).toBe(ulkeOzeti(d).altin);
+    expect(ulkeOzeti(s).altin).toBe(ulkeOzeti(d).altin + ulkeOzeti(d).altinDegisimi);
   });
 });

@@ -104,3 +104,13 @@ button { font: inherit; color: inherit; }
 .rapor-satiri { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #222b3f; font-size: 13px; line-height: 1.4; }
 .rapor-satiri:last-child { border-bottom: 0; }
 .rapor-satiri i { width: 4px; border-radius: 2px; flex-shrink: 0; }
+
+/* ---------- Seçim düğmeleri (vergi vb.) ---------- */
+.deger .d { font-size: 10px; font-weight: 600; }
+.etiket2 { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+.etiket2 span { text-transform: none; letter-spacing: 0; color: #c3cbda; text-align: right; }
+.kart .etiket2:first-child { margin-top: 0; }
+.secim { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.secim button { flex: 1; background: none; border: 0; border-right: 1px solid var(--line); color: var(--muted); padding: 8px 0; font-size: 12px; cursor: pointer; }
+.secim button:last-child { border-right: 0; }
+.secim button.secili { background: var(--gold); color: #2a1d05; font-weight: 700; }

@@ -1,4 +1,14 @@
-# Hâkimiyet — Oyun Tasarım Belgesi (Taslak v0.7)
+# Hâkimiyet — Oyun Tasarım Belgesi (Taslak v0.8)
+
+## v0.8 değişiklikleri
+
+### Ekonomi (G7)
+- **Eyalet vergisi** = nüfus (milyon) × kişi başı vergi × yönetim çarpanı × ülke özelliği × bağlılık (%). Eyaletin verimi bağlılıkla orantılıdır.
+- **Bina bakımı:** seviye başına 2 altın (karakol dahil; dökümde ayrı gösterilir).
+- **Ordu bakımı:** her bin asker için tur başına 1 altın (taslak).
+- **Altın açığı:** açık, stokta toplam değeri en yüksek kaynaktan başlanarak kapatılır; açığı kapatacak kadar birim yok olur. Kaynak kalmazsa kalan açık silinir, altın 0'da kalır.
+- Vergi her eyalette ayrı ayarlanır; Altın penceresinden bütün eyaletlere birden de uygulanabilir. Vergi seviyesinin mutluluk etkisi G13'te (mutluluk) devreye girecek.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 
