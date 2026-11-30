@@ -42,8 +42,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G8. Kaynaklar, binalar, üretim sırası**
   Madensiz 1 üretim, madenler, kuyular, fabrikalar/atölyeler, eyalet başına tek inşaat ve sıra.
   Sonuç: `src/oyun/uretim.ts` (doğal üretim, işleme, gelecek tur tahmini), `insaat.ts` (seçenekler, ekleme, iptal ve iade, tur ilerlemesi). Eyalet panelinde üretim sırası ve bina listesi, Ülke sayfasında stok ve tur başı üretim. Kurallar TASARIM v0.8'de.
-- [ ] **G9. Gıda ve nüfus**
+- [x] **G9. Gıda ve nüfus**
   Tarım ve hayvancılık, tüketim, kıtlıkta nüfus azalması, hastane.
+  Sonuç: `src/oyun/gida.ts` (gıda üretimi ve tüketimi, nüfus artışı, kıtlık, başlangıç çiftlikleri, nüfus tahmini). Eyalet panelinde gıda, Ülke sayfasında gıda dengesi ve tur başı nüfus değişimi, tur raporunda gıda ve nüfus satırları. Kurallar TASARIM v0.8'de.
 - [ ] **G10. Enerji**
   Eyalet eyalet enerji, rüzgar, baraj, doğalgaz rafinerisi, nükleer santral, petrol dağılımı.
 - [ ] **G11. Ordu**

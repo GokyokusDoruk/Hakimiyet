@@ -10,6 +10,7 @@ import type { Stok } from '../veri/baslangic';
 import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
+import { gidaDengesi } from './gida';
 import { yuvarla } from './sayi';
 
 /** Hangi kaynağı hangi ülke özelliği artırır */
@@ -68,12 +69,13 @@ function uret(d: OyunDurumu, ulke: string, stok: Stok): Partial<Record<Kaynak, n
   return eklenen;
 }
 
-/** Gelecek turda stokların üretimden ne kadar değişeceği (ekranda "+3/tur" için). Durumu değiştirmez. */
+/** Gelecek turda stokların üretimden ve gıda tüketiminden ne kadar değişeceği (ekranda "+3/tur" için). Durumu değiştirmez. */
 export function uretimDegisimi(d: OyunDurumu, ulke = d.oyuncu): Partial<Record<Kaynak, number>> {
   const once = { ...d.ulkeler[ulke].stok };
   const stok = { ...once };
   uret(d, ulke, stok);
   isle(d, ulke, stok, d.tur + 1);
+  stok['Gıda'] = Math.max(0, (stok['Gıda'] ?? 0) + gidaDengesi(d, ulke).net);
   const fark: Partial<Record<Kaynak, number>> = {};
   for (const k of new Set([...Object.keys(once), ...Object.keys(stok)]) as Set<Kaynak>) {
     const f = (stok[k] ?? 0) - (once[k] ?? 0);

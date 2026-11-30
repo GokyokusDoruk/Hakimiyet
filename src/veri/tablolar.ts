@@ -62,6 +62,17 @@ export const GIDA_URETIMI = [3, 7, 13, 19, 26, 34, 43, 53, 64, 76] as const;
 /** Her 10 milyon kişi tur başına 1 gıda yer (v0.7). Sonuç en yakın tam sayıya yuvarlanır. */
 export const GIDA_TUKETIMI = { kisiBin: 10_000, gida: 1 } as const;
 
+// ---------- Nüfus (taslak, G25'te dengelenecek) ----------
+
+/** Gıda yeterliyse eyalet nüfusu tur başına bu oranda artar (binde 1 ≈ yılda %1,2). */
+export const NUFUS_ARTISI_TUR = 0.001;
+/** Hastane nüfus artışını bu oranda hızlandırır (+%5). */
+export const HASTANE_NUFUS_ARTISI = 0.05;
+/** Gıda tamamen yetmezse eyalet nüfusu tur başına bu oranda azalır; kısmi açıkta orantılı. */
+export const KITLIK_KAYBI_TUR = 0.01;
+/** Başlangıçta çiftlikler tüketimin en az bu katını karşılayacak kadar yükseltilir. */
+export const BASLANGIC_GIDA_PAYI = 1.2;
+
 // ---------- Binalar ----------
 
 /** Maden üretimi, seviye 1–5 (v0.5). Madensiz eyalet her kaynaktan 1 üretir (v0.6). */

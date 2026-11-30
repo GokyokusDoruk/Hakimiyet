@@ -10,6 +10,7 @@ import { turuBitir } from '../oyun/tur';
 import { ekonomiDokumu, eyaletVergisi, vergiAyarla } from '../oyun/ekonomi';
 import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
 import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
+import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
 import { HaritaGorunumu } from './harita';
 import { eyaletRengi, KAYNAK_RENGI, type HaritaModu } from './modlar';
 import {
@@ -247,7 +248,8 @@ export class Kabuk {
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
       <div class="kart"><h4>Ülke durumu</h4>
         <div class="satir"><span>Yönetim</span><span class="v">${u.yonetim}</span></div>
-        <div class="satir"><span>Nüfus</span><span class="v">${milyon(o.nufusBin)} M</span></div>
+        <div class="satir"><span>Nüfus</span><span class="v">${milyon(o.nufusBin)} M ${(() => { const n = nufusTahmini(d, d.oyuncu); return n ? `<span class="ince ${n > 0 ? 'pos' : 'neg'}">${n > 0 ? '+' : '-'}${sayi(Math.abs(n))} bin/tur</span>` : ''; })()}</span></div>
+        <div class="satir"><span>Gıda</span><span class="v">${(() => { const g = gidaDengesi(d, d.oyuncu); return `<span class="${g.net >= 0 ? 'pos' : 'neg'}">${g.net >= 0 ? '+' : ''}${g.net}/tur</span> <span class="soluk ince">üretim ${g.uretim} · tüketim ${g.tuketim}</span>`; })()}</span></div>
         <div class="satir"><span>Ordu</span><span class="v">${sayi(o.orduBin)}B</span></div>
         <div class="satir"><span>Eyalet</span><span class="v">${o.eyaletSayisi}</span></div>
         <div class="satir"><span>Enerjisi olan eyalet</span><span class="v">${o.enerjiliEyalet}/${o.eyaletSayisi}</span></div>
@@ -307,6 +309,7 @@ export class Kabuk {
         <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? (benim ? eyaletUretimi(e).map(([k, n]) => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k} <span class="pos ince">+${n}</span>`) : v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`)).join('<br>') : '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Kültür</span><span class="v">${HARITA.ulkeler[e.cekirdek].kultur}</span></div>
         ${benim ? `
+        <div class="satir"><span class="m">Gıda</span><span class="v">${(() => { const u = eyaletGidaUretimi(e), t = gidaTuketimi(e.nufusBin); return `üretim ${u} · tüketim ${t} <span class="${u - t >= 0 ? 'pos' : 'neg'}">(${u - t >= 0 ? '+' : ''}${u - t})</span>`; })()}</span></div>
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjiAcik ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'}</span></div>` : ''}

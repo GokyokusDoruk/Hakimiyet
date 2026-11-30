@@ -8,6 +8,7 @@ import {
   BASLANGIC_BINALARI, baskentEyaleti, baslangicOrdusuBin, baslangicStoku, eyaletNufuslariBin, type Stok,
 } from '../veri/baslangic';
 import { BASLANGIC, OYUN_SURELERI, type YonetimSekli } from '../veri/tablolar';
+import { baslangicCiftlikleri } from './gida';
 import { tohumOf } from './rastgele';
 
 export const DURUM_SURUMU = 1;
@@ -143,6 +144,9 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
     vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true,
   }));
+
+  // Kalabalık ülkeler kıtlıkla başlamasın (G9)
+  for (const ulke of Object.keys(HARITA.ulkeler)) baslangicCiftlikleri(eyaletler.filter(e => e.sahip === ulke));
 
   const ordular: Ordu[] = [];
   let sonrakiOrduId = 1;

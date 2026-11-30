@@ -17,6 +17,13 @@
 - Tur sırasında önce üretim, sonra bakımlar hesaplanır.
 - Nadir Element İşleme Tesisi (G16) ve Atom Bombası Tesisi (G17) henüz kurulamaz. Enerji binaları, hastane, eğitim binası ve kale kurulabilir; etkileri kendi görevlerinde (G9, G10, G12, G15) çalışmaya başlayacak.
 
+### Gıda ve nüfus (G9)
+- **Gıda üretimi** (eyalet) = (Tarım + Hayvancılık tablodan) × ülke özelliği × bağlılık. **Tüketim** ülke nüfusundan: 10 milyon kişi başına 1.
+- **Nüfus artışı:** gıda yeterse her eyalet tur başına binde 1 büyür (yılda yaklaşık %1,2). Hastane +%5, ülke özelliği (Nüfus artışı) uygulanır. Küsurat olasılıkla yuvarlanır, küçük eyaletler de büyür.
+- **Kıtlık:** gıda stoğu biterse stok 0'da kalır, nüfus tur başına %1 azalır (açık kısmi ise orantılı).
+- **Başlangıç:** kalabalık ülkeler kıtlıkla başlamasın diye çiftlikler üretim tüketimin 1,2 katına ulaşana kadar yükseltilir (örneğin Hindistan, Çin). Diğer ülkelerde Tarım 1, Hayvancılık 1.
+- Hastanenin mutluluk etkisi G13'te devreye girecek.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 
