@@ -18,6 +18,8 @@ import { bahaneKalan, bahaneUret, saldiriGucu, savasAc, savasta, savunmaGucu, SA
 import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
 import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '../oyun/toplum';
 import type { Politika } from '../oyun/durum';
+import { YONETIM_SEKILLERI, yonetimDegistir, yonetimEtkileri, yonetimKilidi } from '../oyun/yonetim';
+import { YONETIM_KILIDI_TUR, type YonetimSekli } from '../veri/tablolar';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
 import { enerjiAyarla, enerjiIhtiyaci, enerjiPlanla, petrolPayiAyarla } from '../oyun/enerji';
 import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
@@ -207,6 +209,17 @@ export class Kabuk {
       } else if (eylem === 'savas-ilan' || eylem === 'surpriz') {
         savasAc(this.d, this.d.oyuncu, t.dataset.ulke!, eylem === 'surpriz');
         this.savastanSonraYuru(t);
+      } else if (eylem === 'yonetim-sor') {
+        const yeni = t.dataset.v as YonetimSekli;
+        this.pencereAc(`<h3>${yeni} yönetimine geçilsin mi?</h3>
+          <div class="alt-yazi">Geçtikten sonra ${YONETIM_KILIDI_TUR} tur değiştiremezsin.</div>
+          <div class="kart">${yonetimEtkileri(yeni).map(x => `<div class="satir"><span>${x}</span></div>`).join('') || '<p class="soluk">Etkisi yok</p>'}</div>
+          <button type="button" class="dugme genis-ince kirmizi" data-eylem="yonetim" data-v="${yeni}">${yeni} yönetimine geç</button>`, 'Vazgeç');
+      } else if (eylem === 'yonetim') {
+        yonetimDegistir(this.d, this.d.oyuncu, t.dataset.v as YonetimSekli);
+        this.pencereyiKapat();
+        this.yenile();
+        this.bildirim(`Yönetim şekli: ${t.dataset.v}`);
       } else if (eylem === 'politika') {
         politikaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), t.dataset.v as Politika);
         this.yenile();
@@ -335,6 +348,7 @@ export class Kabuk {
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
       </div>
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
+      ${this.yonetimKarti()}
       ${this.uyariKarti()}
       ${this.savasKarti()}
       <div class="kart"><h4>Ülke durumu</h4>
@@ -419,6 +433,15 @@ export class Kabuk {
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Ülke sayfasındaki yönetim şekli seçimi */
+  private yonetimKarti(): string {
+    const d = this.d, u = d.ulkeler[d.oyuncu], kilit = yonetimKilidi(d, d.oyuncu);
+    return `<div class="kart"><h4>Yönetim şekli <span class="sag">${kilit ? `${kilit} tur sonra değiştirilebilir` : `değiştirince ${YONETIM_KILIDI_TUR} tur kilitlenir`}</span></h4>
+      <div class="yonetimler">${YONETIM_SEKILLERI.map(y => `<button type="button" class="dugme ${y === u.yonetim ? 'secili-dugme' : ''}" data-eylem="yonetim-sor" data-v="${y}" ${y === u.yonetim || kilit ? 'disabled' : ''}>
+        <b>${y}</b><small>${yonetimEtkileri(y).join(' · ') || 'Etkisi yok'}</small></button>`).join('')}</div>
+    </div>`;
   }
 
   /** Ülke sayfasındaki uyarılar: isyan riski yüksek eyaletler */

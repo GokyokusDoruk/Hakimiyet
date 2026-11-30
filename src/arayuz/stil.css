@@ -154,3 +154,7 @@ button { font: inherit; color: inherit; }
 .bol-satiri input { flex: 1; accent-color: var(--gold); }
 .bol-satiri b { min-width: 56px; text-align: right; }
 .eylemler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.yonetimler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.yonetimler .dugme { text-align: left; }
+.dugme.secili-dugme[disabled] { opacity: 1; border-color: var(--gold); background: #2b2412; }
+@media (max-width: 600px) { .yonetimler { grid-template-columns: 1fr; } }
