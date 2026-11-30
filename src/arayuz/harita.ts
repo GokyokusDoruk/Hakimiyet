@@ -14,6 +14,7 @@ const TIKLAMA_ESIGI = 8;
 
 export interface HaritaSecenekleri {
   secince?: (id: number | null) => void;
+  modDegisince?: (m: HaritaModu) => void;
 }
 
 export class HaritaGorunumu {
@@ -114,6 +115,7 @@ export class HaritaGorunumu {
       satir.append(kare, s.ad);
       return satir;
     }));
+    this.secenek.modDegisince?.(m);
   }
 
   sec(id: number | null): void {
@@ -127,9 +129,16 @@ export class HaritaGorunumu {
     this.secenek.secince?.(id);
   }
 
+  get seciliEyalet(): number | null { return this.secili; }
+
   kendiUlkemeGit(): void {
-    const kutular = this.d.eyaletler.filter(e => e.sahip === this.d.oyuncu).map(e => yolKutusu(HARITA.eyaletler[e.id].yol));
-    if (kutular.length) this.gorunumAyarla(sigdir(birlestir(kutular), this.harita, this.ekran, 2.6));
+    this.odaklan(this.d.eyaletler.filter(e => e.sahip === this.d.oyuncu).map(e => e.id), 2.6);
+  }
+
+  /** Verilen eyaletleri ekrana sığdırır. */
+  odaklan(idler: number[], bosluk = 2.2): void {
+    const kutular = idler.map(id => yolKutusu(HARITA.eyaletler[id].yol));
+    if (kutular.length) this.gorunumAyarla(sigdir(birlestir(kutular), this.harita, this.ekran, bosluk));
   }
 
   private boya(): void {

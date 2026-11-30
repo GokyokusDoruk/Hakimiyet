@@ -1,0 +1,316 @@
+/**
+ * Ekran kabuğu: üst çubuk (altın, nüfus, ordu, enerji), 5 sekme, alttan açılan panel,
+ * ortada açılan pencere (tur raporu vb.). Oyun durumunu turuBitir ile ilerletir.
+ */
+import { HARITA } from '../veri/harita';
+import { ASKERE_ALMA_SEVIYELERI, VERGI_SEVIYELERI } from '../veri/tablolar';
+import { OYNANABILIR } from '../veri/ulkeler';
+import { turTarihi, type OyunDurumu } from '../oyun/durum';
+import { turuBitir } from '../oyun/tur';
+import { HaritaGorunumu } from './harita';
+import { eyaletRengi, KAYNAK_RENGI, type HaritaModu } from './modlar';
+import {
+  baskentiOlan, binaListesi, eyaletOrdusu, milyon, RAPOR_RENGI, sayi, stokSatirlari, ulkeAdi, ulkeOzeti,
+} from './ozet';
+
+const SIMGE = {
+  altin: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#d9b25f" stroke="#8a6a20"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#8a6a20"/></svg>',
+  nufus: '<svg class="i" viewBox="0 0 16 16" fill="#9fb4d8"><circle cx="5.5" cy="5" r="2.5"/><circle cx="11" cy="5.5" r="2"/><path d="M1 14c0-3 2-5 4.5-5S10 11 10 14z"/><path d="M8.5 14c.2-2.6 1.4-4.2 2.6-4.2 1.8 0 3.4 1.6 3.4 4.2z"/></svg>',
+  ordu: '<svg class="i" viewBox="0 0 16 16"><path d="M8 1l6 2.5v4C14 11 11.5 14 8 15 4.5 14 2 11 2 7.5v-4z" fill="#c9764a" stroke="#6d3a1f"/><path d="M5 6l3 3 3-3" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+  enerji: '<svg class="i" viewBox="0 0 16 16"><path d="M9.5 1L3 9h4l-1 6 7-8.5H9z" fill="#f2d04a" stroke="#8d7412" stroke-linejoin="round"/></svg>',
+};
+
+export const SEKMELER = ['harita', 'ulke', 'teknoloji', 'ticaret', 'istihbarat'] as const;
+export type Sekme = (typeof SEKMELER)[number];
+
+const SEKME_ADI: Record<Sekme, string> = {
+  harita: 'Harita', ulke: 'Ülke', teknoloji: 'Teknoloji', ticaret: 'Ticaret', istihbarat: 'İstihbarat',
+};
+const SEKME_SIMGESI: Record<Sekme, string> = {
+  harita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  ulke: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 20h18"/></svg>',
+  teknoloji: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+  ticaret: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/></svg>',
+  istihbarat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>',
+};
+
+/** Henüz yapılmamış sekmelerde ne olacağı. */
+const YAKINDA: Partial<Record<Sekme, [string, string]>> = {
+  teknoloji: ['Teknoloji', 'Askerî, İstihbarat, Sanayi, Eğitim, İç Güvenlik, Kaynak ve Refah dalları; araştırma yuvaları ve sırası burada olacak.'],
+  ticaret: ['Ticaret', 'Komşu ülkelerin talep ve arz listeleri, sabit oranlı teklifler, tek seferlik ve düzenli anlaşmalar burada olacak.'],
+  istihbarat: ['İstihbarat', 'Ülkelerin görünürlük seviyeleri, ajan yuvaları ve operasyonlar burada olacak.'],
+};
+
+const SONUC_METNI = {
+  fetih: 'Dünya eyaletlerinin yeterli payını ele geçirdin.',
+  sure: 'Tur sınırına ulaşıldı.',
+  baskentDustu: 'Başkentin düştü.',
+} as const;
+
+export class Kabuk {
+  private harita!: HaritaGorunumu;
+  private sekme: Sekme = 'harita';
+  private oncekiMod: HaritaModu = 'siyasi';
+  private panelTuru: 'eyalet' | 'ordu' | null = null;
+  private el: {
+    tarih: HTMLElement; turuBitir: HTMLButtonElement;
+    altin: HTMLElement; nufus: HTMLElement; ordu: HTMLElement; enerji: HTMLElement;
+    dugme: Record<'altin' | 'nufus' | 'ordu' | 'enerji', HTMLButtonElement>;
+    haritaEkrani: HTMLElement; sayfa: HTMLElement; panel: HTMLElement; pencere: HTMLElement; pencereKutusu: HTMLElement;
+    sekmeler: Map<Sekme, HTMLButtonElement>;
+  };
+
+  constructor(private kok: HTMLElement, private d: OyunDurumu) {
+    kok.innerHTML = `
+      <header class="ust">
+        <div class="ust-satir">
+          <div><div class="ulke-adi">${HARITA.ulkeler[d.oyuncu].ad}</div><div class="tarih"></div></div>
+          <div class="bosluk"></div>
+          <button type="button" class="turu-bitir">Turu Bitir</button>
+        </div>
+        <div class="ust-degerler">
+          ${(['altin', 'nufus', 'ordu', 'enerji'] as const).map(k => `
+            <button type="button" class="deger" data-k="${k}">${SIMGE[k]}
+              <div><div class="l">${{ altin: 'Altın', nufus: 'Nüfus', ordu: 'Ordu', enerji: 'Enerji' }[k]}</div><div class="v"></div></div>
+            </button>`).join('')}
+        </div>
+      </header>
+      <main class="icerik">
+        <section class="ekran harita-ekrani"><div class="alt-panel" aria-hidden="true"></div></section>
+        <section class="ekran sayfa" hidden></section>
+        <div class="pencere" hidden><div class="pencere-kutusu" role="dialog" aria-modal="true"></div></div>
+      </main>
+      <nav class="sekmeler">
+        ${SEKMELER.map(s => `<button type="button" data-s="${s}">${SEKME_SIMGESI[s]}<span>${SEKME_ADI[s]}</span></button>`).join('')}
+      </nav>`;
+    const q = <T extends HTMLElement>(s: string) => kok.querySelector<T>(s)!;
+    const dugme = (k: string) => q<HTMLButtonElement>(`.deger[data-k="${k}"]`);
+    this.el = {
+      tarih: q('.tarih'), turuBitir: q('.turu-bitir'),
+      altin: dugme('altin').querySelector('.v')!, nufus: dugme('nufus').querySelector('.v')!,
+      ordu: dugme('ordu').querySelector('.v')!, enerji: dugme('enerji').querySelector('.v')!,
+      dugme: { altin: dugme('altin'), nufus: dugme('nufus'), ordu: dugme('ordu'), enerji: dugme('enerji') },
+      haritaEkrani: q('.harita-ekrani'), sayfa: q('.sayfa'), panel: q('.alt-panel'),
+      pencere: q('.pencere'), pencereKutusu: q('.pencere-kutusu'),
+      sekmeler: new Map(SEKMELER.map(s => [s, q<HTMLButtonElement>(`.sekmeler [data-s="${s}"]`)])),
+    };
+
+    // Harita her zaman yerinde durur (boyutu kaybolmasın diye); diğer sayfalar üstüne açılır.
+    this.harita = new HaritaGorunumu(this.el.haritaEkrani, d, {
+      secince: id => (id === null ? this.paneliKapat() : this.eyaletPaneli(id)),
+      modDegisince: m => {
+        this.el.dugme.nufus.classList.toggle('secili', m === 'nufus');
+        this.el.dugme.enerji.classList.toggle('secili', m === 'enerji');
+      },
+    });
+    this.el.haritaEkrani.append(this.el.panel); // panel haritanın üstünde kalsın
+
+    this.olaylariBagla();
+    this.sekmeSec('harita');
+    this.yenile();
+  }
+
+  get durum(): OyunDurumu { return this.d; }
+
+  // ---------- Olaylar ----------
+
+  private olaylariBagla(): void {
+    this.el.turuBitir.addEventListener('click', () => this.turuBitir());
+    for (const [s, b] of this.el.sekmeler) b.addEventListener('click', () => this.sekmeSec(s));
+    this.el.dugme.altin.addEventListener('click', () => this.altinPenceresi());
+    this.el.dugme.nufus.addEventListener('click', () => this.modDegistir('nufus'));
+    this.el.dugme.enerji.addEventListener('click', () => this.modDegistir('enerji'));
+    this.el.dugme.ordu.addEventListener('click', () => (this.panelTuru === 'ordu' ? this.paneliKapat() : this.orduPaneli()));
+    this.el.pencere.addEventListener('click', e => { if (e.target === this.el.pencere) this.pencereyiKapat(); });
+    this.kok.addEventListener('click', e => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-eylem]');
+      if (!t) return;
+      const eylem = t.dataset.eylem;
+      if (eylem === 'pencere-kapat') this.pencereyiKapat();
+      else if (eylem === 'panel-kapat') this.harita.sec(null);
+      else if (eylem === 'eyalete-git') {
+        const id = Number(t.dataset.id);
+        this.sekmeSec('harita');
+        this.harita.odaklan([id], 4);
+        this.harita.sec(id);
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!this.el.pencere.hidden) this.pencereyiKapat();
+      else if (this.panelTuru) this.paneliKapat();
+    });
+  }
+
+  /** Nüfus ve Enerji düğmeleri harita modunu açıp kapatır. */
+  private modDegistir(m: HaritaModu): void {
+    this.sekmeSec('harita');
+    if (this.harita.mod === m) this.harita.modSec(this.oncekiMod);
+    else { this.oncekiMod = this.harita.mod; this.harita.modSec(m); }
+  }
+
+  sekmeSec(s: Sekme): void {
+    this.sekme = s;
+    for (const [k, b] of this.el.sekmeler) b.classList.toggle('secili', k === s);
+    this.el.sayfa.hidden = s === 'harita';
+    if (s !== 'harita') this.sayfaCiz();
+  }
+
+  // ---------- Tur ----------
+
+  turuBitir(): void {
+    if (this.d.sonuc) return;
+    const onceki = turTarihi(this.d.tur).metin;
+    this.d = turuBitir(this.d);
+    this.harita.durumGuncelle(this.d);
+    this.yenile();
+    this.turRaporu(onceki);
+  }
+
+  private turRaporu(ay: string): void {
+    const satirlar = this.d.rapor.map(r =>
+      `<div class="rapor-satiri"><i style="background:${RAPOR_RENGI[r.tip]}"></i><span>${r.metin}</span></div>`).join('');
+    const son = this.d.sonuc;
+    if (son) {
+      const kazandin = son.kazanan === this.d.oyuncu;
+      this.pencereAc(`<h3>${kazandin ? 'Zafer' : 'Oyun bitti'}</h3>
+        <div class="alt-yazi">${turTarihi(son.tur).metin} · ${son.kazanan ? 'Kazanan: ' + ulkeAdi(son.kazanan) : 'Kazanan yok'}</div>
+        <div class="kart">${SONUC_METNI[son.neden]}</div><div class="kart">${satirlar}</div>`);
+      return;
+    }
+    this.pencereAc(`<h3>Tur raporu</h3><div class="alt-yazi">${ay} · ${this.d.rapor.length} olay</div>
+      <div class="kart">${satirlar}</div>`, `${turTarihi(this.d.tur).metin} ayına geç`);
+  }
+
+  // ---------- Çizim ----------
+
+  /** Üst çubuğu, açık sayfayı ve açık paneli durumdan yeniden çizer. */
+  yenile(): void {
+    const o = ulkeOzeti(this.d);
+    const t = turTarihi(this.d.tur);
+    this.el.tarih.textContent = `${t.metin} · ${this.d.sonuc ? 'Oyun bitti' : `Tur ${this.d.tur + 1}`}`;
+    this.el.altin.textContent = sayi(o.altin);
+    this.el.nufus.textContent = `${milyon(o.nufusBin)} M`;
+    this.el.ordu.textContent = `${sayi(o.orduBin)}B`;
+    this.el.enerji.innerHTML = `<span class="${o.enerjiliEyalet < o.eyaletSayisi ? 'neg' : ''}">${o.enerjiliEyalet}/${o.eyaletSayisi}</span>`;
+    this.el.turuBitir.disabled = !!this.d.sonuc;
+    this.el.turuBitir.textContent = this.d.sonuc ? 'Oyun bitti' : 'Turu Bitir';
+    if (this.sekme !== 'harita') this.sayfaCiz();
+    if (this.panelTuru === 'ordu') this.orduPaneli();
+    else if (this.panelTuru === 'eyalet' && this.harita.seciliEyalet !== null) this.eyaletPaneli(this.harita.seciliEyalet);
+  }
+
+  private sayfaCiz(): void {
+    if (this.sekme === 'ulke') { this.el.sayfa.innerHTML = this.ulkeSayfasi(); return; }
+    const [baslik, metin] = YAKINDA[this.sekme] ?? ['', ''];
+    this.el.sayfa.innerHTML = `<div class="kart"><h4>${baslik}</h4><p class="soluk">${metin}</p><p class="soluk">Bu bölüm sonraki geliştirme adımlarında eklenecek.</p></div>`;
+  }
+
+  private ulkeSayfasi(): string {
+    const d = this.d, u = d.ulkeler[d.oyuncu], o = ulkeOzeti(d), oz = OYNANABILIR[d.oyuncu].ozellik;
+    const ilerleme = (ad: string, deger: number, hedef: number, renk = 'var(--gold)') => `
+      <div class="ayir"><span>${ad}</span><b>%${deger} / %${hedef}</b></div>
+      <div class="ilerleme"><i style="width:${Math.min(100, (deger / hedef) * 100)}%;background:${renk}"></i></div>`;
+    const stok = stokSatirlari(d);
+    return `
+      <div class="kart"><h4>Zafer ilerlemesi <span class="sag">${d.sure} oyun · Tur ${d.tur + 1}</span></h4>
+        ${ilerleme('Dünya eyaletleri', o.dunyaPayi, o.hedefPay)}
+        ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
+      </div>
+      <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
+      <div class="kart"><h4>Ülke durumu</h4>
+        <div class="satir"><span>Yönetim</span><span class="v">${u.yonetim}</span></div>
+        <div class="satir"><span>Nüfus</span><span class="v">${milyon(o.nufusBin)} M</span></div>
+        <div class="satir"><span>Ordu</span><span class="v">${sayi(o.orduBin)}B</span></div>
+        <div class="satir"><span>Eyalet</span><span class="v">${o.eyaletSayisi}</span></div>
+        <div class="satir"><span>Enerjisi olan eyalet</span><span class="v">${o.enerjiliEyalet}/${o.eyaletSayisi}</span></div>
+      </div>
+      <div class="kart"><h4>Kaynaklar <span class="sag">stok</span></h4>
+        <div class="satir"><span>${SIMGE.altin} Altın</span><span class="v">${sayi(o.altin)}</span></div>
+        ${stok.map(([k, n]) => `<div class="satir"><span><i class="kare" style="background:${k in KAYNAK_RENGI ? KAYNAK_RENGI[k as keyof typeof KAYNAK_RENGI] : '#7fb34a'}"></i> ${k}</span><span class="v">${sayi(n)}</span></div>`).join('')}
+      </div>
+      <p class="soluk ince surum">Hâkimiyet · Sürüm ${__SURUM__}</p>`;
+  }
+
+  // ---------- Alt panel ----------
+
+  private paneliAc(html: string, tur: 'eyalet' | 'ordu'): void {
+    this.panelTuru = tur;
+    this.el.panel.innerHTML = `<div class="tutamac"></div>${html}`;
+    this.el.panel.classList.add('acik');
+    this.el.panel.setAttribute('aria-hidden', 'false');
+    this.el.dugme.ordu.classList.toggle('secili', tur === 'ordu');
+  }
+
+  paneliKapat(): void {
+    const eyalet = this.panelTuru === 'eyalet';
+    this.panelTuru = null;
+    this.el.panel.classList.remove('acik');
+    this.el.panel.setAttribute('aria-hidden', 'true');
+    this.el.dugme.ordu.classList.remove('secili');
+    if (eyalet && this.harita.seciliEyalet !== null) this.harita.sec(null);
+  }
+
+  private eyaletPaneli(id: number): void {
+    const d = this.d, e = d.eyaletler[id], v = HARITA.eyaletler[id];
+    const benim = e.sahip === d.oyuncu;
+    const baskent = baskentiOlan(d, id);
+    const ulkeNufusu = e.sahip ? d.eyaletler.filter(x => x.sahip === e.sahip).reduce((s, x) => s + x.nufusBin, 0) : e.nufusBin;
+    const alt = e.sahip === null ? 'Özerk bölge'
+      : benim ? (e.cekirdek === d.oyuncu ? 'Çekirdek toprak' : `Fethedilmiş · eski sahibi ${ulkeAdi(e.cekirdek)}`)
+      : ulkeAdi(e.sahip) + (e.sahip in OYNANABILIR ? '' : ' · oynanamayan ülke');
+    const cubuk = (ad: string, deger: number) => `<div class="cubuk"><div class="l"><span>${ad}</span><b>%${deger}</b></div>
+      <div class="b"><i style="width:${deger}%;background:hsl(${Math.round(deger * 1.2)},55%,45%)"></i></div></div>`;
+    const ordular = eyaletOrdusu(d, id);
+    const binalar = binaListesi(e);
+    this.paneliAc(`
+      <div class="panel-bas"><span class="nokta" style="background:${eyaletRengi('siyasi', d, id)}"></span>
+        <div><h3>${v.ad}${baskent ? ' <span class="etiket">BAŞKENT</span>' : ''}</h3><div class="alt-yazi">${alt}</div></div>
+        <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
+      ${benim ? `<div class="cubuklar">${cubuk('Bağlılık', e.baglilik)}${cubuk('Mutluluk', e.mutluluk)}</div>` : ''}
+      <div class="bilgi">
+        <div class="satir"><span class="m">Nüfus</span><span class="v">${milyon(e.nufusBin)} M <span class="soluk ince">· ülkenin %${ulkeNufusu ? Math.round((e.nufusBin / ulkeNufusu) * 100) : 0}'i</span></span></div>
+        <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`).join(' &nbsp;') : '<span class="soluk">Yok</span>'}</span></div>
+        <div class="satir"><span class="m">Kültür</span><span class="v">${HARITA.ulkeler[e.cekirdek].kultur}</span></div>
+        ${benim ? `
+        <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
+        <div class="satir"><span class="m">Vergi</span><span class="v">${VERGI_SEVIYELERI[e.vergi].ad}</span></div>
+        <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
+        <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjiAcik ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'}</span></div>` : ''}
+        ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
+      </div>`, 'eyalet');
+  }
+
+  private orduPaneli(): void {
+    const d = this.d;
+    const benim = d.ordular.filter(o => o.sahip === d.oyuncu);
+    const toplam = benim.reduce((s, o) => s + o.askerBin, 0);
+    if (this.sekme !== 'harita') this.sekmeSec('harita');
+    if (this.harita.seciliEyalet !== null) this.harita.sec(null);
+    this.paneliAc(`
+      <div class="panel-bas">${SIMGE.ordu}<div><h3>Ordularım · ${sayi(toplam)}B</h3>
+        <div class="alt-yazi">Yeni askerler başkentte (${HARITA.eyaletler[d.ulkeler[d.oyuncu].baskent].ad}) toplanır</div></div>
+        <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
+      ${benim.map(o => `<button type="button" class="sira" data-eylem="eyalete-git" data-id="${o.eyalet}">
+        <b>Ordu ${o.id}</b><span class="soluk">${HARITA.eyaletler[o.eyalet].ad}</span><span class="sag">${sayi(o.askerBin)}B</span></button>`).join('')
+        || '<p class="soluk">Ordun yok.</p>'}`, 'ordu');
+    this.harita.odaklan(benim.map(o => o.eyalet), 3);
+  }
+
+  // ---------- Pencere ----------
+
+  pencereAc(html: string, kapatYazisi = 'Kapat'): void {
+    this.el.pencereKutusu.innerHTML = `${html}<button type="button" class="dugme altin genis" data-eylem="pencere-kapat">${kapatYazisi}</button>`;
+    this.el.pencere.hidden = false;
+  }
+
+  pencereyiKapat(): void { this.el.pencere.hidden = true; }
+
+  private altinPenceresi(): void {
+    const o = ulkeOzeti(this.d);
+    this.pencereAc(`<h3>Altın</h3><div class="alt-yazi">Stok ${sayi(o.altin)}</div>
+      <div class="kart"><h4>Gelirler ve giderler</h4>
+        <p class="soluk">Vergi geliri, bina ve ordu bakımı ekonomi kuralları eklenince burada tek tek görünecek.</p></div>
+      <div class="not">Altın eksiye düşerse açık kadar değerdeki kaynaklar yok olur.</div>`);
+  }
+}

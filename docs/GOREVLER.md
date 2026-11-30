@@ -32,8 +32,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G5. Harita görünümü**
   SVG harita, kaydırma, yakınlaştırma, iki parmak, kendi ülkene yakınlaşarak açılış, harita modları, deniz geçişleri.
   Sonuç: `src/arayuz/harita.ts` (dokunma ve fare), `gorunum.ts` (kaydırma/yakınlaştırma hesapları), `modlar.ts` (Siyasi, Kaynak, Nüfus, Kültür, Bağlılık, Enerji ve açıklamaları). Ülke şimdilik adres satırından seçiliyor: `?ulke=Japan`. İki parmakla yakınlaştırma gerçek telefonda G26'da denenecek.
-- [ ] **G6. Ekran kabuğu**
+- [x] **G6. Ekran kabuğu**
   Üst çubuk (altın, nüfus, ordu, enerji ve dokununca açılanlar), 5 sekme, alttan açılan panel, tur raporu penceresi.
+  Sonuç: `src/arayuz/kabuk.ts` (üst çubuk, Harita/Ülke/Teknoloji/Ticaret/İstihbarat sekmeleri, eyalet ve ordu paneli, pencere), `ozet.ts` (ekrandaki sayılar). Turu Bitir tur motorunu çalıştırıp raporu gösteriyor; oyun bitince düğme kapanıyor. Nüfus ve Enerji düğmeleri harita modunu açıp kapatıyor. Teknoloji, Ticaret ve İstihbarat sayfaları kendi görevlerinde dolacak; altın gelir/gider dökümü G7'de.
 - [ ] **G7. Ekonomi**
   Vergi (eyalet başına 5 seviye), bakımlar, altın açığında kaynakların yok olması.
 - [ ] **G8. Kaynaklar, binalar, üretim sırası**
