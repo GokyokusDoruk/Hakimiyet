@@ -12,8 +12,10 @@ import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
 import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
 import {
   adimTuru, askereAlmaAyarla, askereAlmaBeklentisi, askereAlmaTahmini, askerHedefi, durdur, gucCarpani, orduBirlestir, orduBol,
-  orduPetrolIhtiyaci, orduPetrolu, yuruyusEmri,
+  orduPetrolIhtiyaci, orduPetrolu, SavasGerekli, yuruyusEmri,
 } from '../oyun/ordu';
+import { bahaneKalan, bahaneUret, saldiriGucu, savasAc, savasta, savunmaGucu, SAVAS_MUTLULUK } from '../oyun/savas';
+import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
 import { enerjiAyarla, enerjiIhtiyaci, enerjiPlanla, petrolPayiAyarla } from '../oyun/enerji';
 import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
@@ -195,6 +197,14 @@ export class Kabuk {
         petrolPayiAyarla(this.d, this.d.oyuncu, Number(t.dataset.v));
         this.harita.durumGuncelle(this.d);
         this.yenile();
+      } else if (eylem === 'bahane') {
+        bahaneUret(this.d, this.d.oyuncu, t.dataset.ulke!);
+        this.pencereyiKapat();
+        this.yenile();
+        this.bildirim(`${ulkeAdi(t.dataset.ulke!)} için savaş bahanesi hazırlanıyor: ${SAVAS_BAHANESI_TUR} tur`);
+      } else if (eylem === 'savas-ilan' || eylem === 'surpriz') {
+        savasAc(this.d, this.d.oyuncu, t.dataset.ulke!, eylem === 'surpriz');
+        this.savastanSonraYuru(t);
       } else if (eylem === 'askere-alma') {
         askereAlmaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
         this.yenile();
@@ -320,6 +330,7 @@ export class Kabuk {
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
       </div>
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
+      ${this.savasKarti()}
       <div class="kart"><h4>Ülke durumu</h4>
         <div class="satir"><span>Yönetim</span><span class="v">${u.yonetim}</span></div>
         <div class="satir"><span>Nüfus</span><span class="v">${milyon(o.nufusBin)} M ${(() => { const n = nufusTahmini(d, d.oyuncu); return n ? `<span class="ince ${n > 0 ? 'pos' : 'neg'}">${n > 0 ? '+' : '-'}${sayi(Math.abs(n))} bin/tur</span>` : ''; })()}</span></div>
@@ -370,7 +381,9 @@ export class Kabuk {
     const ulkeNufusu = e.sahip ? d.eyaletler.filter(x => x.sahip === e.sahip).reduce((s, x) => s + x.nufusBin, 0) : e.nufusBin;
     const alt = e.sahip === null ? 'Özerk bölge'
       : benim ? (e.cekirdek === d.oyuncu ? 'Çekirdek toprak' : `Fethedilmiş · eski sahibi ${ulkeAdi(e.cekirdek)}`)
-      : ulkeAdi(e.sahip) + (e.sahip in OYNANABILIR ? '' : ' · oynanamayan ülke');
+      : ulkeAdi(e.sahip) + (e.sahip in OYNANABILIR ? '' : ' · oynanamayan ülke')
+        + (savasta(d, d.oyuncu, e.sahip) ? ' · <span class="neg">savaştasın</span>'
+          : bahaneKalan(d, d.oyuncu, e.sahip) !== null ? ` · bahane ${bahaneKalan(d, d.oyuncu, e.sahip) || 'hazır'}${bahaneKalan(d, d.oyuncu, e.sahip) ? ' tur' : ''}` : '');
     const cubuk = (ad: string, deger: number) => `<div class="cubuk"><div class="l"><span>${ad}</span><b>%${deger}</b></div>
       <div class="b"><i style="width:${deger}%;background:hsl(${Math.round(deger * 1.2)},55%,45%)"></i></div></div>`;
     const ordular = eyaletOrdusu(d, id);
@@ -396,6 +409,17 @@ export class Kabuk {
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
       ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Ülke sayfasındaki savaşlar ve hazırlanan bahaneler */
+  private savasKarti(): string {
+    const d = this.d, u = d.ulkeler[d.oyuncu];
+    const bahaneler = Object.keys(u.bahaneler);
+    if (!u.savaslar.length && !bahaneler.length) return '';
+    return `<div class="kart"><h4>Savaşlar</h4>
+      ${u.savaslar.map(s => `<div class="satir"><span>${ulkeAdi(s)}</span><span class="v neg">Savaştasın</span></div>`).join('')}
+      ${bahaneler.map(s => { const k = bahaneKalan(d, d.oyuncu, s)!; return `<div class="satir"><span>${ulkeAdi(s)}</span><span class="v">${k ? `bahane ${k} tur sonra hazır` : '<span class="pos">bahane hazır</span>'}</span></div>`; }).join('')}
+    </div>`;
   }
 
   /** Ülke sayfasındaki enerji kartı: kaynaklar, ihtiyaç, petrol payı. */
@@ -524,11 +548,43 @@ export class Kabuk {
       const rota = yuruyusEmri(this.d, this.d.oyuncu, id, eyalet);
       this.bildirim(rota.length ? `Ordu ${id} yola çıktı: ${HARITA.eyaletler[eyalet].ad}, ${rota.length} eyalet` : `Ordu ${id} zaten orada`);
     } catch (hata) {
+      if (hata instanceof SavasGerekli) { this.harita.sec(null); this.savasPenceresi(id, eyalet, hata.ulke); return; }
       this.bildirim((hata as Error).message);
     }
     this.harita.sec(null);
     this.harita.durumGuncelle(this.d);
     this.orduDetayPaneli(id);
+  }
+
+  /** Savaşta olmadığın bir ülkenin eyaletine yürümek: bahane üret ya da sürpriz savaş aç */
+  private savasPenceresi(orduId: number, eyalet: number, ulke: string): void {
+    const d = this.d, o = d.ordular.find(x => x.id === orduId)!;
+    const savunanlar = d.ordular.filter(x => x.eyalet === eyalet && x.sahip === ulke);
+    const savunma = Math.round(savunanlar.reduce((s, x) => s + savunmaGucu(d, x), 0));
+    const kalan = bahaneKalan(d, d.oyuncu, ulke);
+    const veri = `data-ulke="${ulke}" data-ordu="${orduId}" data-hedef="${eyalet}"`;
+    this.pencereAc(`<h3>${ulkeAdi(ulke)} ile savaşta değilsin</h3>
+      <div class="alt-yazi">Ordu ${o.id} (${sayi(o.askerBin)}B): ${HARITA.eyaletler[o.eyalet].ad} → ${HARITA.eyaletler[eyalet].ad}</div>
+      <div class="kart">
+        <div class="satir"><span>Senin saldırı gücün</span><span class="v">~${sayi(saldiriGucu(d, o))}</span></div>
+        <div class="satir"><span>Oradaki savunma</span><span class="v">${savunanlar.length ? `~${sayi(savunma)} <span class="soluk ince">· ${sayi(savunanlar.reduce((s, x) => s + x.askerBin, 0))}B</span>` : '<span class="pos">ordu yok</span>'}</span></div>
+        <p class="soluk ince" style="margin-top:6px">Güçlü olan kazanır, kaybedenin ordusu tamamen yok olur. Kazanan da kayıp verir. Ülkenin başkentini alırsan bütün stokları sana geçer.</p>
+      </div>
+      ${kalan === 0
+        ? `<button type="button" class="dugme genis-ince kirmizi" data-eylem="savas-ilan" ${veri}>Savaş ilan et<small>Bahanen hazır · ordu hemen yürür</small></button>`
+        : `<button type="button" class="dugme genis-ince" data-eylem="bahane" ${veri} ${kalan !== null ? 'disabled' : ''}>Savaş bahanesi üret<small>${kalan !== null ? `Hazırlanıyor: ${kalan} tur sonra savaş ilan edebilirsin` : `${SAVAS_BAHANESI_TUR} tur bekler · mutluluk -${SAVAS_MUTLULUK.bahane}`}</small></button>`}
+      <button type="button" class="dugme genis-ince kirmizi" style="margin-top:8px" data-eylem="surpriz" ${veri}>Sürpriz savaş aç<small>Ordu hemen yürür · mutluluk -${SAVAS_MUTLULUK.surpriz} · ticaret anlaşmaları biter</small></button>`, 'Vazgeç');
+  }
+
+  /** Savaş açıldıktan sonra orduyu yola çıkarır */
+  private savastanSonraYuru(t: HTMLElement): void {
+    const orduId = Number(t.dataset.ordu), hedef = Number(t.dataset.hedef);
+    const rota = yuruyusEmri(this.d, this.d.oyuncu, orduId, hedef);
+    this.pencereyiKapat();
+    this.harita.durumGuncelle(this.d);
+    this.yenile();
+    this.orduDetayPaneli(orduId);
+    this.bildirim(`${ulkeAdi(t.dataset.ulke!)} ile savaş başladı. Ordu ${orduId} yola çıktı: ${rota.length} eyalet`);
   }
 
   private hedefBitir(): void {

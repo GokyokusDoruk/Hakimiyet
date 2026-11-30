@@ -52,8 +52,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G11. Ordu**
   Askere alma (nüfus + demir), başkentte toplanma, bölme (en az 10B), yürütme, petrol cezası.
   Sonuç: `src/oyun/ordu.ts` (askere alma ve tahmini, demir, başkentte toplanma, rota, yürüyüş, bölme, birleştirme, durdurma, petrol oranı ve güç çarpanı). Haritada ordu işaretleri (ekranda sabit boy, uzaktayken yabancılar gizli) ve rota çizgisi; ordu paneli (Yürüt, Durdur, Böl, Birleştir), eyalet panelinde askere alma seçimi, Ordularım panelinde askere alma ve petrol özeti. Kurallar TASARIM v0.8'de.
-- [ ] **G12. Savaş**
+- [x] **G12. Savaş**
   Savaş bahanesi (5 tur) ve sürpriz savaş, çarpışma çözümü, fetih, başkent alınınca stok aktarımı, savaş raporu.
+  Sonuç: `src/oyun/savas.ts` (bahane, sürpriz savaş, saldırı ve savunma gücü, çarpışma, fetih, başkent düşünce stok aktarımı ve ülkenin yıkılması). Yabancı eyalete yürüme emrinde savaş penceresi (güç karşılaştırması, bahane, sürpriz savaş), Ülke sayfasında savaşlar ve bahaneler, tur raporunda çarpışma satırları. Kurallar TASARIM v0.8'de.
 - [ ] **G13. Asimilasyon, mutluluk, isyan**
   Bağlılık, politika, karakol, isyanın yayılması, özerk bölgeler.
 - [ ] **G14. Yönetim şekli**
@@ -95,7 +96,8 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 ## Karar bekleyenler
 
 - Atom bombasını kullananın bedeli (mutluluk, bot tepkisi); sıfırlanan eyaletlerin kimde kalacağı.
-- Savaşta kazanan ordunun kayıp verip vermeyeceği.
+- Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
+- Barış yapma (G20'de botlarla).
 - 3D model dosyasının indirilmesi (G24'te, onayla).
 - Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.
 - İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.

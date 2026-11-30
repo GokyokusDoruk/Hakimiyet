@@ -52,7 +52,7 @@ function sonKontrol({ d, rapor }: TurBaglami): void {
 
 export const ASAMALAR: Asama[] = [
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
-  // G11: yürüyüş ve petrol. Savaşlar G12'de eklenecek.
+  // Yürüyüş ve petrol (G11), çarpışma ve fetih (G12).
   { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: b => hareketAsamasi(b) },
   { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },
   // Enerji dağıtımı (G10), üretim (G8), gıda ve nüfus (G9), en son bakımlar (G7).

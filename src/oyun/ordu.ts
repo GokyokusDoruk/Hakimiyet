@@ -1,7 +1,7 @@
 /**
  * Ordu (TASARIM 7, v0.4, v0.5, v0.6): askere alma (nüfus + demir), başkentte toplanma,
  * bölme ve birleştirme (en az 10 bin), komşu eyaletlere yürüme, petrol cezası.
- * Savaş ve yabancı topraklara girmek G12'de.
+ * Yabancı topraklara girmek, çarpışma ve fetih savas.ts'de (G12).
  */
 import { HARITA } from '../veri/harita';
 import {
@@ -12,6 +12,7 @@ import type { Rastgele } from './rastgele';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { olasilikla } from './gida';
+import { eyaleteGir, girebilir } from './savas';
 import { yuvarla } from './sayi';
 
 const bin = (n: number) => `${n.toLocaleString('tr-TR')}B`;
@@ -122,16 +123,20 @@ function orduBul(d: OyunDurumu, ulke: string, id: number): Ordu {
   return o;
 }
 
-/** Kendi topraklarından geçen en kısa yol (başlangıç hariç). Yoksa null. Yabancı topraklar G12'de. */
-export function rotaBul(d: OyunDurumu, ulke: string, baslangic: number, hedef: number): number[] | null {
+/**
+ * Girilebilen eyaletlerden (kendi, özerk, savaştığın ülke) geçen en kısa yol (başlangıç hariç). Yoksa null.
+ * ekUlke verilirse o ülkeyle savaştaymış gibi aranır (savaş açmadan önce yol var mı diye bakmak için).
+ */
+export function rotaBul(d: OyunDurumu, ulke: string, baslangic: number, hedef: number, ekUlke?: string): number[] | null {
   if (baslangic === hedef) return [];
-  if (d.eyaletler[hedef].sahip !== ulke) return null;
+  const izin = (sahip: string | null) => girebilir(d, ulke, sahip) || (ekUlke !== undefined && sahip === ekUlke);
+  if (!izin(d.eyaletler[hedef].sahip)) return null;
   const onceki = new Map<number, number>([[baslangic, -1]]);
   const kuyruk = [baslangic];
   while (kuyruk.length) {
     const a = kuyruk.shift()!;
     for (const b of HARITA.komsu[a]) {
-      if (onceki.has(b) || d.eyaletler[b].sahip !== ulke) continue;
+      if (onceki.has(b) || !izin(d.eyaletler[b].sahip)) continue;
       onceki.set(b, a);
       if (b === hedef) {
         const yol = [b];
@@ -144,10 +149,19 @@ export function rotaBul(d: OyunDurumu, ulke: string, baslangic: number, hedef: n
   return null;
 }
 
+/** Hedef, savaşta olmadığın bir ülkenin; önce savaş açmak gerekir. */
+export class SavasGerekli extends Error {
+  constructor(readonly ulke: string) { super(`${HARITA.ulkeler[ulke]?.ad ?? ulke} ile savaşta değilsin`); }
+}
+
 export function yuruyusEmri(d: OyunDurumu, ulke: string, orduId: number, hedef: number): number[] {
   const o = orduBul(d, ulke, orduId);
   const rota = rotaBul(d, ulke, o.eyalet, hedef);
-  if (rota === null) throw new Error('Oraya kendi topraklarından yol yok');
+  if (rota === null) {
+    const sahip = d.eyaletler[hedef].sahip;
+    if (sahip !== null && sahip !== ulke && rotaBul(d, ulke, o.eyalet, hedef, sahip) !== null) throw new SavasGerekli(sahip);
+    throw new Error('Oraya yol yok: araya savaşta olmadığın ülkeler giriyor');
+  }
   if (rota.length === 0) { durdur(d, ulke, orduId); return rota; }
   o.rota = rota;
   o.ilerleme = 0;
@@ -186,9 +200,9 @@ export function orduBirlestir(d: OyunDurumu, ulke: string, eyalet: number): Ordu
 
 /**
  * Yürüyen ordular petrol yakar (ordu enerjiden önce alır), petrol oranına göre ilerler.
- * Yol üstündeki eyalet artık senin değilse ordu durur (savaş G12'de).
+ * Yabancı eyalete adım atınca savaş yoksa durur; savaş varsa çarpışır ya da eyaleti alır.
  */
-export function hareketAsamasi({ d, rapor }: TurBaglami): void {
+export function hareketAsamasi({ d, r, rapor }: TurBaglami): void {
   for (const u of Object.values(d.ulkeler)) {
     if (!u.hayatta) continue;
     const ihtiyac = orduPetrolIhtiyaci(d, u.anahtar);
@@ -199,16 +213,17 @@ export function hareketAsamasi({ d, rapor }: TurBaglami): void {
     if (benim && u.petrolOrani < 1) {
       rapor('uyari', `Petrol yetmedi: ordular %${Math.round(u.petrolOrani * 100)} petrolle yürüyor, güçleri %${Math.round(gucCarpani(u.petrolOrani) * 100)}.`);
     }
-    for (const o of d.ordular) {
-      if (o.sahip !== u.anahtar || !o.rota?.length) continue;
+    for (const o of [...d.ordular]) {
+      if (o.sahip !== u.anahtar || !o.rota?.length || !d.ordular.includes(o)) continue;
       o.ilerleme = (o.ilerleme ?? 0) + turlukIlerleme(u.petrolOrani);
       if (o.ilerleme < 3) continue;
       const sonraki = o.rota[0];
-      if (d.eyaletler[sonraki].sahip !== u.anahtar) {
+      if (!girebilir(d, u.anahtar, d.eyaletler[sonraki].sahip)) {
         delete o.rota; delete o.ilerleme;
-        if (benim) rapor('uyari', `Ordu ${o.id} durdu: ${HARITA.eyaletler[sonraki].ad} artık senin değil.`);
+        if (benim) rapor('uyari', `Ordu ${o.id} durdu: ${HARITA.eyaletler[sonraki].ad} ülkesiyle savaşta değilsin.`);
         continue;
       }
+      if (!eyaleteGir(d, o, sonraki, r, rapor)) continue; // çarpışmayı kaybetti, ordu yok oldu
       o.eyalet = sonraki;
       o.rota.shift();
       o.ilerleme = 0;
