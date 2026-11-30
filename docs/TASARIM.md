@@ -86,6 +86,14 @@
 - Pasif ülke kabul eder: verdiği kaynak elinde yedeğin (gıda 30, altın 300, diğerleri 10) üstünde kalıyorsa. **Talep ettikleri:** yedeğin altında olanlar; **verebildikleri:** yedeğin iki katından fazla olanlar.
 - Altınlı düzenli anlaşmalar gelir/gider dökümünde görünür. Fazla enerjinin satışı henüz yok.
 
+### İstihbarat (G19)
+- **Görünürlük farkı** = senin İstihbarat seviyen − onunki. v0.6 rakip eyalet kartı tablosu uygulandı (10. bölümdeki eski tablo yerine): her zaman kaynak, kültür, durum, yönetim, eyalet sayısı; ≥ -1 yaklaşık ordu (haritada "~250B"); ≥ 0 kesin ordu ve mutluluk; ≥ +1 teknoloji; ≥ +2 ajan faaliyetleri (karışıklığın kimden geldiği); ≥ +3 kaynak stokları. -1'in altında ordu "?" görünür, savaş penceresinde savunma bilinmez.
+- **Ajan yuvası** = 1 + İstihbarat seviyesi. Görev 5 tur sürer; Cep Telefonu her seviyede -%25 (en az 1).
+- **CounterSpy** (kendi eyaletin): mutluluk +5, bağlılık artışı +0,5/tur, isyan riski -10; oradaki rakip ajanların yakalanma şansı +%30 (Teknoloji çal için ülkede herhangi bir CounterSpy yeter).
+- **Karışıklık çıkar** (rakip eyalet): her tur mutluluk -3, isyan riski +15.
+- **Teknoloji çal** (rakip ülke): görev sonunda hedefin senden ileride olduğu teknolojilerden rastgele birinde +1 seviye.
+- **Yakalanma** (saldırı görevleri, her tur): %10 + (hedefin seviyesi − seninki) × %8 + CounterSpy %30; %3–90 arası. Yakalanan görev biter; olay iki tarafın raporuna ve "Yakalanan operasyonlar" listesine düşer.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

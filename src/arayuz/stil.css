@@ -189,3 +189,9 @@ select { width: 100%; background: #2a3348; color: var(--text); border: 1px solid
 .buyuk small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
 .adimlayici { display: flex; align-items: center; gap: 6px; }
 .adimlayici .kapat { margin: 0; }
+
+/* ---------- İstihbarat ---------- */
+.yesil-etiket { background: #2d6b48; color: #fff; }
+.gorev-hedef { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.gorev-hedef label:only-child { grid-column: 1 / -1; }
+.gorev-hedef .etiket2 { margin-top: 0; }

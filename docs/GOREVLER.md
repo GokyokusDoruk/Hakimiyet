@@ -73,8 +73,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G18. Ticaret**
   Dinamik komşular, talep/arz listeleri, sabit oranlı teklif, tek seferlik ve düzenli anlaşmalar.
   Sonuç: `src/oyun/ticaret.ts` (komşular, talep/arz, oran, kabul kontrolü, tek seferlik ve düzenli anlaşma, savaşta bitme, tur teslimatı). Ticaret sekmesi (komşular, teklif, anlaşmalar), yabancı eyalet panelinde "Ticaret teklif et", altınlı anlaşmalar dökümde. Kurallar TASARIM v0.8'de. Fazla enerji satışı sonraya kaldı.
-- [ ] **G19. İstihbarat**
+- [x] **G19. İstihbarat**
   Görünürlük seviyeleri, ajan yuvaları, üç görev tipi, yakalanan operasyonlar.
+  Sonuç: `src/oyun/istihbarat.ts` (görünürlük, ordu yazısı, yuvalar, CounterSpy / Karışıklık / Teknoloji çal, yakalanma, kayıt). İstihbarat sekmesi; haritada, eyalet panelinde, ordu panelinde ve savaş penceresinde yabancı bilgiler görünürlüğe göre. Kurallar TASARIM v0.8'de.
 
 ## Faz 2 — Rakipler ve oyun döngüsü
 

@@ -6,6 +6,7 @@ import { HARITA } from '../veri/harita';
 import { OYNANABILIR } from '../veri/ulkeler';
 import type { OyunDurumu } from '../oyun/durum';
 import { birlestir, kaydir, sigdir, sinirla, yakinlas, yolKutusu, type Boyut, type Kutu } from './gorunum';
+import { orduYazisi } from '../oyun/istihbarat';
 import { eyaletRengi, HARITA_MODLARI, lejant, MOD_ADI, type HaritaModu } from './modlar';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -134,7 +135,7 @@ export class HaritaGorunumu {
       }
       const sira = sayac.get(o.eyalet) ?? 0;
       sayac.set(o.eyalet, sira + 1);
-      const yazi = `${o.askerBin.toLocaleString('tr-TR')}B`;
+      const yazi = benim ? `${o.askerBin.toLocaleString('tr-TR')}B` : orduYazisi(this.d, this.d.oyuncu, o.sahip, o.askerBin);
       const gen = yazi.length * 6.6 + 10;
       const isaret = document.createElementNS(SVG, 'g');
       isaret.setAttribute('class', `ordu ${benim ? 'benim' : 'yabanci'}${o.rota?.length ? ' yuruyor' : ''}${o.id === this.seciliOrdu ? ' secili' : ''}`);

@@ -20,6 +20,9 @@ import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '
 import type { Politika } from '../oyun/durum';
 import { teknolojiSayfasi } from './teknolojiSayfasi';
 import { ticaretSayfasi, type TicaretSecimi } from './ticaretSayfasi';
+import { gorunenBilgi, istihbaratSayfasi, type GorevSecimi } from './istihbaratSayfasi';
+import { gorevBaslat, gorevIptal, gorunurlukFarki, GORUNURLUK, orduYazisi, type GorevTipi } from '../oyun/istihbarat';
+import { dalBilgisi } from '../oyun/teknoloji';
 import { anlasmaIptal, komsuUlkeler, teklifGonder } from '../oyun/ticaret';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { atilimYap, type AtilimId } from '../oyun/atilim';
@@ -60,7 +63,6 @@ const SEKME_SIMGESI: Record<Sekme, string> = {
 
 /** Henüz yapılmamış sekmelerde ne olacağı. */
 const YAKINDA: Partial<Record<Sekme, [string, string]>> = {
-  istihbarat: ['İstihbarat', 'Ülkelerin görünürlük seviyeleri, ajan yuvaları ve operasyonlar burada olacak.'],
 };
 
 const SONUC_METNI = {
@@ -81,6 +83,7 @@ export class Kabuk {
   /** Atom bombasının hedefi seçiliyor mu */
   private bombaHedefi = false;
   /** Ticaret sekmesindeki seçimler */
+  private gorev: GorevSecimi = { tip: 'koruma', ulke: null, eyalet: null };
   private ticaret: TicaretSecimi = { ortak: null, ver: 'Gıda', al: 'Petrol', kat: 1, duzenli: false };
   private ipucu!: HTMLDivElement;
   private bildirimKutusu!: HTMLDivElement;
@@ -156,6 +159,8 @@ export class Kabuk {
     kok.addEventListener('change', e => {
       const t = e.target as HTMLSelectElement;
       if (t.dataset.secim === 'ver' || t.dataset.secim === 'al') { this.ticaret[t.dataset.secim] = t.value as Kaynak; this.sayfaCiz(); }
+      if (t.dataset.secim === 'gorev-ulke') { this.gorev.ulke = t.value; this.gorev.eyalet = null; this.sayfaCiz(); }
+      if (t.dataset.secim === 'gorev-eyalet') { this.gorev.eyalet = Number(t.value); this.sayfaCiz(); }
     });
     kok.addEventListener('input', e => {
       const t = e.target as HTMLInputElement;
@@ -254,6 +259,17 @@ export class Kabuk {
           <div class="kart"><div class="satir"><span>Etkilenen eyalet</span><span class="v">${sonuc.eyaletler.length}</span></div>
           <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
           <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
+      } else if (eylem === 'gorev-tipi') {
+        this.gorev = { tip: t.dataset.v as GorevTipi, ulke: null, eyalet: null };
+        this.sayfaCiz();
+      } else if (eylem === 'gorev-baslat') {
+        const g = this.gorev;
+        gorevBaslat(this.d, this.d.oyuncu, g.tip, g.tip === 'teknoloji' ? g.ulke! : g.eyalet!);
+        this.yenile();
+        this.bildirim('Ajan göreve çıktı');
+      } else if (eylem === 'gorev-iptal') {
+        gorevIptal(this.d, this.d.oyuncu, Number(t.dataset.id));
+        this.yenile();
       } else if (eylem === 'ticaret-ortak') {
         this.ticaret.ortak = t.dataset.v!;
         this.sayfaCiz();
@@ -398,6 +414,7 @@ export class Kabuk {
     if (this.sekme === 'ulke') { this.el.sayfa.innerHTML = this.ulkeSayfasi(); return; }
     if (this.sekme === 'teknoloji') { this.el.sayfa.innerHTML = teknolojiSayfasi(this.d); return; }
     if (this.sekme === 'ticaret') { this.el.sayfa.innerHTML = ticaretSayfasi(this.d, this.ticaret); return; }
+    if (this.sekme === 'istihbarat') { this.el.sayfa.innerHTML = istihbaratSayfasi(this.d, this.gorev); return; }
     const [baslik, metin] = YAKINDA[this.sekme] ?? ['', ''];
     this.el.sayfa.innerHTML = `<div class="kart"><h4>${baslik}</h4><p class="soluk">${metin}</p><p class="soluk">Bu bölüm sonraki geliştirme adımlarında eklenecek.</p></div>`;
   }
@@ -496,7 +513,8 @@ export class Kabuk {
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjili ? '<span class="pos">Sağlanıyor</span>' : e.enerjiAcik ? '<span class="neg">Yetmiyor</span>' : '<span class="soluk">Kesildi</span>'} <span class="soluk ince">· ihtiyaç ${enerjiIhtiyaci(e)}</span></span></div>` : ''}
-        ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
+        ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${o.sahip === d.oyuncu ? `${sayi(o.askerBin)}B` : orduYazisi(d, d.oyuncu, o.sahip, o.askerBin)}</span></div>`).join('')}
+        ${!benim && e.sahip !== null ? this.yabanciBilgi(e.sahip, id) : ''}
       </div>
       ${benim && e.cekirdek !== d.oyuncu ? this.politikaSecimi(id) : ''}
       ${benim ? this.askereAlmaSecimi(id) : ''}
@@ -645,6 +663,22 @@ export class Kabuk {
     <div class="not" style="margin-top:8px">Askere alma eyalet panelinden ayarlanır. Her eyalet hedefiyle arasındaki farkın onda birini her tur alır; her 5 bin asker 1 demir ister. Askerler nüfustan düşer ve başkentte toplanır.</div>`;
   }
 
+  /** Yabancı eyalette istihbarata göre görünen bilgiler (TASARIM v0.6 rakip eyalet kartı) */
+  private yabanciBilgi(sahip: string, id: number): string {
+    const d = this.d, u = d.ulkeler[sahip], f = gorunurlukFarki(d, d.oyuncu, sahip);
+    const satir = (m: string, v: string) => `<div class="satir"><span class="m">${m}</span><span class="v">${v}</span></div>`;
+    const tekler = Object.entries(u.teknoloji).filter(([, sv]) => sv > 0).sort((a, b) => b[1] - a[1]).slice(0, 4)
+      .map(([k, sv]) => `${dalBilgisi(k).ad} ${sv}`).join(', ') || 'yok';
+    const stoklar = (Object.entries(u.stok) as [string, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5)
+      .map(([k, n]) => `${sayi(n)} ${k}`).join(', ') || 'boş';
+    return `${satir('Durum', u.rol === 'pasif' ? 'Pasif ülke' : u.rol === 'bot' ? 'Rakip' : 'Oyuncu')}
+      ${satir('Yönetim', `${u.yonetim} · ${d.eyaletler.filter(x => x.sahip === sahip).length} eyalet`)}
+      ${f >= GORUNURLUK.kesinOrdu ? satir('Mutluluk', `%${d.eyaletler[id].mutluluk}`) : ''}
+      ${f >= GORUNURLUK.teknoloji ? satir('Teknoloji', tekler) : ''}
+      ${f >= GORUNURLUK.stok ? satir('Stoklar', stoklar) : ''}
+      ${satir('İstihbarat', `${f > 0 ? '+' : ''}${f} · <span class="soluk ince">${gorunenBilgi(f)}</span>`)}`;
+  }
+
   /** Fethedilmiş eyalette asimilasyon politikası */
   private politikaSecimi(id: number): string {
     const e = this.d.eyaletler[id], p = POLITIKALAR[e.politika];
@@ -675,7 +709,7 @@ export class Kabuk {
       : 'Duruyor';
     const bolunur = benim && o.askerBin >= 2 * EN_KUCUK_ORDU_BIN;
     this.paneliAc(`
-      <div class="panel-bas">${SIMGE.ordu}<div><h3>Ordu ${o.id} · ${sayi(o.askerBin)}B</h3>
+      <div class="panel-bas">${SIMGE.ordu}<div><h3>Ordu ${o.id} · ${benim ? `${sayi(o.askerBin)}B` : orduYazisi(d, d.oyuncu, o.sahip, o.askerBin)}</h3>
         <div class="alt-yazi">${benim ? '' : `${ulkeAdi(o.sahip)} · `}${HARITA.eyaletler[o.eyalet].ad}</div></div>
         <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
       <div class="bilgi">
@@ -720,7 +754,8 @@ export class Kabuk {
       <div class="alt-yazi">Ordu ${o.id} (${sayi(o.askerBin)}B): ${HARITA.eyaletler[o.eyalet].ad} → ${HARITA.eyaletler[eyalet].ad}</div>
       <div class="kart">
         <div class="satir"><span>Senin saldırı gücün</span><span class="v">~${sayi(saldiriGucu(d, o))}</span></div>
-        <div class="satir"><span>Oradaki savunma</span><span class="v">${savunanlar.length ? `~${sayi(savunma)} <span class="soluk ince">· ${sayi(savunanlar.reduce((s, x) => s + x.askerBin, 0))}B</span>` : '<span class="pos">ordu yok</span>'}</span></div>
+        <div class="satir"><span>Oradaki savunma</span><span class="v">${gorunurlukFarki(d, d.oyuncu, ulke) < GORUNURLUK.yaklasikOrdu ? '<span class="soluk">bilinmiyor (istihbarat yetersiz)</span>'
+          : savunanlar.length ? `${gorunurlukFarki(d, d.oyuncu, ulke) >= GORUNURLUK.kesinOrdu ? `~${sayi(savunma)}` : 'yaklaşık'} <span class="soluk ince">· ${orduYazisi(d, d.oyuncu, ulke, savunanlar.reduce((s, x) => s + x.askerBin, 0))}</span>` : '<span class="pos">ordu yok</span>'}</span></div>
         <p class="soluk ince" style="margin-top:6px">Güçlü olan kazanır, kaybedenin ordusu tamamen yok olur. Kazanan da kayıp verir. Ülkenin başkentini alırsan bütün stokları sana geçer.</p>
       </div>
       ${kalan === 0

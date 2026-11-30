@@ -13,6 +13,7 @@ import { askereAlmaAsamasi, hareketAsamasi } from './ordu';
 import { isyanAsamasi, toplumAsamasi } from './toplum';
 import { arastirmaAsamasi } from './teknoloji';
 import { ticaretAsamasi } from './ticaret';
+import { istihbaratAsamasi } from './istihbarat';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -63,7 +64,7 @@ export const ASAMALAR: Asama[] = [
   { ad: 'Ordu artışı', gorev: 'G11', calistir: b => askereAlmaAsamasi(b) },
   { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: b => toplumAsamasi(b) },
   { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: b => isyanAsamasi(b) },
-  { ad: 'Ajan görevleri', gorev: 'G19', calistir: bos },
+  { ad: 'Ajan görevleri', gorev: 'G19', calistir: b => istihbaratAsamasi(b) },
   { ad: 'Bina sıraları ve araştırma', gorev: 'G8, G15', calistir: b => { insaatAsamasi(b); arastirmaAsamasi(b); } },
   { ad: 'Kazanma ve kaybetme kontrolü', gorev: 'G21', calistir: sonKontrol },
 ];

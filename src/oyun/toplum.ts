@@ -11,6 +11,7 @@ import { etki } from './ekonomi';
 import { gidaDengesi, olasilikla } from './gida';
 import { sinirla } from './sayi';
 import { refahSeviyesi, tek } from './teknoloji';
+import { eyalettekiKoruma, karisiklikVar, KARISIKLIK, KORUMA } from './istihbarat';
 
 export const TEMEL_MUTLULUK = 60;
 /** Mutluluk her tur hedefine en fazla bu kadar yaklaşır */
@@ -60,6 +61,7 @@ export function mutlulukHedefi(d: OyunDurumu, e: EyaletDurumu): { hedef: number;
     { ad: 'Yönetim', puan: YONETIM[u.yonetim].mutluluk },
     { ad: 'Ülke özelliği', puan: etki(e.sahip, 'mutluluk') },
     { ad: 'Hastane', puan: e.binalar.hastane ? HASTANE_MUTLULUGU + 2 * tek(d, e.sahip, 'refah/Hastane Ekipmanı') : 0 },
+    { ad: 'CounterSpy', puan: eyalettekiKoruma(d, e.id) ? KORUMA.mutluluk : 0 },
     { ad: 'Refahta geride', puan: refahGeride(d, e.sahip) ? REFAH_GERIDE_MUTLULUK : 0 },
     { ad: 'Savaş', puan: u.savaslar.length * SAVAS_BASINA_MUTLULUK },
     { ad: 'Kıtlık', puan: (u.stok['Gıda'] ?? 0) === 0 && gidaDengesi(d, e.sahip).net < 0 ? KITLIK_MUTLULUGU : 0 },
@@ -79,7 +81,8 @@ export function baglilikArtisi(d: OyunDurumu, e: EyaletDurumu): number {
   const icGuvenlik = 1 + 0.25 * tek(d, e.sahip, 'icGuvenlik'); // İç Güvenlik: karakol ve asimilasyon +%25
   let artis = BAGLILIK.temel * asimilasyonCarpani(kultur(e.sahip), kultur(e.cekirdek)) * (1 + etki(e.sahip, 'asimilasyon') / 100) * politika * icGuvenlik
     + BAGLILIK.karakolSeviyesi * (e.binalar.karakol ?? 0) * icGuvenlik
-    + (cekirdekKomsu ? BAGLILIK.cekirdekKomsu : 0);
+    + (cekirdekKomsu ? BAGLILIK.cekirdekKomsu : 0)
+    + (eyalettekiKoruma(d, e.id) ? KORUMA.baglilik : 0);
   if (e.mutluluk < BAGLILIK.mutsuzEsik) artis *= BAGLILIK.mutsuzCarpan;
   return artis;
 }
@@ -89,7 +92,8 @@ export function isyanRiski(d: OyunDurumu, e: EyaletDurumu): number {
   if (e.sahip === null || d.ulkeler[e.sahip].baskent === e.id) return 0;
   const politika = e.cekirdek === e.sahip ? 0 : POLITIKALAR[e.politika].risk;
   const ham = Math.max(0, 50 - e.mutluluk) + (100 - e.baglilik) * 0.3 + ozerkKomsuSayisi(d, e.id) * ISYAN.ozerkKomsu
-    - (e.binalar.karakol ?? 0) * ISYAN.karakolSeviyesi * (1 + 0.25 * tek(d, e.sahip, 'icGuvenlik')) + politika;
+    - (e.binalar.karakol ?? 0) * ISYAN.karakolSeviyesi * (1 + 0.25 * tek(d, e.sahip, 'icGuvenlik')) + politika
+    + (karisiklikVar(d, e.id) ? KARISIKLIK.risk : 0) + (eyalettekiKoruma(d, e.id) ? KORUMA.risk : 0);
   return Math.round(sinirla(ham * (1 + etki(e.sahip, 'isyan') / 100), 0, 100));
 }
 

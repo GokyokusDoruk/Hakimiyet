@@ -12,6 +12,7 @@ import { baslangicCiftlikleri } from './gida';
 import { baslangicEnerjisi } from './enerji';
 import { tohumOf } from './rastgele';
 import type { Anlasma } from './ticaret';
+import type { AjanGorevi, IstihbaratKaydi } from './istihbarat';
 
 export const DURUM_SURUMU = 1;
 
@@ -124,6 +125,11 @@ export interface OyunDurumu {
   /** Düzenli ticaret anlaşmaları */
   anlasmalar: Anlasma[];
   sonrakiAnlasmaId: number;
+  /** Ajan görevleri (bütün ülkelerin) */
+  gorevler: AjanGorevi[];
+  sonrakiGorevId: number;
+  /** Oyuncunun gördüğü son istihbarat olayları (yakalanan ve bilinmeyen operasyonlar) */
+  istihbaratKaydi: IstihbaratKaydi[];
   /** Son turun raporu (tur başında gösterilir) */
   rapor: RaporSatiri[];
   sonuc: OyunSonu | null;
@@ -191,7 +197,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   return {
     surum: DURUM_SURUMU, tur: 0, sure, oyuncu, rastgele: ayarlar.tohum ?? tohumOf(oyuncu),
-    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1,
+    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1, gorevler: [], sonrakiGorevId: 1, istihbaratKaydi: [],
     rapor: [{ tur: 0, tip: 'bilgi', metin: `${turTarihi(0).metin}: ${HARITA.ulkeler[oyuncu].ad} yönetimi devraldın.` }],
     sonuc: null,
   };
