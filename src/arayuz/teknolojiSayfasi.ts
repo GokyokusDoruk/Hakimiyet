@@ -1,8 +1,8 @@
 /**
  * Teknoloji sekmesi: araştırma sırası (yuvalar, ilerleme, bekleyenler) ve dallar.
- * Düğmeler data-eylem ile kabukta işlenir: arastir, arastirma-cikar, arastirma-one.
+ * Düğmeler data-eylem ile kabukta işlenir: arastir, arastirma-cikar, arastirma-one, atilim.
  */
-import { TEKNOLOJI } from '../veri/tablolar';
+import { ATILIM_MALIYETI, ATILIMLAR, TEKNOLOJI } from '../veri/tablolar';
 import type { OyunDurumu } from '../oyun/durum';
 import {
   aktifArastirmalar, arastirmaHizi, arastirmaYuvasi, dalBilgisi, nadirGerekir, siradakiSeviye, tek,
@@ -57,5 +57,19 @@ export function teknolojiSayfasi(d: OyunDurumu): string {
       ${sira || '<p class="soluk">Sıra boş. Aşağıdan araştırma ekle.</p>'}
       <p class="soluk ince" style="margin-top:6px">Aynı anda yuva sayısı kadar araştırma ilerler. Yuva: 1 temel, her Eğitim ve Araştırma Binası +1, Demokrasi +2. 4. ve 5. seviyeler başlarken nadir element harcar. Başkentte enerji yoksa araştırma yarı hızda.</p>
     </div>
+    ${atilimKarti(d)}
     ${dallar}`;
+}
+
+/** Askerî atılımlar: 10 işlenmiş nadir element ile, her biri bir kez */
+function atilimKarti(d: OyunDurumu): string {
+  const u = d.ulkeler[d.oyuncu], stok = u.stok['İşlenmiş Nadir Element'] ?? 0;
+  return `<div class="kart"><h4>Askerî atılımlar <span class="sag">${stok} işlenmiş nadir element</span></h4>
+    ${ATILIMLAR.map(a => {
+      const yapildi = u.atilimlar.includes(a.id);
+      return `<div class="tek-satir"><div class="tek-ad"><b>${a.ad}</b><small>${a.etki} · kalıcı</small></div>
+        <button type="button" class="dugme kucuk-dugme" data-eylem="atilim" data-v="${a.id}" ${yapildi || stok < ATILIM_MALIYETI ? 'disabled' : ''}>${yapildi ? 'Yapıldı' : `${ATILIM_MALIYETI} ile yap`}</button></div>`;
+    }).join('')}
+    <p class="soluk ince" style="margin-top:6px">İşlenmiş nadir element, Nadir Element İşleme Tesisi'nde üretilir: tesis her eyalete kurulabilir, seviye başına her tur 1 nadir elementi işler.</p>
+  </div>`;
 }

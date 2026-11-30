@@ -10,8 +10,8 @@ import { etki } from './ekonomi';
 import { yuvarla } from './sayi';
 import { sanayiEtkisi, tek } from './teknoloji';
 
-/** Kendi görevlerinde açılacak binalar: nadir element işleme (G16), atom bombası tesisi (G17). */
-export const HENUZ_KURULAMAZ = new Set(['nadirIsleme', 'atomTesisi']);
+/** Kendi görevinde açılacak bina: atom bombası tesisi (G17). */
+export const HENUZ_KURULAMAZ = new Set(['atomTesisi']);
 
 const MALZEME = 'İnşaat Malzemeleri';
 

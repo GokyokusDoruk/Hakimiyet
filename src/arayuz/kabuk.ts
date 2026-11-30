@@ -20,6 +20,7 @@ import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '
 import type { Politika } from '../oyun/durum';
 import { teknolojiSayfasi } from './teknolojiSayfasi';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
+import { atilimYap, type AtilimId } from '../oyun/atilim';
 import { YONETIM_SEKILLERI, yonetimDegistir, yonetimEtkileri, yonetimKilidi } from '../oyun/yonetim';
 import { YONETIM_KILIDI_TUR, type YonetimSekli } from '../veri/tablolar';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
@@ -221,6 +222,10 @@ export class Kabuk {
         this.pencereyiKapat();
         this.yenile();
         this.bildirim(`Yönetim şekli: ${t.dataset.v}`);
+      } else if (eylem === 'atilim') {
+        atilimYap(this.d, this.d.oyuncu, t.dataset.v as AtilimId);
+        this.yenile();
+        this.bildirim('Askerî atılım yapıldı');
       } else if (eylem === 'arastir') {
         arastirmaEkle(this.d, this.d.oyuncu, t.dataset.v!);
         this.yenile();

@@ -64,8 +64,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G15. Teknoloji**
   Dallar ve alt dallar, araştırma yuvaları, sıra, nadir element şartı.
   Sonuç: `src/oyun/teknoloji.ts` (yuvalar, hız, sıra, öne alma, çıkarma, nadir element, tur ilerlemesi), etkiler ilgili kurallara bağlandı (ekonomi, üretim, gıda, ordu, inşaat, toplum). Teknoloji sekmesi: araştırma sırası ve ilerleme, dallar ve alt dallar, seviye kutucukları. Demokrasi +2 yuva (kullanıcı kararı).
-- [ ] **G16. Nadir element işleme ve askerî atılımlar**
+- [x] **G16. Nadir element işleme ve askerî atılımlar**
   İşleme tesisi, Drone / Tank / Verimli Motor seçimi.
+  Sonuç: Nadir Element İşleme Tesisi kurulabilir (her eyalete; seviye başına 1 nadir element → 1 işlenmiş). `src/oyun/atilim.ts`: 10 işlenmiş nadir element ile atılım, her biri bir kez; Drone saldırı ×1,5, Tank savunma ×1,5, Verimli Motor yürüyüş petrolü -%50. Teknoloji sekmesinde atılım kartı.
 - [ ] **G17. Uranyum ve atom bombası**
   Nükleer santral, bomba tesisi, bombayı herhangi bir eyalete atma (hedef + komşuları: nüfus, bina, ordu sıfırlanır).
 - [ ] **G18. Ticaret**
