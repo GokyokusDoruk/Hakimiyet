@@ -38,8 +38,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G7. Ekonomi**
   Vergi (eyalet başına 5 seviye), bakımlar, altın açığında kaynakların yok olması.
   Sonuç: `src/oyun/ekonomi.ts` (vergi, bina/karakol/ordu bakımı, altın açığı, gelir-gider dökümü), tur motorunun "Üretim ve tüketim" aşamasında çalışıyor. Üst çubukta altının tur başı değişimi, Altın penceresinde döküm ve bütün eyaletlere vergi, eyalet panelinde vergi seçimi. Kurallar TASARIM v0.8'de.
-- [ ] **G8. Kaynaklar, binalar, üretim sırası**
+- [x] **G8. Kaynaklar, binalar, üretim sırası**
   Madensiz 1 üretim, madenler, kuyular, fabrikalar/atölyeler, eyalet başına tek inşaat ve sıra.
+  Sonuç: `src/oyun/uretim.ts` (doğal üretim, işleme, gelecek tur tahmini), `insaat.ts` (seçenekler, ekleme, iptal ve iade, tur ilerlemesi). Eyalet panelinde üretim sırası ve bina listesi, Ülke sayfasında stok ve tur başı üretim. Kurallar TASARIM v0.8'de.
 - [ ] **G9. Gıda ve nüfus**
   Tarım ve hayvancılık, tüketim, kıtlıkta nüfus azalması, hastane.
 - [ ] **G10. Enerji**

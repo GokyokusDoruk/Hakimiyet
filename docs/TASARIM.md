@@ -9,6 +9,14 @@
 - **Altın açığı:** açık, stokta toplam değeri en yüksek kaynaktan başlanarak kapatılır; açığı kapatacak kadar birim yok olur. Kaynak kalmazsa kalan açık silinir, altın 0'da kalır.
 - Vergi her eyalette ayrı ayarlanır; Altın penceresinden bütün eyaletlere birden de uygulanabilir. Vergi seviyesinin mutluluk etkisi G13'te (mutluluk) devreye girecek.
 
+### Üretim ve inşaat (G8)
+- **Doğal kaynak üretimi** (eyalette bulunan her kaynak için) = (1 + maden üretimi) × ülke özelliği × bağlılık. Maden üretimi seviyeye göre 2 · 4 · 7 · 11 · 16. Değerli maden özelliği Platin, Zümrüt ve Elmas'a uygulanır.
+- **Fabrika ve atölyeler** seviye başına 1 hammadde → 1 ürün. Hammadde ülke stoğundan harcanır, yettiği kadar işlenir. Enerjisiz eyalette 2 turda bir çalışır.
+- **Üretim sırası:** Bina sıraya eklenirken inşaat malzemesi ödenir (seviye × 10; Bina maliyeti özelliği uygulanır). Aynı anda tek iş ilerler. Sıradan çıkarılan iş tam iade edilir; aynı binanın daha yüksek seviyeleri de sıradan çıkar.
+- Polis karakolu da sıraya girer (v0.5), ana metindeki "anında kurulur" kuralı geçersiz.
+- Tur sırasında önce üretim, sonra bakımlar hesaplanır.
+- Nadir Element İşleme Tesisi (G16) ve Atom Bombası Tesisi (G17) henüz kurulamaz. Enerji binaları, hastane, eğitim binası ve kale kurulabilir; etkileri kendi görevlerinde (G9, G10, G12, G15) çalışmaya başlayacak.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

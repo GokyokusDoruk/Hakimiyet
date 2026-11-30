@@ -3,11 +3,13 @@
  * ortada açılan pencere (tur raporu vb.). Oyun durumunu turuBitir ile ilerletir.
  */
 import { HARITA } from '../veri/harita';
-import { ASKERE_ALMA_SEVIYELERI, VERGI_SEVIYELERI } from '../veri/tablolar';
+import { ASKERE_ALMA_SEVIYELERI, BINA, KAYNAK_DEGERI, VERGI_SEVIYELERI, type Kaynak } from '../veri/tablolar';
 import { OYNANABILIR } from '../veri/ulkeler';
 import { turTarihi, type OyunDurumu } from '../oyun/durum';
 import { turuBitir } from '../oyun/tur';
 import { ekonomiDokumu, eyaletVergisi, vergiAyarla } from '../oyun/ekonomi';
+import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
+import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
 import { HaritaGorunumu } from './harita';
 import { eyaletRengi, KAYNAK_RENGI, type HaritaModu } from './modlar';
 import {
@@ -53,6 +55,9 @@ export class Kabuk {
   private sekme: Sekme = 'harita';
   private oncekiMod: HaritaModu = 'siyasi';
   private panelTuru: 'eyalet' | 'ordu' | null = null;
+  /** Eyalet panelinde bina listesi açık mı */
+  private binaListesiAcik = false;
+  private panelEyaleti: number | null = null;
   private el: {
     tarih: HTMLElement; turuBitir: HTMLButtonElement;
     altin: HTMLElement; nufus: HTMLElement; ordu: HTMLElement; enerji: HTMLElement;
@@ -129,7 +134,17 @@ export class Kabuk {
       const eylem = t.dataset.eylem;
       if (eylem === 'pencere-kapat') this.pencereyiKapat();
       else if (eylem === 'panel-kapat') this.harita.sec(null);
-      else if (eylem === 'vergi') {
+      else if (eylem === 'bina-listesi') {
+        this.binaListesiAcik = !this.binaListesiAcik;
+        this.yenile();
+      } else if (eylem === 'insaat-ekle') {
+        insaatEkle(this.d, this.d.oyuncu, Number(t.dataset.id), t.dataset.bina!);
+        this.binaListesiAcik = false;
+        this.yenile();
+      } else if (eylem === 'insaat-iptal') {
+        insaatIptal(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.sira));
+        this.yenile();
+      } else if (eylem === 'vergi') {
         vergiAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
         this.yenile();
       } else if (eylem === 'vergi-hepsi') {
@@ -219,7 +234,11 @@ export class Kabuk {
     const ilerleme = (ad: string, deger: number, hedef: number, renk = 'var(--gold)') => `
       <div class="ayir"><span>${ad}</span><b>%${deger} / %${hedef}</b></div>
       <div class="ilerleme"><i style="width:${Math.min(100, (deger / hedef) * 100)}%;background:${renk}"></i></div>`;
-    const stok = stokSatirlari(d);
+    const degisim = uretimDegisimi(d);
+    const stokta = new Map<Kaynak, number>(stokSatirlari(d));
+    const kaynaklar = [...new Set([...stokta.keys(), ...(Object.keys(degisim) as Kaynak[])])]
+      .filter((k): k is Exclude<Kaynak, 'Altın'> => k !== 'Altın')
+      .sort((a, b) => KAYNAK_DEGERI[b] - KAYNAK_DEGERI[a]);
     return `
       <div class="kart"><h4>Zafer ilerlemesi <span class="sag">${d.sure} oyun · Tur ${d.tur + 1}</span></h4>
         ${ilerleme('Dünya eyaletleri', o.dunyaPayi, o.hedefPay)}
@@ -233,9 +252,12 @@ export class Kabuk {
         <div class="satir"><span>Eyalet</span><span class="v">${o.eyaletSayisi}</span></div>
         <div class="satir"><span>Enerjisi olan eyalet</span><span class="v">${o.enerjiliEyalet}/${o.eyaletSayisi}</span></div>
       </div>
-      <div class="kart"><h4>Kaynaklar <span class="sag">stok</span></h4>
+      <div class="kart"><h4>Kaynaklar <span class="sag">stok · üretim/tur</span></h4>
         <div class="satir"><span>${SIMGE.altin} Altın</span><span class="v">${sayi(o.altin)}</span></div>
-        ${stok.map(([k, n]) => `<div class="satir"><span><i class="kare" style="background:${k in KAYNAK_RENGI ? KAYNAK_RENGI[k as keyof typeof KAYNAK_RENGI] : '#7fb34a'}"></i> ${k}</span><span class="v">${sayi(n)}</span></div>`).join('')}
+        ${kaynaklar.map(k => {
+          const f = degisim[k] ?? 0;
+          return `<div class="satir"><span><i class="kare" style="background:${k in KAYNAK_RENGI ? KAYNAK_RENGI[k as keyof typeof KAYNAK_RENGI] : '#7fb34a'}"></i> ${k}</span><span class="v">${sayi(stokta.get(k) ?? 0)} ${f ? `<span class="ince ${f > 0 ? 'pos' : 'neg'}">${f > 0 ? '+' : ''}${sayi(f)}</span>` : ''}</span></div>`;
+        }).join('')}
       </div>
       <p class="soluk ince surum">Hâkimiyet · Sürüm ${__SURUM__}</p>`;
   }
@@ -262,6 +284,8 @@ export class Kabuk {
   }
 
   private eyaletPaneli(id: number): void {
+    if (this.panelEyaleti !== id) this.binaListesiAcik = false;
+    this.panelEyaleti = id;
     const d = this.d, e = d.eyaletler[id], v = HARITA.eyaletler[id];
     const benim = e.sahip === d.oyuncu;
     const baskent = baskentiOlan(d, id);
@@ -280,7 +304,7 @@ export class Kabuk {
       ${benim ? `<div class="cubuklar">${cubuk('Bağlılık', e.baglilik)}${cubuk('Mutluluk', e.mutluluk)}</div>` : ''}
       <div class="bilgi">
         <div class="satir"><span class="m">Nüfus</span><span class="v">${milyon(e.nufusBin)} M <span class="soluk ince">· ülkenin %${ulkeNufusu ? Math.round((e.nufusBin / ulkeNufusu) * 100) : 0}'i</span></span></div>
-        <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`).join(' &nbsp;') : '<span class="soluk">Yok</span>'}</span></div>
+        <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? (benim ? eyaletUretimi(e).map(([k, n]) => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k} <span class="pos ince">+${n}</span>`) : v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`)).join('<br>') : '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Kültür</span><span class="v">${HARITA.ulkeler[e.cekirdek].kultur}</span></div>
         ${benim ? `
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
@@ -288,7 +312,34 @@ export class Kabuk {
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjiAcik ? '<span class="pos">Sağlanıyor</span>' : '<span class="neg">Yok</span>'}</span></div>` : ''}
         ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
       </div>
-      ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}`, 'eyalet');
+      ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}
+      ${benim ? this.uretimSirasi(id) : ''}`, 'eyalet');
+  }
+
+  /** Eyaletin üretim sırası ve eklenebilecek binalar. */
+  private uretimSirasi(id: number): string {
+    const d = this.d, e = d.eyaletler[id];
+    const malzeme = d.ulkeler[d.oyuncu].stok['İnşaat Malzemeleri'] ?? 0;
+    const isler = e.insaatSirasi.map((is, i) => {
+      const b = BINA[is.bina];
+      const ilerleme = Math.round(((b.seviyeTuru - is.kalanTur) / b.seviyeTuru) * 100);
+      return `<div class="is"><div class="is-ad">${b.ad}${b.enYuksekSeviye > 1 ? ` <span class="soluk ince">Sv ${is.seviye}</span>` : ''}
+          ${i === 0 ? `<div class="mini"><i style="width:${ilerleme}%"></i></div>` : ''}</div>
+        <span class="is-tur">${i === 0 ? `${is.kalanTur} tur` : 'sırada'}</span>
+        <button type="button" class="kapat kucuk" data-eylem="insaat-iptal" data-id="${id}" data-sira="${i}" aria-label="Sıradan çıkar" title="Sıradan çıkar, malzeme iade edilir">×</button></div>`;
+    }).join('');
+    const secenekler = this.binaListesiAcik ? `<div class="bina-listesi">${insaatSecenekleri(d, d.oyuncu, id).map(s => `
+        <button type="button" class="dugme bina" data-eylem="insaat-ekle" data-id="${id}" data-bina="${s.bina.id}" ${s.engel ? 'disabled' : ''}>
+          <span class="bina-ust"><b>${s.bina.ad}${s.bina.enYuksekSeviye > 1 && !s.engel?.startsWith('En') ? ` → Sv ${s.seviye}` : ''}</b>
+            <span>${s.engel === 'En yüksek seviyede' ? s.engel : `${s.maliyet} malzeme · ${s.bina.seviyeTuru} tur`}</span></span>
+          <small>${s.bina.aciklama}${s.engel && s.engel !== 'En yüksek seviyede' ? ` · <span class="neg">${s.engel}</span>` : ''}</small>
+        </button>`).join('')}
+        <p class="soluk ince">Madenler ve fabrikalar sadece eyalette o kaynak varsa listelenir.</p></div>` : '';
+    return `<div class="etiket2">Üretim sırası <span>${e.insaatSirasi.length ? `aynı anda 1 inşaat · ${e.insaatSirasi.length} iş` : 'boş'}</span></div>
+      ${isler}
+      <button type="button" class="dugme genis-ince" data-eylem="bina-listesi">${this.binaListesiAcik ? 'Listeyi kapat' : 'Sıraya bina ekle'}
+        <small>Elinde ${sayi(malzeme)} inşaat malzemesi var</small></button>
+      ${secenekler}`;
   }
 
   /** Vergi seviyesi düğmeleri. id verilmezse bütün eyaletlere uygular. */

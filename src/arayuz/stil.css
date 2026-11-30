@@ -114,3 +114,18 @@ button { font: inherit; color: inherit; }
 .secim button { flex: 1; background: none; border: 0; border-right: 1px solid var(--line); color: var(--muted); padding: 8px 0; font-size: 12px; cursor: pointer; }
 .secim button:last-child { border-right: 0; }
 .secim button.secili { background: var(--gold); color: #2a1d05; font-weight: 700; }
+
+/* ---------- Üretim sırası ---------- */
+.is { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; }
+.is-ad { flex: 1; min-width: 0; }
+.is-tur { font-size: 12px; color: var(--gold2); white-space: nowrap; }
+.kapat.kucuk { width: 26px; height: 26px; font-size: 15px; margin-left: 0; }
+.mini { height: 4px; background: #2a3348; border-radius: 2px; overflow: hidden; margin-top: 5px; }
+.mini i { display: block; height: 100%; background: var(--gold); }
+.dugme small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+.dugme[disabled] { opacity: .45; cursor: default; }
+.genis-ince { width: 100%; text-align: left; margin-top: 2px; }
+.bina-listesi { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.dugme.bina { text-align: left; width: 100%; }
+.bina-ust { display: flex; justify-content: space-between; gap: 8px; }
+.bina-ust span { color: var(--gold2); font-size: 12px; white-space: nowrap; }
