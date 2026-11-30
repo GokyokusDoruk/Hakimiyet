@@ -13,6 +13,7 @@ import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { olasilikla } from './gida';
 import { eyaleteGir, girebilir } from './savas';
+import { sanayiEtkisi } from './teknoloji';
 import { yuvarla } from './sayi';
 
 const bin = (n: number) => `${n.toLocaleString('tr-TR')}B`;
@@ -101,10 +102,15 @@ export function askereAlmaAsamasi({ d, r, rapor }: TurBaglami): void {
 // ---------- Petrol ----------
 
 /** Yürüyen bir ordunun tur başı petrol ihtiyacı */
-export const orduPetrolu = (o: Ordu): number => (o.rota?.length ? Math.max(1, Math.ceil(o.askerBin / ORDU_PETROL_BIN)) : 0);
+export function orduPetrolu(o: Ordu, d?: OyunDurumu): number {
+  if (!o.rota?.length) return 0;
+  // Sanayi her seviyede -%10, Verimli Motor atılımı -%50
+  const carpan = d ? Math.max(0, 1 - 0.1 * sanayiEtkisi(d, o.sahip)) * (d.ulkeler[o.sahip].atilimlar.includes('motor') ? 0.5 : 1) : 1;
+  return Math.max(1, Math.ceil((o.askerBin / ORDU_PETROL_BIN) * carpan));
+}
 
 export const orduPetrolIhtiyaci = (d: OyunDurumu, ulke: string): number =>
-  d.ordular.filter(o => o.sahip === ulke).reduce((s, o) => s + orduPetrolu(o), 0);
+  d.ordular.filter(o => o.sahip === ulke).reduce((s, o) => s + orduPetrolu(o, d), 0);
 
 /** Petrol oranına göre güç çarpanı: tam petrolde 1, petrolsüz 0,5. */
 export const gucCarpani = (oran: number): number => PETROLSUZ.gucCarpani + (1 - PETROLSUZ.gucCarpani) * oran;

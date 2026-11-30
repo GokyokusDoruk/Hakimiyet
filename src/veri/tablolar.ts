@@ -67,7 +67,8 @@ export const EN_KUCUK_ORDU_BIN = 10;
 export type YonetimSekli = 'Nötr' | 'Demokrasi' | 'Otoriter';
 export const YONETIM: Record<YonetimSekli, { vergi: number; askereAlma: number; mutluluk: number; arastirmaYuvasi: number }> = {
   'Nötr': { vergi: 1, askereAlma: 1, mutluluk: 0, arastirmaYuvasi: 0 },
-  'Demokrasi': { vergi: 0.7, askereAlma: 0.2, mutluluk: 15, arastirmaYuvasi: 1 },
+  // Demokrasi +2 araştırma yuvası (kullanıcı kararı, G15)
+  'Demokrasi': { vergi: 0.7, askereAlma: 0.2, mutluluk: 15, arastirmaYuvasi: 2 },
   'Otoriter': { vergi: 1.3, askereAlma: 2, mutluluk: -15, arastirmaYuvasi: 0 },
 };
 export const YONETIM_KILIDI_TUR = 10;

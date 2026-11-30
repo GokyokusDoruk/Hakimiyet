@@ -33,7 +33,7 @@ describe('yönetim şekli', () => {
 
   it('etkiler yazıyla', () => {
     expect(yonetimEtkileri('Nötr')).toEqual([]);
-    expect(yonetimEtkileri('Demokrasi')).toEqual(['Vergi -%30', 'Askere alma ×0,2', 'Mutluluk +15', '+1 araştırma yuvası']);
+    expect(yonetimEtkileri('Demokrasi')).toEqual(['Vergi -%30', 'Askere alma ×0,2', 'Mutluluk +15', '+2 araştırma yuvası']);
     expect(yonetimEtkileri('Otoriter')).toEqual(['Vergi +%30', 'Askere alma ×2', 'Mutluluk -15']);
   });
 });

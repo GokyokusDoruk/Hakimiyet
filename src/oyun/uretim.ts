@@ -11,6 +11,7 @@ import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gidaDengesi } from './gida';
+import { sanayiEtkisi, tek } from './teknoloji';
 import { enerjiPlanla } from './enerji';
 import { askereAlmaTahmini, orduPetrolIhtiyaci } from './ordu';
 import { yuvarla } from './sayi';
@@ -24,13 +25,15 @@ export const KAYNAK_ETKISI: Record<DogalKaynak, EtkiTuru> = {
 const ISLEME_BINALARI = BINALAR.filter(b => b.tur === 'isleme');
 
 /** Eyaletin tur başına doğal kaynak üretimi: (1 + maden) × ülke özelliği × bağlılık. */
-export function eyaletUretimi(e: EyaletDurumu): [DogalKaynak, number][] {
+export function eyaletUretimi(e: EyaletDurumu, d?: OyunDurumu): [DogalKaynak, number][] {
   if (e.sahip === null) return [];
   const sahip = e.sahip;
   return HARITA.eyaletler[e.id].kaynaklar.map(k => {
     const seviye = e.binalar[MADEN_BINASI[k]] ?? 0;
     const temel = MADENSIZ_URETIM + (seviye > 0 ? MADEN_URETIMI[seviye - 1] : 0);
-    return [k, yuvarla(temel * (1 + etki(sahip, KAYNAK_ETKISI[k]) / 100) * (e.baglilik / 100))];
+    // Kaynak alt dalı her seviyede +%10; Sanayi demiri ayrıca +%10
+    const teknoloji = d ? 1 + 0.1 * tek(d, sahip, `kaynak/${k}`) + (k === 'Demir' ? 0.1 * sanayiEtkisi(d, sahip) : 0) : 1;
+    return [k, yuvarla(temel * (1 + etki(sahip, KAYNAK_ETKISI[k]) / 100) * teknoloji * (e.baglilik / 100))];
   });
 }
 
@@ -50,8 +53,9 @@ export function isle(d: OyunDurumu, ulke: string, stok: Stok, tur: number): Isle
       const adet = Math.min(seviye, stok[b.hammadde!] ?? 0);
       if (adet <= 0) continue;
       stok[b.hammadde!] = stok[b.hammadde!]! - adet;
-      stok[b.urun!] = (stok[b.urun!] ?? 0) + adet;
-      sonuc.push({ eyalet: e.id, bina: b.id, hammadde: b.hammadde!, urun: b.urun!, adet });
+      const urun = yuvarla(adet * (1 + 0.1 * sanayiEtkisi(d, ulke))); // Sanayi: fabrika verimi +%10
+      stok[b.urun!] = (stok[b.urun!] ?? 0) + urun;
+      sonuc.push({ eyalet: e.id, bina: b.id, hammadde: b.hammadde!, urun: b.urun!, adet: urun });
     }
   }
   return sonuc;
@@ -62,7 +66,7 @@ function uret(d: OyunDurumu, ulke: string, stok: Stok): Partial<Record<Kaynak, n
   const eklenen: Partial<Record<Kaynak, number>> = {};
   for (const e of d.eyaletler) {
     if (e.sahip !== ulke) continue;
-    for (const [k, n] of eyaletUretimi(e)) {
+    for (const [k, n] of eyaletUretimi(e, d)) {
       if (n <= 0) continue;
       stok[k] = (stok[k] ?? 0) + n;
       eklenen[k] = (eklenen[k] ?? 0) + n;

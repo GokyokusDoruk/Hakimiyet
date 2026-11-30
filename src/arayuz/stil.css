@@ -158,3 +158,15 @@ button { font: inherit; color: inherit; }
 .yonetimler .dugme { text-align: left; }
 .dugme.secili-dugme[disabled] { opacity: 1; border-color: var(--gold); background: #2b2412; }
 @media (max-width: 600px) { .yonetimler { grid-template-columns: 1fr; } }
+
+/* ---------- Teknoloji ---------- */
+.arastirma { background: linear-gradient(135deg, #2b2412, #1f283c); border-color: #5a4a22; }
+.tek-satir { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #222b3f; }
+.tek-satir:last-child { border-bottom: 0; }
+.tek-ad { flex: 1; min-width: 0; font-size: 13px; }
+.tek-ad small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.pipler { display: flex; gap: 3px; flex-shrink: 0; }
+.pipler i { width: 10px; height: 10px; border-radius: 3px; background: #2a3348; border: 1px solid #3a4560; }
+.pipler i.dolu { background: var(--gold); border-color: var(--gold); }
+.pipler i.sirada { background: repeating-linear-gradient(45deg, var(--gold) 0 2px, transparent 2px 4px); border-color: var(--gold); }
+.kucuk-dugme { padding: 6px 10px; font-size: 12px; flex-shrink: 0; min-width: 64px; text-align: center; }

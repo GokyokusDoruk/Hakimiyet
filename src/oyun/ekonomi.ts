@@ -9,6 +9,7 @@ import type { Stok } from '../veri/baslangic';
 import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { yuvarla } from './sayi';
+import { tek } from './teknoloji';
 
 export interface DokumSatiri { ad: string; miktar: number; eyalet?: number }
 
@@ -48,7 +49,8 @@ export function binaBakimi(e: EyaletDurumu): { karakol: number; diger: number } 
 
 export function orduBakimi(d: OyunDurumu, ulke: string): { askerBin: number; altin: number } {
   const askerBin = d.ordular.filter(o => o.sahip === ulke).reduce((s, o) => s + o.askerBin, 0);
-  return { askerBin, altin: yuvarla(askerBin * ORDU_BAKIMI_BIN * (1 + etki(ulke, 'orduBakim') / 100)) };
+  // Askerî teknoloji her seviyede ordu bakımını %10 azaltır
+  return { askerBin, altin: yuvarla(askerBin * ORDU_BAKIMI_BIN * (1 + etki(ulke, 'orduBakim') / 100) * (1 - 0.1 * tek(d, ulke, 'askeri'))) };
 }
 
 /** Gelir ve gider dökümü (üst çubuktaki Altın penceresi ve tur hesabı aynı fonksiyonu kullanır). */

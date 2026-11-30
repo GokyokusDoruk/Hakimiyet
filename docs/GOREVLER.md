@@ -60,9 +60,10 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
   Sonuç: `src/oyun/toplum.ts` (mutluluk hedefi ve kalemleri, bağlılık artışı, Hoşgörü/Baskı/İskân, isyan riski, isyan ve özerklik), özerk eyalette milis savunması (`savas.ts`). Eyalet panelinde bağlılık/mutluluk/isyan riski çubukları ve mutluluğun nedenleri, politika seçimi; Ülke sayfasında ortalama mutluluk ve isyan uyarıları; haritada İsyan riski modu. Kurallar TASARIM v0.8'de. Propaganda ve kültür pasifleri sonraya kaldı.
 - [x] **G14. Yönetim şekli**
   Nötr / Demokrasi / Otoriter, 10 tur kilit.
-  Sonuç: `src/oyun/yonetim.ts` (değiştirme, 10 tur kilit, etkilerin yazısı). Etkiler v0.5 tablosundan: vergi ×0,7/×1/×1,3, askere alma ×0,2/×1/×2, mutluluk +15/0/-15; Demokrasi'nin +1 araştırma yuvası G15'te. Ülke sayfasında yönetim kartı ve onay penceresi.
-- [ ] **G15. Teknoloji**
+  Sonuç: `src/oyun/yonetim.ts` (değiştirme, 10 tur kilit, etkilerin yazısı). Etkiler v0.5 tablosundan: vergi ×0,7/×1/×1,3, askere alma ×0,2/×1/×2, mutluluk +15/0/-15; Demokrasi +2 araştırma yuvası (kullanıcı kararı). Ülke sayfasında yönetim kartı ve onay penceresi.
+- [x] **G15. Teknoloji**
   Dallar ve alt dallar, araştırma yuvaları, sıra, nadir element şartı.
+  Sonuç: `src/oyun/teknoloji.ts` (yuvalar, hız, sıra, öne alma, çıkarma, nadir element, tur ilerlemesi), etkiler ilgili kurallara bağlandı (ekonomi, üretim, gıda, ordu, inşaat, toplum). Teknoloji sekmesi: araştırma sırası ve ilerleme, dallar ve alt dallar, seviye kutucukları. Demokrasi +2 yuva (kullanıcı kararı).
 - [ ] **G16. Nadir element işleme ve askerî atılımlar**
   İşleme tesisi, Drone / Tank / Verimli Motor seçimi.
 - [ ] **G17. Uranyum ve atom bombası**

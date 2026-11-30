@@ -10,6 +10,7 @@ import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gidaDengesi, olasilikla } from './gida';
 import { sinirla } from './sayi';
+import { refahSeviyesi, tek } from './teknoloji';
 
 export const TEMEL_MUTLULUK = 60;
 /** Mutluluk her tur hedefine en fazla bu kadar yaklaşır */
@@ -20,6 +21,16 @@ export const SAVAS_BASINA_MUTLULUK = -3;
 export const OZERK_KOMSU_MUTLULUGU = -5;
 export const ENERJISIZ_MUTLULUK = -5;
 export const BASKI_MUTLULUGU = -10;
+/** Refah teknolojisinde dünya ortalamasının 2 seviye gerisinde kalan ülke mutluluk kaybeder */
+export const REFAH_GERIDE_MUTLULUK = -5;
+
+/** Ülkenin refah seviyesi yaşayan oynanabilir ülkelerin ortalamasının 2'den fazla gerisinde mi */
+export function refahGeride(d: OyunDurumu, ulke: string): boolean {
+  const ulkeler = Object.values(d.ulkeler).filter(u => u.hayatta && u.rol !== 'pasif' || u.anahtar === ulke);
+  if (ulkeler.length < 2) return false;
+  const ort = ulkeler.reduce((s, u) => s + refahSeviyesi(d, u.anahtar), 0) / ulkeler.length;
+  return refahSeviyesi(d, ulke) < ort - 2;
+}
 
 /** Bağlılık artışı (tur başına puan) */
 export const BAGLILIK = { temel: 1, karakolSeviyesi: 0.3, cekirdekKomsu: 0.5, mutsuzCarpan: 0.5, mutsuzEsik: 30 } as const;
@@ -48,7 +59,8 @@ export function mutlulukHedefi(d: OyunDurumu, e: EyaletDurumu): { hedef: number;
     { ad: 'Askere alma', puan: ASKERE_ALMA_SEVIYELERI[e.askereAlma].mutluluk },
     { ad: 'Yönetim', puan: YONETIM[u.yonetim].mutluluk },
     { ad: 'Ülke özelliği', puan: etki(e.sahip, 'mutluluk') },
-    { ad: 'Hastane', puan: e.binalar.hastane ? HASTANE_MUTLULUGU : 0 },
+    { ad: 'Hastane', puan: e.binalar.hastane ? HASTANE_MUTLULUGU + 2 * tek(d, e.sahip, 'refah/Hastane Ekipmanı') : 0 },
+    { ad: 'Refahta geride', puan: refahGeride(d, e.sahip) ? REFAH_GERIDE_MUTLULUK : 0 },
     { ad: 'Savaş', puan: u.savaslar.length * SAVAS_BASINA_MUTLULUK },
     { ad: 'Kıtlık', puan: (u.stok['Gıda'] ?? 0) === 0 && gidaDengesi(d, e.sahip).net < 0 ? KITLIK_MUTLULUGU : 0 },
     { ad: 'Enerji yok', puan: e.enerjili ? 0 : ENERJISIZ_MUTLULUK },
@@ -64,8 +76,9 @@ export function baglilikArtisi(d: OyunDurumu, e: EyaletDurumu): number {
   const politika = e.cekirdek === e.sahip ? 1 : POLITIKALAR[e.politika].asimilasyon;
   if (politika === 0) return 0;
   const cekirdekKomsu = HARITA.komsu[e.id].some(k => d.eyaletler[k].sahip === e.sahip && d.eyaletler[k].cekirdek === e.sahip);
-  let artis = BAGLILIK.temel * asimilasyonCarpani(kultur(e.sahip), kultur(e.cekirdek)) * (1 + etki(e.sahip, 'asimilasyon') / 100) * politika
-    + BAGLILIK.karakolSeviyesi * (e.binalar.karakol ?? 0)
+  const icGuvenlik = 1 + 0.25 * tek(d, e.sahip, 'icGuvenlik'); // İç Güvenlik: karakol ve asimilasyon +%25
+  let artis = BAGLILIK.temel * asimilasyonCarpani(kultur(e.sahip), kultur(e.cekirdek)) * (1 + etki(e.sahip, 'asimilasyon') / 100) * politika * icGuvenlik
+    + BAGLILIK.karakolSeviyesi * (e.binalar.karakol ?? 0) * icGuvenlik
     + (cekirdekKomsu ? BAGLILIK.cekirdekKomsu : 0);
   if (e.mutluluk < BAGLILIK.mutsuzEsik) artis *= BAGLILIK.mutsuzCarpan;
   return artis;
@@ -76,7 +89,7 @@ export function isyanRiski(d: OyunDurumu, e: EyaletDurumu): number {
   if (e.sahip === null || d.ulkeler[e.sahip].baskent === e.id) return 0;
   const politika = e.cekirdek === e.sahip ? 0 : POLITIKALAR[e.politika].risk;
   const ham = Math.max(0, 50 - e.mutluluk) + (100 - e.baglilik) * 0.3 + ozerkKomsuSayisi(d, e.id) * ISYAN.ozerkKomsu
-    - (e.binalar.karakol ?? 0) * ISYAN.karakolSeviyesi + politika;
+    - (e.binalar.karakol ?? 0) * ISYAN.karakolSeviyesi * (1 + 0.25 * tek(d, e.sahip, 'icGuvenlik')) + politika;
   return Math.round(sinirla(ham * (1 + etki(e.sahip, 'isyan') / 100), 0, 100));
 }
 

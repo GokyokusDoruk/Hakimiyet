@@ -8,6 +8,7 @@ import type { EyaletDurumu, OyunDurumu } from './durum';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { yuvarla } from './sayi';
+import { sanayiEtkisi, tek } from './teknoloji';
 
 /** Kendi görevlerinde açılacak binalar: nadir element işleme (G16), atom bombası tesisi (G17). */
 export const HENUZ_KURULAMAZ = new Set(['nadirIsleme', 'atomTesisi']);
@@ -20,8 +21,9 @@ export function siradakiSeviye(e: EyaletDurumu, bina: string): number {
 }
 
 /** Bir seviyenin inşaat malzemesi maliyeti; ülke özelliği (Bina maliyeti -%10) uygulanır. */
-export function insaatMaliyeti(ulke: string, seviye: number): number {
-  return yuvarla(binaMaliyeti(seviye).insaat * (1 + etki(ulke, 'binaMaliyeti') / 100));
+export function insaatMaliyeti(ulke: string, seviye: number, d?: OyunDurumu): number {
+  const sanayi = d ? Math.max(0, 1 - 0.1 * sanayiEtkisi(d, ulke)) : 1; // Sanayi: inşaat ihtiyacı -%10
+  return yuvarla(binaMaliyeti(seviye).insaat * (1 + etki(ulke, 'binaMaliyeti') / 100) * sanayi);
 }
 
 export interface InsaatSecenegi {
@@ -42,7 +44,7 @@ export function insaatSecenekleri(d: OyunDurumu, ulke: string, eyalet: number): 
     .filter(b => !HENUZ_KURULAMAZ.has(b.id) && (!b.gerekenKaynak || kaynaklar.includes(b.gerekenKaynak)))
     .map(b => {
       const seviye = siradakiSeviye(e, b.id);
-      const maliyet = insaatMaliyeti(ulke, Math.min(seviye, b.enYuksekSeviye));
+      const maliyet = insaatMaliyeti(ulke, Math.min(seviye, b.enYuksekSeviye), d);
       const engel = seviye > b.enYuksekSeviye ? 'En yüksek seviyede'
         : maliyet > malzeme ? 'İnşaat malzemesi yetmiyor' : undefined;
       return { bina: b, seviye, maliyet, engel };
@@ -56,7 +58,9 @@ export function insaatEkle(d: OyunDurumu, ulke: string, eyalet: number, binaId: 
   if (s.engel) throw new Error(s.engel);
   const stok = d.ulkeler[ulke].stok;
   stok[MALZEME] = (stok[MALZEME] ?? 0) - s.maliyet;
-  d.eyaletler[eyalet].insaatSirasi.push({ bina: binaId, seviye: s.seviye, kalanTur: s.bina.seviyeTuru });
+  // Askerî teknoloji kale yapım süresini seviye başına %10 kısaltır
+  const sure = binaId === 'kale' ? Math.max(1, Math.round(s.bina.seviyeTuru * (1 - 0.1 * tek(d, ulke, 'askeri')))) : s.bina.seviyeTuru;
+  d.eyaletler[eyalet].insaatSirasi.push({ bina: binaId, seviye: s.seviye, kalanTur: sure, maliyet: s.maliyet });
 }
 
 /**
@@ -70,7 +74,7 @@ export function insaatIptal(d: OyunDurumu, ulke: string, eyalet: number, sira: n
   if (!is) throw new Error('Sırada böyle bir iş yok');
   const cikan = e.insaatSirasi.filter((x, i) => i === sira || (i > sira && x.bina === is.bina));
   e.insaatSirasi = e.insaatSirasi.filter(x => !cikan.includes(x));
-  const iade = cikan.reduce((t, x) => t + insaatMaliyeti(ulke, x.seviye), 0);
+  const iade = cikan.reduce((t, x) => t + (x.maliyet ?? insaatMaliyeti(ulke, x.seviye, d)), 0);
   const stok = d.ulkeler[ulke].stok;
   stok[MALZEME] = (stok[MALZEME] ?? 0) + iade;
   return iade;

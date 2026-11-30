@@ -32,6 +32,8 @@ export interface UlkeDurumu {
   /** Teknoloji seviyeleri: dal id'si ya da "dal/altDal" → seviye */
   teknoloji: Record<string, number>;
   arastirmaSirasi: string[];
+  /** Başlamış araştırmaların ilerlemesi (tur puanı; seviye süresine ulaşınca biter) */
+  arastirmaIlerlemesi: Record<string, number>;
   /** Savaşta olduğu ülkeler */
   savaslar: string[];
   /** Hazırlanan savaş bahaneleri: hedef ülke → bahanenin hazır olacağı tur */
@@ -50,6 +52,8 @@ export interface InsaatIsi {
   /** Bitince ulaşılacak seviye */
   seviye: number;
   kalanTur: number;
+  /** Ödenen inşaat malzemesi (sıradan çıkarılırsa iade edilir) */
+  maliyet?: number;
 }
 
 export interface EyaletDurumu {
@@ -138,7 +142,7 @@ export function turTarihi(tur: number): { yil: number; ay: number; metin: string
 function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
   return {
     anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
-    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1,
+    teknoloji: {}, arastirmaSirasi: [], arastirmaIlerlemesi: {}, savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1,
   };
 }
 

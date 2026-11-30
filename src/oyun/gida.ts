@@ -10,13 +10,15 @@ import type { Rastgele } from './rastgele';
 import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { yuvarla } from './sayi';
+import { tek } from './teknoloji';
 
 const ciftlik = (seviye = 0) => (seviye > 0 ? GIDA_URETIMI[seviye - 1] : 0);
 
 /** Eyaletin gıda üretimi = (tarım + hayvancılık) × ülke özelliği × bağlılık. */
-export function eyaletGidaUretimi(e: EyaletDurumu): number {
+export function eyaletGidaUretimi(e: EyaletDurumu, d?: OyunDurumu): number {
   if (e.sahip === null) return 0;
-  return yuvarla((ciftlik(e.binalar.tarim) + ciftlik(e.binalar.hayvancilik)) * (1 + etki(e.sahip, 'gida') / 100) * (e.baglilik / 100));
+  const teknoloji = d ? 1 + 0.1 * tek(d, e.sahip, 'kaynak/Gıda') + 0.25 * tek(d, e.sahip, 'refah/Yemek Tabletleri') : 1;
+  return yuvarla((ciftlik(e.binalar.tarim) + ciftlik(e.binalar.hayvancilik)) * (1 + etki(e.sahip, 'gida') / 100) * teknoloji * (e.baglilik / 100));
 }
 
 /** Nüfusun tur başına yediği gıda (bin kişi) */
@@ -29,7 +31,7 @@ export function gidaDengesi(d: OyunDurumu, ulke: string): GidaDengesi {
   let uretim = 0, nufus = 0;
   for (const e of d.eyaletler) {
     if (e.sahip !== ulke) continue;
-    uretim += eyaletGidaUretimi(e);
+    uretim += eyaletGidaUretimi(e, d);
     nufus += e.nufusBin;
   }
   const tuketim = gidaTuketimi(nufus);
@@ -61,9 +63,10 @@ export function olasilikla(deger: number, r: Rastgele): number {
 }
 
 /** Eyaletin bir turdaki nüfus artışı (gıda yeterken). */
-export function nufusArtisOrani(e: EyaletDurumu): number {
+export function nufusArtisOrani(e: EyaletDurumu, d?: OyunDurumu): number {
   if (e.sahip === null) return NUFUS_ARTISI_TUR;
-  return NUFUS_ARTISI_TUR * (1 + etki(e.sahip, 'nufusArtisi') / 100) * (e.binalar.hastane ? 1 + HASTANE_NUFUS_ARTISI : 1);
+  const ekipman = d && e.binalar.hastane ? 0.05 * tek(d, e.sahip, 'refah/Hastane Ekipmanı') : 0;
+  return NUFUS_ARTISI_TUR * (1 + etki(e.sahip, 'nufusArtisi') / 100) * (e.binalar.hastane ? 1 + HASTANE_NUFUS_ARTISI + ekipman : 1);
 }
 
 /** Gelecek turda beklenen nüfus değişimi (bin kişi, beklenen değer). Ekranda gösterilir. */
@@ -74,7 +77,7 @@ export function nufusTahmini(d: OyunDurumu, ulke: string): number {
   let toplam = 0;
   for (const e of d.eyaletler) {
     if (e.sahip !== ulke) continue;
-    toplam += kitlik > 0 ? -e.nufusBin * KITLIK_KAYBI_TUR * kitlik : e.nufusBin * nufusArtisOrani(e);
+    toplam += kitlik > 0 ? -e.nufusBin * KITLIK_KAYBI_TUR * kitlik : e.nufusBin * nufusArtisOrani(e, d);
   }
   return yuvarla(toplam);
 }
@@ -94,7 +97,7 @@ export function gidaAsamasi({ d, r, rapor }: TurBaglami): void {
     for (const e of benim) {
       const fark = kitlik > 0
         ? -olasilikla(e.nufusBin * KITLIK_KAYBI_TUR * kitlik, r)
-        : olasilikla(e.nufusBin * nufusArtisOrani(e), r);
+        : olasilikla(e.nufusBin * nufusArtisOrani(e, d), r);
       e.nufusBin = Math.max(0, e.nufusBin + fark);
       degisim += fark;
     }

@@ -60,6 +60,15 @@
 - Özerk eyalet komşularının mutluluğunu düşürür ve riskini artırır: isyan yayılır, sınır ötesine de sıçrar. Özerk eyalete savaş açmadan girilir; nüfusun binde 3'ü kadar milis savunur. Ele geçirilince bağlılık %0'dan başlar.
 - Haritaya İsyan riski modu eklendi. Propaganda ve kültür pasiflerinin çoğu henüz yok.
 
+### Yönetim şekli (G14)
+- **Demokrasi +2 araştırma yuvası** (kullanıcı kararı; v0.5'teki +1'in yerine).
+
+### Teknoloji (G15)
+- **Yuva:** 1 temel + her Eğitim ve Araştırma Binası +1 + Demokrasi +2. Sıranın başından yuva sayısı kadar araştırma aynı anda ilerler; aynı teknolojinin iki seviyesi aynı anda ilerlemez.
+- **Hız:** tur başına 1 × (1 + Eğitim seviyesi × 0,25) × ülke özelliği (Araştırma); başkentte enerji yoksa yarı hız. Seviye süresi dallarda 10, Kaynak alt dallarında 5 tur.
+- **Nadir element:** 4. seviye 5, 5. seviye 10; araştırma başlarken harcanır. Yetmezse o iş bekler, yerine sıradaki başlar. Sıradan çıkarılan başlamış iş ilerlemesini kaybeder, nadir element iade edilir.
+- **Etkiler:** Askerî saldırı ve savunma +%10, ordu bakımı -%10, kale süresi -%10; Kaynak alt dalı o kaynağın üretimi +%10 (Gıda dahil); Sanayi demir +%10, yürüyüş petrolü -%10, inşaat malzemesi ihtiyacı -%10, fabrika ürünü +%10; Eğitim araştırma hızı +%25; İç Güvenlik karakolun ve asimilasyonun etkisi +%25; Refah: Bilgisayar Sanayi etkisini +%10, Yemek Tabletleri gıdayı +%25, Hastane Ekipmanı hastaneli eyaletlerde mutluluk +2 ve nüfus artışı +%5 artırır. Refahta dünya ortalamasının 2 seviye gerisinde kalan ülkede mutluluk -5 (botlar gelince anlam kazanır). İstihbarat ve Cep Telefonu G19'da.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

@@ -18,6 +18,8 @@ import { bahaneKalan, bahaneUret, saldiriGucu, savasAc, savasta, savunmaGucu, SA
 import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
 import { ISYAN, isyanRiski, mutlulukHedefi, politikaAyarla, POLITIKALAR } from '../oyun/toplum';
 import type { Politika } from '../oyun/durum';
+import { teknolojiSayfasi } from './teknolojiSayfasi';
+import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { YONETIM_SEKILLERI, yonetimDegistir, yonetimEtkileri, yonetimKilidi } from '../oyun/yonetim';
 import { YONETIM_KILIDI_TUR, type YonetimSekli } from '../veri/tablolar';
 import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
@@ -52,7 +54,6 @@ const SEKME_SIMGESI: Record<Sekme, string> = {
 
 /** Henüz yapılmamış sekmelerde ne olacağı. */
 const YAKINDA: Partial<Record<Sekme, [string, string]>> = {
-  teknoloji: ['Teknoloji', 'Askerî, İstihbarat, Sanayi, Eğitim, İç Güvenlik, Kaynak ve Refah dalları; araştırma yuvaları ve sırası burada olacak.'],
   ticaret: ['Ticaret', 'Komşu ülkelerin talep ve arz listeleri, sabit oranlı teklifler, tek seferlik ve düzenli anlaşmalar burada olacak.'],
   istihbarat: ['İstihbarat', 'Ülkelerin görünürlük seviyeleri, ajan yuvaları ve operasyonlar burada olacak.'],
 };
@@ -220,6 +221,15 @@ export class Kabuk {
         this.pencereyiKapat();
         this.yenile();
         this.bildirim(`Yönetim şekli: ${t.dataset.v}`);
+      } else if (eylem === 'arastir') {
+        arastirmaEkle(this.d, this.d.oyuncu, t.dataset.v!);
+        this.yenile();
+      } else if (eylem === 'arastirma-cikar') {
+        arastirmaCikar(this.d, this.d.oyuncu, Number(t.dataset.i));
+        this.yenile();
+      } else if (eylem === 'arastirma-one') {
+        arastirmaOneAl(this.d, this.d.oyuncu, Number(t.dataset.i));
+        this.yenile();
       } else if (eylem === 'politika') {
         politikaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), t.dataset.v as Politika);
         this.yenile();
@@ -328,6 +338,7 @@ export class Kabuk {
 
   private sayfaCiz(): void {
     if (this.sekme === 'ulke') { this.el.sayfa.innerHTML = this.ulkeSayfasi(); return; }
+    if (this.sekme === 'teknoloji') { this.el.sayfa.innerHTML = teknolojiSayfasi(this.d); return; }
     const [baslik, metin] = YAKINDA[this.sekme] ?? ['', ''];
     this.el.sayfa.innerHTML = `<div class="kart"><h4>${baslik}</h4><p class="soluk">${metin}</p><p class="soluk">Bu bölüm sonraki geliştirme adımlarında eklenecek.</p></div>`;
   }
@@ -418,10 +429,10 @@ export class Kabuk {
       <div class="not ince-not">Mutluluk her tur %${mh.hedef} hedefine doğru gider${mh.kalemler.length ? `: ${mh.kalemler.map(k => `${k.ad} ${k.puan > 0 ? '+' : ''}${k.puan}`).join(', ')}` : ''}.${risk >= ISYAN.esik ? ' <span class="neg">İsyan edebilir!</span>' : ''}</div>` : ''}
       <div class="bilgi">
         <div class="satir"><span class="m">Nüfus</span><span class="v">${milyon(e.nufusBin)} M <span class="soluk ince">· ülkenin %${ulkeNufusu ? Math.round((e.nufusBin / ulkeNufusu) * 100) : 0}'i</span></span></div>
-        <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? (benim ? eyaletUretimi(e).map(([k, n]) => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k} <span class="pos ince">+${n}</span>`) : v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`)).join('<br>') : '<span class="soluk">Yok</span>'}</span></div>
+        <div class="satir"><span class="m">Kaynak</span><span class="v">${v.kaynaklar.length ? (benim ? eyaletUretimi(e, d).map(([k, n]) => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k} <span class="pos ince">+${n}</span>`) : v.kaynaklar.map(k => `<i class="kare" style="background:${KAYNAK_RENGI[k]}"></i> ${k}`)).join('<br>') : '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Kültür</span><span class="v">${HARITA.ulkeler[e.cekirdek].kultur}</span></div>
         ${benim ? `
-        <div class="satir"><span class="m">Gıda</span><span class="v">${(() => { const u = eyaletGidaUretimi(e), t = gidaTuketimi(e.nufusBin); return `üretim ${u} · tüketim ${t} <span class="${u - t >= 0 ? 'pos' : 'neg'}">(${u - t >= 0 ? '+' : ''}${u - t})</span>`; })()}</span></div>
+        <div class="satir"><span class="m">Gıda</span><span class="v">${(() => { const u = eyaletGidaUretimi(e, d), t = gidaTuketimi(e.nufusBin); return `üretim ${u} · tüketim ${t} <span class="${u - t >= 0 ? 'pos' : 'neg'}">(${u - t >= 0 ? '+' : ''}${u - t})</span>`; })()}</span></div>
         <div class="satir"><span class="m">Binalar</span><span class="v">${binalar.map(b => `${b.ad}${b.tekSeviye ? '' : ` <span class="soluk ince">Sv ${b.seviye}</span>`}`).join('<br>') || '<span class="soluk">Yok</span>'}</span></div>
         <div class="satir"><span class="m">Askere alma</span><span class="v">${ASKERE_ALMA_SEVIYELERI[e.askereAlma].ad}</span></div>
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjili ? '<span class="pos">Sağlanıyor</span>' : e.enerjiAcik ? '<span class="neg">Yetmiyor</span>' : '<span class="soluk">Kesildi</span>'} <span class="soluk ince">· ihtiyaç ${enerjiIhtiyaci(e)}</span></span></div>` : ''}
@@ -580,7 +591,7 @@ export class Kabuk {
       <div class="bilgi">
         <div class="satir"><span class="m">Durum</span><span class="v">${durum}</span></div>
         ${benim ? `<div class="satir"><span class="m">Güç</span><span class="v ${u.petrolOrani < 1 ? 'neg' : ''}">%${Math.round(gucCarpani(u.petrolOrani) * 100)} <span class="soluk ince">· petrol</span></span></div>
-        <div class="satir"><span class="m">Petrol</span><span class="v">${o.rota?.length ? `${orduPetrolu(o)}/tur yürürken` : 'durunca harcamaz'}</span></div>` : ''}
+        <div class="satir"><span class="m">Petrol</span><span class="v">${o.rota?.length ? `${orduPetrolu(o, d)}/tur yürürken` : 'durunca harcamaz'}</span></div>` : ''}
       </div>
       ${benim ? `<div class="eylemler">
         <button type="button" class="dugme" data-eylem="yurut" data-ordu="${o.id}">Yürüt<small>Kendi eyaletlerine; yabancı topraklar savaşla</small></button>
