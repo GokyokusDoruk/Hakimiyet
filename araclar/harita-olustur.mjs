@@ -80,7 +80,7 @@ const BOLGE = {
   'United Kingdom':[['Londra',-0.1,51.5],['İskoçya',-4,56.5],['Kuzey İngiltere',-2,54],['Kuzey İrlanda',-6.5,54.6]],
   'Finland':[['Helsinki',25,60.2],['Laponya',26,67.5]],
   'Saudi Arabia':[['Riyad',46.7,24.7],['Hicaz',39.8,21.4],['Doğu Arabistan',49.5,26.4]],
-  'Romania':[['Bükreş',26.1,44.4],['Transilvanya',24,46.5],['Moldova Bölgesi',27,47]],
+  'Romania':[['Bükreş',26.1,44.4],['Batı Romanya',23,46]],
   'Portugal':[['Porto',-8.2,41.2],['Lizbon',-8.4,38.6]],
   'Kazakhstan':[['Astana',71.4,51.2],['Almatı',76.9,43.2],['Aktöbe',57,50],['Atırav',51.9,47.1],['Karaganda',73,48]],
   'Argentina':[['Buenos Aires',-58.4,-34.6],['Patagonya',-68,-45],['Córdoba',-64.2,-31.4],['Kuzey Arjantin',-65,-25]],
