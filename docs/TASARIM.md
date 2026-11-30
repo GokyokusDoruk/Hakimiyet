@@ -105,10 +105,10 @@
 - Barış yapma yok (sonraki sürümlerde diplomasiyle). `yeniOyun` varsayılan olarak botsuz başlar (testler ve simülasyon için); oyun ekranı 10 botla başlatır.
 
 ### Oyunun sonu (G21)
-- **Kazanma:** seçilen sürenin eyalet payı + ortalama bağlılık şartı (1.1 tablosu) birlikte. Ortalama bağlılık eyaletlerin düz ortalamasıdır. Şartı bir bot sağlarsa o kazanır, oyuncu kaybeder.
+- **Kazanma:** dünya eyaletlerinin **%30'u** + ortalama bağlılık şartı (Hızlı ve Normal %50, Uzun %75) birlikte (G25 sonrası kullanıcı kararı; 1.1 tablosundaki %50 geçersiz). Ortalama bağlılık eyaletlerin düz ortalamasıdır. Şartı bir bot sağlarsa o kazanır, oyuncu kaybeder.
 - **Kaybetme:** başkentin düşmesi.
 - **Süre dolunca** (Hızlı 100, Normal 150, Uzun 250 tur) en yüksek **Hâkimiyet Puanı** kazanır; yarışanlar oyuncu ve botlar.
-- **Hâkimiyet Puanı** = eyalet sayısı × ortalama bağlılık + 10 × toplam teknoloji seviyesi + 10 × refah seviyesi.
+- **Hâkimiyet Puanı** = (eyalet sayısı ÷ başlangıçtaki eyalet sayısı) × ortalama bağlılık + 10 × toplam teknoloji seviyesi + 10 × refah seviyesi. Büyümeyi ölçer; büyük ülkeler baştan önde başlamaz (G25 sonrası kullanıcı kararı).
 - Kazanma şartının %80'ine yaklaşan rakip bir kez herkese ilan edilir. Son 20 turda puan sıralaması öne çıkar (Ülke sayfasında sıralama her zaman var).
 - Oyun süresi ve rakip sayısı (Yok/3/6/10) ana menüden seçilir (G23).
 

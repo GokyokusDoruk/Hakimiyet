@@ -216,9 +216,10 @@ export const ORDU_PETROL_BIN = 50;
 // ---------- Oyun süresi ----------
 
 export const OYUN_SURELERI = {
+  // Eyalet şartı her sürede %30 (G25 ölçümü ve kullanıcı kararı: %50'ye kimse yaklaşamıyordu)
   'Hızlı': { tur: 100, eyaletOrani: 0.3, bagliligi: 50 },
-  'Normal': { tur: 150, eyaletOrani: 0.5, bagliligi: 50 },
-  'Uzun': { tur: 250, eyaletOrani: 0.5, bagliligi: 75 },
+  'Normal': { tur: 150, eyaletOrani: 0.3, bagliligi: 50 },
+  'Uzun': { tur: 250, eyaletOrani: 0.3, bagliligi: 75 },
 } as const;
 export const BASLANGIC = { yil: 2000, ay: 1 } as const;
 export const EN_FAZLA_BOT = 10;

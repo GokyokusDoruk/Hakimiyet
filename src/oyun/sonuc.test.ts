@@ -15,13 +15,18 @@ function ver(d: OyunDurumu, ulke: string, n: number, baglilik = 100): void {
 }
 
 describe('oyunun sonu', () => {
-  it('Hâkimiyet Puanı = eyalet × ortalama bağlılık + 10 × teknoloji + 10 × refah', () => {
+  it('Hâkimiyet Puanı = (eyalet ÷ başlangıç eyaleti) × ortalama bağlılık + 10 × teknoloji + 10 × refah', () => {
     const d = yeniOyun({ oyuncu: 'Turkey' });
-    expect(hakimiyetPuani(d, 'Turkey')).toBe(3 * 100);
+    // Başlangıçta herkes 1 × bağlılık: büyük ülkeler önde başlamaz
+    expect(hakimiyetPuani(d, 'Turkey')).toBe(100);
+    expect(hakimiyetPuani(d, 'China')).toBe(100);
     d.ulkeler.Turkey.teknoloji = { askeri: 2, 'refah/Bilgisayar': 1 };
-    expect(hakimiyetPuani(d, 'Turkey')).toBe(300 + 30 + 10);
+    expect(hakimiyetPuani(d, 'Turkey')).toBe(100 + 30 + 10);
+    // 3 eyaletten 6'ya çıkmak puanı ikiye katlar
+    ver(d, 'Turkey', 6);
+    expect(hakimiyetPuani(d, 'Turkey')).toBe(200 + 40);
     d.eyaletler.find(e => e.sahip === 'Turkey' && e.id !== d.ulkeler.Turkey.baskent)!.baglilik = 40;
-    expect(ortalamaBaglilik(d, 'Turkey')).toBe(80);
+    expect(ortalamaBaglilik(d, 'Turkey')).toBe(90); // 6 eyaletten biri %40
   });
 
   it('kazanma: eyalet payı ve bağlılık birlikte gerekir', () => {

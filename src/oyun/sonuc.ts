@@ -1,10 +1,9 @@
 /**
  * Oyunun sonu (TASARIM 1, 1.1, denge önerisi 1 ve 5):
  * - Kaybetme: başkentin düşmesi.
- * - Kazanma: dünya eyaletlerinin seçilen süredeki payı + ortalama bağlılık şartı (Hızlı %30/%50, Normal %50/%50,
- *   Uzun %50/%75). Bir bot bu şartı sağlarsa oyuncu kaybeder.
+ * - Kazanma: dünya eyaletlerinin %30'u + ortalama bağlılık şartı (Hızlı ve Normal %50, Uzun %75). Bir bot bu şartı sağlarsa oyuncu kaybeder.
  * - Tur sınırında (100/150/250) kimse sağlamadıysa en yüksek Hâkimiyet Puanı kazanır.
- * - Hâkimiyet Puanı = eyalet sayısı × ortalama bağlılık + 10 × teknoloji seviyeleri + 10 × refah seviyeleri.
+ * - Hâkimiyet Puanı = (eyalet ÷ başlangıç eyaleti) × ortalama bağlılık + 10 × teknoloji seviyeleri + 10 × refah seviyeleri.
  */
 import { HARITA } from '../veri/harita';
 import { OYUN_SURELERI } from '../veri/tablolar';
@@ -23,10 +22,17 @@ export const ortalamaBaglilik = (d: OyunDurumu, ulke: string): number => {
   return b.length ? Math.round(b.reduce((s, e) => s + e.baglilik, 0) / b.length) : 0;
 };
 
+/** Ülkenin oyun başındaki eyalet sayısı (haritadaki kendi eyaletleri) */
+export const baslangicEyaleti = (ulke: string): number => Math.max(1, HARITA.eyaletler.filter(e => e.ulke === ulke).length);
+
+/**
+ * Hâkimiyet Puanı büyümeyi ölçer (G25, kullanıcı kararı): büyük ülkeler baştan önde başlamasın.
+ * Puan = (eyalet sayısı ÷ başlangıçtaki eyalet sayısı) × ortalama bağlılık + 10 × teknoloji + 10 × refah.
+ */
 export function hakimiyetPuani(d: OyunDurumu, ulke: string): number {
   const eyalet = d.eyaletler.filter(e => e.sahip === ulke).length;
   const teknoloji = Object.values(d.ulkeler[ulke].teknoloji).reduce((s, n) => s + n, 0);
-  return yuvarla(eyalet * ortalamaBaglilik(d, ulke) + 10 * teknoloji + 10 * refahSeviyesi(d, ulke));
+  return yuvarla((eyalet / baslangicEyaleti(ulke)) * ortalamaBaglilik(d, ulke) + 10 * teknoloji + 10 * refahSeviyesi(d, ulke));
 }
 
 /** Yarışan ülkeler: oyuncu ve botlar (hayatta olanlar) */

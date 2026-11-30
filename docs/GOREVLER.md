@@ -105,6 +105,7 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
   - **Kazanma:** en büyük ülke bile dünyanın ~%4'üne ulaşıyor; %30/%50 eyalet şartı bu haliyle pratikte hiç sağlanmıyor, oyun hep puanla bitiyor.
   - **Hâkimiyet Puanı:** 4 oyunun 3'ünü başlangıçta büyük olan ülke (Çin, ABD) kazandı. Puanın başlangıca göre büyümeyi ölçmesi önerilir (karar bekliyor).
   - Altının harcanacak yeri az: büyük botlar 100 binlerce altın biriktiriyor.
+  - **Kullanıcı kararı sonrası:** eyalet şartı her sürede %30; puan büyümeyi ölçüyor. Yeni simülasyonda kazananlar Hindistan, Bulgaristan, ABD ve Brezilya (bot olarak oynayan oyuncu ülkesi, 6 → 22 eyalet) oldu; büyük ülke tekeli kalktı.
 
 ## Faz 3 — Mobil
 
@@ -117,7 +118,6 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 ## Karar bekleyenler
 
 - Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
-- Hâkimiyet Puanı ve kazanma şartı (G25 ölçümü): puan büyük ülkeleri kayırıyor; %30/%50 eyalet şartına kimse yaklaşamıyor. Öneri ve karar bekliyor.
 - Altının harcanacak yeri az (propaganda, satın alınabilir şeyler yok).
 - Barış yapma: yok; savaşlar biri yıkılana kadar sürüyor (diplomasiyle birlikte düşünülmeli).
 - Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.

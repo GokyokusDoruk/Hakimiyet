@@ -460,7 +460,7 @@ export class Kabuk {
       <div class="kart"><h4>Zafer ilerlemesi <span class="sag">${d.sure} oyun · Tur ${d.tur + 1} / ${OYUN_SURELERI[d.sure].tur}</span></h4>
         ${ilerleme('Dünya eyaletleri', o.dunyaPayi, o.hedefPay)}
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
-        <p class="soluk ince">İki şartı birlikte sağlarsan kazanırsın. Süre dolunca en yüksek Hâkimiyet Puanı kazanır: eyalet sayısı × ortalama bağlılık + 10 × teknoloji seviyeleri + 10 × refah seviyeleri.</p>
+        <p class="soluk ince">İki şartı birlikte sağlarsan kazanırsın. Süre dolunca en yüksek Hâkimiyet Puanı kazanır: (eyalet sayısı ÷ başlangıçtaki eyalet sayısı) × ortalama bağlılık + 10 × teknoloji seviyeleri + 10 × refah seviyeleri. Küçük ülkeler büyüdükçe büyüklerle eşit yarışır.</p>
       </div>
       ${this.puanKarti()}
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>

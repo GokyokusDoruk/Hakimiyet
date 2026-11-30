@@ -19,7 +19,7 @@ describe('ekran özetleri', () => {
     expect(o.orduBin).toBe(256);
     expect(o.eyaletSayisi).toBe(3);
     expect(o.enerjiliEyalet).toBe(3);
-    expect(o.hedefPay).toBe(50);
+    expect(o.hedefPay).toBe(30);
     expect(o.ortalamaBaglilik).toBe(100);
     expect(Number.isInteger(o.dunyaPayi)).toBe(true);
   });
