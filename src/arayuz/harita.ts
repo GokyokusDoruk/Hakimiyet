@@ -7,6 +7,7 @@ import { OYNANABILIR } from '../veri/ulkeler';
 import type { OyunDurumu } from '../oyun/durum';
 import { birlestir, kaydir, sigdir, sinirla, yakinlas, yolKutusu, type Boyut, type Kutu } from './gorunum';
 import { orduYazisi } from '../oyun/istihbarat';
+import { OrduKatmani } from './ordu3d';
 import { eyaletRengi, HARITA_MODLARI, lejant, MOD_ADI, type HaritaModu } from './modlar';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -30,6 +31,8 @@ export class HaritaGorunumu {
   private secimCizgisi: SVGPathElement;
   private orduG: SVGGElement;
   private seciliOrdu: number | null = null;
+  /** Yürüyen orduların 3D askerleri (G24) */
+  private katman: OrduKatmani;
   private lejantKutusu: HTMLDivElement;
   private modDugmeleri = new Map<HaritaModu, HTMLButtonElement>();
   private v: Kutu = { x: 0, y: 0, w: HARITA.genislik, h: HARITA.yukseklik };
@@ -100,6 +103,9 @@ export class HaritaGorunumu {
     this.kok.append(this.svg, modCubugu, this.lejantKutusu);
     kap.append(this.kok);
 
+    this.katman = new OrduKatmani(this.kok);
+    this.svg.after(this.katman.tuval); // SVG'nin üstünde, düğmelerin altında
+    this.katman.durumGuncelle(this.d, false);
     this.olaylariBagla();
     new ResizeObserver(() => this.boyutGuncelle()).observe(this.kok);
     this.boyutGuncelle();
@@ -164,6 +170,7 @@ export class HaritaGorunumu {
     this.boya();
     this.baskentleriCiz(this.svg.querySelector('.baskentler')!);
     this.ordulariCiz();
+    this.katman.durumGuncelle(d, true);
   }
 
   modSec(m: HaritaModu): void {
@@ -224,6 +231,7 @@ export class HaritaGorunumu {
       this.svg.style.setProperty('--nokta', String((w / this.ekran.w) * 3.5));
       this.svg.style.setProperty('--olcek', String(w / this.ekran.w));
       this.svg.classList.toggle('uzak', w > YABANCI_ORDU_GENISLIGI);
+      this.katman.gorunumGuncelle({ v: this.v, ekran: this.ekran, uzak: w > YABANCI_ORDU_GENISLIGI });
     });
   }
 

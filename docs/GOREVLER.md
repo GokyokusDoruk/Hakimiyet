@@ -91,8 +91,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G23. Ana menü**
   Yeni oyun, ülke seçimi (100 ülke), süre seçimi, devam et.
   Sonuç: `src/arayuz/menu.ts`. Açılışta menü: kayıt varsa "Devam et" (ülke, tarih, süre), "Yeni oyun": aranabilir 100 ülke listesi, seçilen ülkenin harita önizlemesi, özelliği ve kültür pasifi, süre (Hızlı/Normal/Uzun ve kazanma şartları), rakip sayısı (Yok/3/6/10). Oyunda Ülke sayfasından ve oyun sonundan ana menüye dönülür. Geliştirici kısa yolu: `?ulke=Japan&sure=Hızlı`.
-- [ ] **G24. 3D ordu modeli**
+- [x] **G24. 3D ordu modeli**
   Lisanssız (CC0) bir asker modeli, haritada eyaletten eyalete yürüme animasyonu.
+  Sonuç: `public/modeller/asker.glb` (Quaternius "Character Soldier", CC0, 1,3 MB; `LISANS.txt`), Three.js 0.187 (MIT). `src/arayuz/ordu3d.ts`: SVG haritanın üstünde şeffaf WebGL katmanı, haritayla aynı ortografik görünüm. Yürüyen her ordunun üstünde koşan asker (Run_Gun animasyonu), gideceği yöne döner; tur bitince eski yerinden yeni yerine yürür, varınca kaybolur. En fazla 24 asker, ekranda sabit boy. Three.js ayrı parça olarak sonradan yüklenir (gzip ~190 KB); WebGL yoksa 2D işaretler yeter.
 - [ ] **G25. Denge simülasyonu**
   Botların kendi aralarında 150 tur oynadığı otomatik test; oyun süresi, ekonomi ve savaş dengesinin ölçülmesi.
 
@@ -109,7 +110,6 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
 - Hâkimiyet Puanı eyalet sayısına çok bağlı: süre dolunca büyük ülkeler (Çin, ABD) hiçbir şey yapmadan önde başlıyor. G25'te dengelenmeli (ör. başlangıca göre büyüme).
 - Barış yapma: yok; savaşlar biri yıkılana kadar sürüyor (diplomasiyle birlikte düşünülmeli).
-- 3D model dosyasının indirilmesi (G24'te, onayla).
 - Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.
 - İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.
 - Küçük ada ülkelerinin kültürü haritada varsayılan olarak Batı-Orta Afrika; pasif oldukları için şimdilik sorun değil.
