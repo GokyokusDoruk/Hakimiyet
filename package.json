@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:izle": "vitest",
     "tip": "tsc --noEmit",
-    "harita": "node araclar/harita-olustur.mjs src/veri/harita.json"
+    "harita": "node araclar/harita-olustur.mjs src/veri/harita.json",
+    "denge": "node araclar/denge.mjs"
   },
   "devDependencies": {
     "@types/three": "^0.187.0",

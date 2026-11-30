@@ -94,8 +94,17 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G24. 3D ordu modeli**
   Lisanssız (CC0) bir asker modeli, haritada eyaletten eyalete yürüme animasyonu.
   Sonuç: `public/modeller/asker.glb` (Quaternius "Character Soldier", CC0, 1,3 MB; `LISANS.txt`), Three.js 0.187 (MIT). `src/arayuz/ordu3d.ts`: SVG haritanın üstünde şeffaf WebGL katmanı, haritayla aynı ortografik görünüm. Yürüyen her ordunun üstünde koşan asker (Run_Gun animasyonu), gideceği yöne döner; tur bitince eski yerinden yeni yerine yürür, varınca kaybolur. En fazla 24 asker, ekranda sabit boy. Three.js ayrı parça olarak sonradan yüklenir (gzip ~190 KB); WebGL yoksa 2D işaretler yeter.
-- [ ] **G25. Denge simülasyonu**
+- [x] **G25. Denge simülasyonu**
   Botların kendi aralarında 150 tur oynadığı otomatik test; oyun süresi, ekonomi ve savaş dengesinin ölçülmesi.
+  Sonuç: `src/oyun/denge.ts` (oyuncu ülkesi de bot oynar; her 30 turda ölçüm), `npm run denge` 4 oyun oynatıp `docs/DENGE.md` raporunu yazar; kısa bir Hızlı oyun her testte koşar. Tur başına ~14–19 ms.
+  Bulgular ve düzeltmeler:
+  - Büyük ülkeler (Çin) ordu bakımından iflas ediyordu (Çin 150. turda tur başına -8.537 altın, 30 milyon asker). Düzeltme: bakımı karşılayamayan bot asker almıyor. Sonra Çin -425/tur, 14,6 milyon asker.
+  - Enerji açığı çok sıktı (ülke-tur başına %40). Düzeltme: bot enerjiyi 4 birim pay bırakacak şekilde önceden kuruyor. Açık yarıya indi.
+  - Kıtlık hiç yaşanmadı. Savaş: oyun başına 8–12 savaş ilanı, 1–4 küçük ülke yıkılıyor; gerginlik 60. turda %50, 90. turda %100.
+  - Fethedilen eyaletler 20 turda ~%50 bağlılığa ulaşıyor (hedefle uyumlu, testli).
+  - **Kazanma:** en büyük ülke bile dünyanın ~%4'üne ulaşıyor; %30/%50 eyalet şartı bu haliyle pratikte hiç sağlanmıyor, oyun hep puanla bitiyor.
+  - **Hâkimiyet Puanı:** 4 oyunun 3'ünü başlangıçta büyük olan ülke (Çin, ABD) kazandı. Puanın başlangıca göre büyümeyi ölçmesi önerilir (karar bekliyor).
+  - Altının harcanacak yeri az: büyük botlar 100 binlerce altın biriktiriyor.
 
 ## Faz 3 — Mobil
 
@@ -108,7 +117,8 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 ## Karar bekleyenler
 
 - Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
-- Hâkimiyet Puanı eyalet sayısına çok bağlı: süre dolunca büyük ülkeler (Çin, ABD) hiçbir şey yapmadan önde başlıyor. G25'te dengelenmeli (ör. başlangıca göre büyüme).
+- Hâkimiyet Puanı ve kazanma şartı (G25 ölçümü): puan büyük ülkeleri kayırıyor; %30/%50 eyalet şartına kimse yaklaşamıyor. Öneri ve karar bekliyor.
+- Altının harcanacak yeri az (propaganda, satın alınabilir şeyler yok).
 - Barış yapma: yok; savaşlar biri yıkılana kadar sürüyor (diplomasiyle birlikte düşünülmeli).
 - Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.
 - İsrail oynanabilir listede yok: tasarımdaki kültür gruplarından hiçbirine uymuyor. Haritada şimdilik Arap kültüründe ve pasif.

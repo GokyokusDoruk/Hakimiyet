@@ -152,8 +152,10 @@ export interface YeniOyunAyarlari {
   sure?: OyunSuresi;
   /** Verilmezse oyuncu ülkesinden türetilir */
   tohum?: number;
-  /** Bot sayısı (en fazla 10). Verilmezse 0: diğer herkes pasif (testler ve denge simülasyonu için) */
+  /** Bot sayısı (en fazla 10). Verilmezse 0: diğer herkes pasif (testler için) */
   botSayisi?: number;
+  /** Denge simülasyonu: oyuncu ülkesini de bot oynatır (Dengeli, ticaret seven) */
+  oyuncuBot?: boolean;
 }
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -189,6 +191,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
   const botlar = botSec(oyuncu, ayarlar.botSayisi ?? 0);
   const tipler = botTipleri(botlar, new Rastgele((ayarlar.tohum ?? tohumOf(oyuncu)) ^ 0x9e3779b9));
   for (const b of botlar) { ulkeler[b].rol = 'bot'; ulkeler[b].botTipi = tipler[b]; }
+  if (ayarlar.oyuncuBot) { ulkeler[oyuncu].rol = 'bot'; ulkeler[oyuncu].botTipi = { savas: 'Dengeli', ticaret: true }; }
 
   const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,

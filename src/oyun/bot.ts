@@ -10,6 +10,7 @@ import type { EyaletDurumu, OyunDurumu, Ordu } from './durum';
 import type { Rastgele } from './rastgele';
 import type { TurBaglami } from './tur';
 import { enerjiPlanla } from './enerji';
+import { ekonomiDokumu } from './ekonomi';
 import { gidaDengesi } from './gida';
 import { insaatEkle, insaatSecenekleri } from './insaat';
 import { gorevBaslat, ajanYuvasi } from './istihbarat';
@@ -104,12 +105,15 @@ function ekonomi(d: OyunDurumu, bot: string): void {
   const u = d.ulkeler[bot], tip = u.botTipi!;
   const benim = d.eyaletler.filter(e => e.sahip === bot);
   const altin = u.stok['Altın'] ?? 0;
+  // Bakımı karşılayamayan bot asker almaz (G25: büyük ülkeler ordu bakımından batıyordu)
+  const net = ekonomiDokumu(d, bot).net;
+  const askerAlabilir = net > 0 || altin > 2000;
   for (const e of benim) {
     e.enerjiAcik = true;
     const risk = isyanRiski(d, e);
     e.vergi = risk >= 40 ? 1 : altin < 300 ? 3 : altin > 5000 ? 1 : 2;
     if (e.cekirdek !== bot) e.politika = risk >= 35 ? 'baski' : 'hosgoru';
-    e.askereAlma = Math.min(4, ASKERE_ALMA[tip.savas] + (u.savaslar.length ? 1 : 0));
+    e.askereAlma = askerAlabilir ? Math.min(4, ASKERE_ALMA[tip.savas] + (u.savaslar.length ? 1 : 0)) : 0;
   }
   // Tur başına bir inşaat kararı
   const ekle = (eyalet: EyaletDurumu | undefined, bina: string) => {
@@ -123,7 +127,8 @@ function ekonomi(d: OyunDurumu, bot: string): void {
   const baskent = d.eyaletler[u.baskent];
   const enerji = enerjiPlanla(d, bot);
   if (gidaDengesi(d, bot).net < 3 && kalabalik.some(e => ekle(e, (e.binalar.tarim ?? 0) <= (e.binalar.hayvancilik ?? 0) ? 'tarim' : 'hayvancilik'))) return;
-  if (enerji.karsilanan < enerji.ihtiyac && benim.some(e => ekle(e, (e.binalar.ruzgar ?? 0) < 5 ? 'ruzgar' : 'baraj'))) return;
+  // Enerji payı bırakılır: yeni binalar ihtiyacı artırmadan önce (G25: enerji açığı çok sıktı)
+  if (enerji.kapasite < enerji.ihtiyac + 4 && benim.some(e => ekle(e, (e.binalar.ruzgar ?? 0) < 5 ? 'ruzgar' : 'baraj'))) return;
   if (tip.savas === 'Savunmacı' && !baskent.binalar.kale && ekle(baskent, 'kale')) return;
   if (benim.some(e => isyanRiski(d, e) >= 30 && ekle(e, 'karakol'))) return;
   for (const e of kalabalik) {
