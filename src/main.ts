@@ -9,6 +9,10 @@ if (!kok) throw new Error('#uygulama bulunamadı');
 
 const istenen = new URLSearchParams(location.search).get('ulke') ?? 'Turkey';
 // 10 bot (G20); sayı G23'te ana menüden seçilecek
-const kabuk = new Kabuk(kok, yeniOyun({ oyuncu: istenen in OYNANABILIR ? istenen : 'Turkey', botSayisi: 10 }));
+const sure = new URLSearchParams(location.search).get('sure');
+const kabuk = new Kabuk(kok, yeniOyun({
+  oyuncu: istenen in OYNANABILIR ? istenen : 'Turkey', botSayisi: 10,
+  sure: sure === 'Hızlı' || sure === 'Uzun' ? sure : 'Normal',
+}));
 // Geliştirirken konsoldan bakmak için
 (window as unknown as { kabuk: Kabuk }).kabuk = kabuk;

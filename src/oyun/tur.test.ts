@@ -80,7 +80,8 @@ describe('tur motoru', () => {
     let d = yeniOyun({ oyuncu: 'Turkey', sure: 'Hızlı' });
     while (!d.sonuc) d = turuBitir(d);
     expect(d.tur).toBe(100);
-    expect(d.sonuc).toEqual({ tur: 100, kazanan: null, neden: 'sure' });
+    // Botsuz oyunda tek yarışan oyuncu: süre dolunca puanla kazanır
+    expect(d.sonuc).toMatchObject({ tur: 100, kazanan: 'Turkey', neden: 'puan' });
     expect(() => turuBitir(d)).toThrow();
   });
 

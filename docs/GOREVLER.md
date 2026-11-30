@@ -82,8 +82,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G20. Bot yapay zekâsı**
   6 bot tipi, en fazla 10 bot, pasif ülkeler, dünya gerginliği, lidere tepki.
   Sonuç: `src/oyun/bot.ts` (bot seçimi ve tipleri, gerginlik, lider, tutum, her tur ekonomi/araştırma/ticaret/casusluk/savaş/ordu kararları). Tur başında "Bot emirleri" aşaması. Ülke sayfasında Dünya kartı (gerginlik, lider, rakipler, tutum), yabancı eyalet panelinde bot tipi ve tutumu. 150 turluk simülasyonda tur başına ~14 ms. Kurallar TASARIM v0.8'de.
-- [ ] **G21. Oyunun sonu**
+- [x] **G21. Oyunun sonu**
   Kazanma ve kaybetme koşulları, 150 tur sınırı, Hâkimiyet Puanı, oyun süresi seçenekleri.
+  Sonuç: `src/oyun/sonuc.ts` (Hâkimiyet Puanı, sıralama, zafer durumu, kazanma/kaybetme/süre, yaklaşanın ilanı). Ülke sayfasında puan sıralaması, bitiş penceresinde sonuç, ilk 5 ve "Yeni oyun". Süre şimdilik `?sure=Hızlı`.
 - [ ] **G22. Kayıt ve yükleme**
   Her tur otomatik kayıt, kaldığın yerden devam.
 - [ ] **G23. Ana menü**
@@ -104,6 +105,7 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 ## Karar bekleyenler
 
 - Savaşta kazanan ordunun kaybı: şimdilik tasarımdaki öneri uygulandı (kaybedenin gücünün yarısı). Değiştirilebilir.
+- Hâkimiyet Puanı eyalet sayısına çok bağlı: süre dolunca büyük ülkeler (Çin, ABD) hiçbir şey yapmadan önde başlıyor. G25'te dengelenmeli (ör. başlangıca göre büyüme).
 - Barış yapma: yok; savaşlar biri yıkılana kadar sürüyor (diplomasiyle birlikte düşünülmeli).
 - 3D model dosyasının indirilmesi (G24'te, onayla).
 - Ekonomi dengesi (G25): başlangıçta Katar, Moğolistan ve Kıbrıs tur başına 1–2 altın açık veriyor; Çin +7.524, Hindistan +6.282 kazanıyor. Vergi nüfusla doğru orantılı olduğu için büyük ülkeler çok hızlı zenginleşiyor.

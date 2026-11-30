@@ -112,7 +112,10 @@ export interface RaporSatiri {
 export interface OyunSonu {
   tur: number;
   kazanan: string | null;
-  neden: 'fetih' | 'sure' | 'baskentDustu';
+  /** fetih: kazanma şartı sağlandı; puan: süre doldu, en yüksek Hâkimiyet Puanı kazandı */
+  neden: 'fetih' | 'puan' | 'baskentDustu';
+  /** İlk 5'in Hâkimiyet Puanı */
+  siralama: { ulke: string; puan: number }[];
 }
 
 export interface OyunDurumu {
@@ -137,6 +140,8 @@ export interface OyunDurumu {
   istihbaratKaydi: IstihbaratKaydi[];
   /** Dünya gerginliğine olayların (atom bombası gibi) eklediği kalıcı puan */
   gerginlikEk: number;
+  /** Kazanmaya yaklaştığı ilan edilen ülkeler (bir kez ilan edilir) */
+  ilanEdilenler: string[];
   /** Son turun raporu (tur başında gösterilir) */
   rapor: RaporSatiri[];
   sonuc: OyunSonu | null;
@@ -209,7 +214,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   return {
     surum: DURUM_SURUMU, tur: 0, sure, oyuncu, rastgele: ayarlar.tohum ?? tohumOf(oyuncu),
-    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1, gorevler: [], sonrakiGorevId: 1, istihbaratKaydi: [], gerginlikEk: 0,
+    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1, gorevler: [], sonrakiGorevId: 1, istihbaratKaydi: [], gerginlikEk: 0, ilanEdilenler: [],
     rapor: [{ tur: 0, tip: 'bilgi', metin: `${turTarihi(0).metin}: ${HARITA.ulkeler[oyuncu].ad} yönetimi devraldın.` }],
     sonuc: null,
   };

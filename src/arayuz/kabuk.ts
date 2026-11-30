@@ -24,6 +24,8 @@ import { gorunenBilgi, istihbaratSayfasi, type GorevSecimi } from './istihbaratS
 import { gorevBaslat, gorevIptal, gorunurlukFarki, GORUNURLUK, orduYazisi, type GorevTipi } from '../oyun/istihbarat';
 import { dalBilgisi } from '../oyun/teknoloji';
 import { botTipiAdi, dunyaGerginligi, lider } from '../oyun/bot';
+import { puanSiralamasi, SON_TURLAR, zaferDurumu } from '../oyun/sonuc';
+import { OYUN_SURELERI } from '../veri/tablolar';
 import { anlasmaIptal, komsuUlkeler, teklifGonder } from '../oyun/ticaret';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { atilimYap, type AtilimId } from '../oyun/atilim';
@@ -66,11 +68,13 @@ const SEKME_SIMGESI: Record<Sekme, string> = {
 const YAKINDA: Partial<Record<Sekme, [string, string]>> = {
 };
 
-const SONUC_METNI = {
-  fetih: 'Dünya eyaletlerinin yeterli payını ele geçirdin.',
-  sure: 'Tur sınırına ulaşıldı.',
-  baskentDustu: 'Başkentin düştü.',
-} as const;
+/** Oyun sonu metni: kazanan oyuncu mu, bot mu */
+function sonucMetni(neden: 'fetih' | 'puan' | 'baskentDustu', kazandin: boolean, kazanan: string | null): string {
+  if (neden === 'baskentDustu') return 'Başkentin düştü. Ülken yıkıldı.';
+  if (neden === 'fetih') return kazandin ? 'Dünya eyaletlerinin yeterli payını ele geçirdin ve bağlılıklarını kazandın.'
+    : `${ulkeAdi(kazanan)} dünya hâkimiyetini ele geçirdi.`;
+  return kazandin ? 'Süre doldu ve en yüksek Hâkimiyet Puanı senin.' : `Süre doldu; en yüksek Hâkimiyet Puanı ${ulkeAdi(kazanan)} ülkesinin.`;
+}
 
 export class Kabuk {
   private harita!: HaritaGorunumu;
@@ -260,6 +264,8 @@ export class Kabuk {
           <div class="kart"><div class="satir"><span>Etkilenen eyalet</span><span class="v">${sonuc.eyaletler.length}</span></div>
           <div class="satir"><span>Ölen</span><span class="v neg">${sayi(sonuc.olenBin)} bin kişi</span></div>
           <div class="satir"><span>Yok olan asker</span><span class="v neg">${sayi(sonuc.yokOlanOrduBin)}B</span></div></div>`);
+      } else if (eylem === 'yeni-oyun') {
+        location.reload();
       } else if (eylem === 'gorev-tipi') {
         this.gorev = { tip: t.dataset.v as GorevTipi, ulke: null, eyalet: null };
         this.sayfaCiz();
@@ -385,7 +391,10 @@ export class Kabuk {
       const kazandin = son.kazanan === this.d.oyuncu;
       this.pencereAc(`<h3>${kazandin ? 'Zafer' : 'Oyun bitti'}</h3>
         <div class="alt-yazi">${turTarihi(son.tur).metin} · ${son.kazanan ? 'Kazanan: ' + ulkeAdi(son.kazanan) : 'Kazanan yok'}</div>
-        <div class="kart">${SONUC_METNI[son.neden]}</div><div class="kart">${satirlar}</div>`);
+        <div class="kart">${sonucMetni(son.neden, kazandin, son.kazanan)}</div>
+        <div class="kart"><h4>Hâkimiyet Puanı</h4>${son.siralama.map((s, i) => `<div class="satir"><span>${i + 1}. ${ulkeAdi(s.ulke)}${s.ulke === this.d.oyuncu ? ' <span class="etiket">SEN</span>' : ''}</span><span class="v">${sayi(s.puan)}</span></div>`).join('')}</div>
+        <div class="kart">${satirlar}</div>
+        <button type="button" class="dugme genis-ince" data-eylem="yeni-oyun">Yeni oyun<small>Aynı ülkeyle baştan başlar</small></button>`);
       return;
     }
     this.pencereAc(`<h3>Tur raporu</h3><div class="alt-yazi">${ay} · ${this.d.rapor.length} olay</div>
@@ -431,10 +440,12 @@ export class Kabuk {
       .filter((k): k is Exclude<Kaynak, 'Altın'> => k !== 'Altın')
       .sort((a, b) => KAYNAK_DEGERI[b] - KAYNAK_DEGERI[a]);
     return `
-      <div class="kart"><h4>Zafer ilerlemesi <span class="sag">${d.sure} oyun · Tur ${d.tur + 1}</span></h4>
+      <div class="kart"><h4>Zafer ilerlemesi <span class="sag">${d.sure} oyun · Tur ${d.tur + 1} / ${OYUN_SURELERI[d.sure].tur}</span></h4>
         ${ilerleme('Dünya eyaletleri', o.dunyaPayi, o.hedefPay)}
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
+        <p class="soluk ince">İki şartı birlikte sağlarsan kazanırsın. Süre dolunca en yüksek Hâkimiyet Puanı kazanır: eyalet sayısı × ortalama bağlılık + 10 × teknoloji seviyeleri + 10 × refah seviyeleri.</p>
       </div>
+      ${this.puanKarti()}
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
       ${this.dunyaKarti()}
       ${this.yonetimKarti()}
@@ -554,6 +565,16 @@ export class Kabuk {
       <div class="kart">${alan.map(id => `<div class="satir"><span>${HARITA.eyaletler[id].ad}</span><span class="v">${ulkeAdi(d.eyaletler[id].sahip)} · ${milyon(d.eyaletler[id].nufusBin)} M</span></div>`).join('')}</div>
       <div class="not">Ölecek: ${sayi(nufus)} bin kişi · yok olacak asker: ${sayi(ordu)}B${kendi ? ` · <span class="neg">${kendi} eyaletin de etkilenir</span>` : ''}. Bütün eyaletlerinde mutluluk -${ATOM_MUTLULUK_BEDELI}; savaşta olmadığın ülkelerle savaş başlar.</div>
       <button type="button" class="dugme genis-ince kirmizi" style="margin-top:10px" data-eylem="bomba-at" data-id="${hedef}">Bombayı at</button>`, 'Vazgeç');
+  }
+
+  /** Hâkimiyet Puanı sıralaması; son 20 turda öne çıkar */
+  private puanKarti(): string {
+    const d = this.d, kalan = OYUN_SURELERI[d.sure].tur - d.tur;
+    const s = puanSiralamasi(d);
+    return `<div class="kart ${kalan <= SON_TURLAR ? 'arastirma' : ''}"><h4>Hâkimiyet Puanı <span class="sag">${kalan <= SON_TURLAR ? `son ${kalan} tur` : `${kalan} tur kaldı`}</span></h4>
+      ${s.slice(0, 6).map((x, i) => { const z = zaferDurumu(d, x.ulke); return `<div class="satir"><span>${i + 1}. ${ulkeAdi(x.ulke)}${x.ulke === d.oyuncu ? ' <span class="etiket">SEN</span>' : ''}
+        <span class="soluk ince">· eyalet %${z.eyaletPayi}, bağlılık %${z.baglilik}</span></span><span class="v">${sayi(x.puan)}</span></div>`; }).join('')}
+    </div>`;
   }
 
   /** Dünya: gerginlik, lider, rakipler */

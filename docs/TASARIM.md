@@ -104,6 +104,14 @@
 - **Oyuncuya tutum** (−100…100): oyuncu ona bahane üretirse −30, savaş açarsa −100 (diğer botlar −5, sürprizse −10), atom bombası atarsa hepsi −50, casusu yakalanırsa −15; süren ticaret her tur +1. Tutumu kötü bot ticaret teklifini reddeder; ticaret istemeyen bot düzenli anlaşma yapmaz; botlar tutumu kötü oyuncuya daha kolay saldırır.
 - Barış yapma yok (sonraki sürümlerde diplomasiyle). `yeniOyun` varsayılan olarak botsuz başlar (testler ve simülasyon için); oyun ekranı 10 botla başlatır.
 
+### Oyunun sonu (G21)
+- **Kazanma:** seçilen sürenin eyalet payı + ortalama bağlılık şartı (1.1 tablosu) birlikte. Ortalama bağlılık eyaletlerin düz ortalamasıdır. Şartı bir bot sağlarsa o kazanır, oyuncu kaybeder.
+- **Kaybetme:** başkentin düşmesi.
+- **Süre dolunca** (Hızlı 100, Normal 150, Uzun 250 tur) en yüksek **Hâkimiyet Puanı** kazanır; yarışanlar oyuncu ve botlar.
+- **Hâkimiyet Puanı** = eyalet sayısı × ortalama bağlılık + 10 × toplam teknoloji seviyesi + 10 × refah seviyesi.
+- Kazanma şartının %80'ine yaklaşan rakip bir kez herkese ilan edilir. Son 20 turda puan sıralaması öne çıkar (Ülke sayfasında sıralama her zaman var).
+- Oyun süresi şimdilik adres satırından seçilir (`?sure=Hızlı`), G23'te ana menüye gelecek.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

@@ -2,9 +2,6 @@
  * Tur motoru. "Turu Bitir" tasarımdaki sırayla (TASARIM 12) aşamaları çalıştırır.
  * Giren durum değiştirilmez; yeni durum döner. Aşamaların içi ilgili görevlerde dolacak.
  */
-import { HARITA } from '../veri/harita';
-import { OYUN_SURELERI } from '../veri/tablolar';
-import { yuvarla } from './sayi';
 import { Rastgele } from './rastgele';
 import { ekonomiAsamasi } from './ekonomi';
 import { enerjiAsamasi } from './enerji';
@@ -15,6 +12,7 @@ import { arastirmaAsamasi } from './teknoloji';
 import { ticaretAsamasi } from './ticaret';
 import { istihbaratAsamasi } from './istihbarat';
 import { botAsamasi } from './bot';
+import { sonKontrol } from './sonuc';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -34,27 +32,6 @@ export interface Asama {
 
 const bos = () => {};
 
-/** Kaybetme ve kazanma kontrolü (G21'de bağlılık şartı ve Hâkimiyet Puanı eklenecek). */
-function sonKontrol({ d, rapor }: TurBaglami): void {
-  for (const u of Object.values(d.ulkeler)) {
-    if (u.hayatta && d.eyaletler[u.baskent].sahip !== u.anahtar) {
-      u.hayatta = false;
-      rapor('savas', `${HARITA.ulkeler[u.anahtar].ad} başkentini kaybetti.`);
-    }
-  }
-  if (!d.ulkeler[d.oyuncu].hayatta) {
-    d.sonuc = { tur: d.tur, kazanan: null, neden: 'baskentDustu' };
-    return;
-  }
-  const kural = OYUN_SURELERI[d.sure];
-  const sahip = d.eyaletler.filter(e => e.sahip === d.oyuncu).length;
-  if (sahip >= yuvarla(d.eyaletler.length * kural.eyaletOrani)) {
-    d.sonuc = { tur: d.tur, kazanan: d.oyuncu, neden: 'fetih' };
-  } else if (d.tur >= kural.tur) {
-    d.sonuc = { tur: d.tur, kazanan: null, neden: 'sure' };
-  }
-}
-
 export const ASAMALAR: Asama[] = [
   { ad: 'Bot emirleri', gorev: 'G20', calistir: b => botAsamasi(b) },
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: b => ticaretAsamasi(b) },
@@ -68,7 +45,7 @@ export const ASAMALAR: Asama[] = [
   { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: b => isyanAsamasi(b) },
   { ad: 'Ajan görevleri', gorev: 'G19', calistir: b => istihbaratAsamasi(b) },
   { ad: 'Bina sıraları ve araştırma', gorev: 'G8, G15', calistir: b => { insaatAsamasi(b); arastirmaAsamasi(b); } },
-  { ad: 'Kazanma ve kaybetme kontrolü', gorev: 'G21', calistir: sonKontrol },
+  { ad: 'Kazanma ve kaybetme kontrolü', gorev: 'G21', calistir: b => sonKontrol(b) },
 ];
 
 export function turuBitir(onceki: OyunDurumu, asamalar: Asama[] = ASAMALAR): OyunDurumu {

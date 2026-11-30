@@ -4,6 +4,7 @@
 import { HARITA } from '../veri/harita';
 import { BINA, KAYNAK_DEGERI, OYUN_SURELERI, type Kaynak } from '../veri/tablolar';
 import { ekonomiDokumu } from '../oyun/ekonomi';
+import { ortalamaBaglilik } from '../oyun/sonuc';
 import { enerjiPlanla } from '../oyun/enerji';
 import type { EyaletDurumu, OyunDurumu, RaporSatiri } from '../oyun/durum';
 
@@ -28,7 +29,7 @@ export interface UlkeOzeti {
   dunyaPayi: number;
   /** Kazanmak için gereken pay, % */
   hedefPay: number;
-  /** Ortalama bağlılık, % (nüfusa göre ağırlıklı) */
+  /** Ortalama bağlılık, % (eyaletlerin ortalaması; kazanma şartı da bunu kullanır) */
   ortalamaBaglilik: number;
   hedefBaglilik: number;
 }
@@ -47,7 +48,7 @@ export function ulkeOzeti(d: OyunDurumu, ulke = d.oyuncu): UlkeOzeti {
     ...(p => ({ enerjiIhtiyaci: p.ihtiyac, enerjiKarsilanan: p.karsilanan }))(enerjiPlanla(d, ulke)),
     dunyaPayi: Math.round((benim.length / d.eyaletler.length) * 100),
     hedefPay: Math.round(sure.eyaletOrani * 100),
-    ortalamaBaglilik: nufusBin ? Math.round(benim.reduce((s, e) => s + e.baglilik * e.nufusBin, 0) / nufusBin) : 0,
+    ortalamaBaglilik: ortalamaBaglilik(d, ulke),
     hedefBaglilik: sure.bagliligi,
   };
 }
