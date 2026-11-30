@@ -42,3 +42,15 @@ Taslağı açmak için: `npm run dev` çalışırken `http://localhost:5173/tasl
 ## Harita verisi
 
 Sınırlar [Natural Earth](https://www.naturalearthdata.com/) verisinden (kamu malı) `world-atlas` paketiyle alınır.
+
+## Yayın (Cloudflare Pages)
+
+`main` dalı Cloudflare Pages ile `hakimiyet.dorukplays.com` adresine yayınlanır.
+
+- Derleme komutu: `npm run build`
+- Çıktı klasörü: `dist`
+- Node sürümü: `.nvmrc` (20)
+
+## Krediler
+
+- Asker 3D modeli: "Character Soldier", Quaternius, CC0 (kamu malı). `public/modeller/asker.glb`.
