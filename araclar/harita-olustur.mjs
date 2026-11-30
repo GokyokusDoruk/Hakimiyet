@@ -50,7 +50,7 @@ const SUBSPLIT = [
 ];
 // Bu ülkeler k-ortalamayla değil, BOLGE listesindeki isimli merkez noktalarına göre bölünür (her nokta bir eyalet).
 // Merkatör'de kuzey adaları çok büyük göründüğü için k-ortalama bu ülkelerde eyaletleri Kuzey Kutbu adalarına harcıyordu.
-const TOHUMLU = new Set(['Russia', 'Canada']);
+const TOHUMLU = new Set(['Russia', 'Canada', 'France', 'Spain', 'Portugal']);
 const MERGE = {'Luxembourg':'Belgium','Andorra':'Spain','Monaco':'France','San Marino':'Italy','Vatican':'Italy','Liechtenstein':'Switzerland',
   'Palestine':'Israel','Kosovo':'Serbia','Somaliland':'Somalia','N. Cyprus':'Cyprus','W. Sahara':'Morocco','Bahrain':'Saudi Arabia','Singapore':'Malaysia','Brunei':'Malaysia'};
 
@@ -70,18 +70,18 @@ const BOLGE = {
   'Australia':[['Yeni Güney Galler',147,-32],['Victoria',144,-37],['Queensland',145,-21],['Batı Avustralya',120,-26],['Kuzey Bölgesi',133,-19],['Güney Avustralya',136,-30],['Tazmanya',146,-42]],
   'India':[['Delhi',77,28.6],['Maharaştra',75,19],['Batı Bengal',88,23],['Tamil Nadu',79,11],['Gucarat',71,22.5],['Assam',93,26],['Karnataka',76,14],['Uttar Pradeş',81,27],['Madya Pradeş',78,23],['Racastan',73,27]],
   'Iran':[['Tebriz',46.3,38],['Tahran',51.4,35.7],['Horasan',59,34],['Fars',52,29.5],['Huzistan',49,31]],
-  'France':[['Paris',2.3,48.9],['Lyon',4.8,45.7],['Bordeaux',-0.6,44.8],['Bretanya',-2.8,48.2],['Marsilya',5.4,43.3]],
+  'France':[['Paris',1.5,48.3],['Güney Fransa',2,44.3]],
   'Germany':[['Berlin',13.4,52.5],['Bavyera',11.6,48.1],['Ren',7,50.9],['Hamburg',10,53.5]],
   'Egypt':[['Kahire',31.2,30],['İskenderiye',29.9,31.2],['Yukarı Mısır',32.9,24],['Batı Çölü',27,26]],
   'Mexico':[['Meksiko',-99.1,19.4],['Monterrey',-100.3,25.7],['Chihuahua',-106,28.6],['Yucatán',-89,20.5],['Guadalajara',-103.3,20.7],['Baja Kaliforniya',-115,30]],
   'Poland':[['Varşova',21,52.2],['Krakov',19.9,50],['Poznan',16.9,52.4],['Gdansk',18.6,54.3]],
   'Italy':[['Milano',9.2,45.5],['Roma',12.5,41.9],['Napoli',14.3,40.8],['Sicilya',14,37.5],['Sardinya',9,40]],
-  'Spain':[['Madrid',-3.7,40.4],['Barselona',2.2,41.4],['Endülüs',-4.5,37.5],['Galiçya',-8,42.8]],
+  'Spain':[['Madrid',-3.7,41],['Endülüs',-4.5,37.6]],
   'United Kingdom':[['Londra',-0.1,51.5],['İskoçya',-4,56.5],['Kuzey İngiltere',-2,54],['Kuzey İrlanda',-6.5,54.6]],
   'Finland':[['Helsinki',25,60.2],['Laponya',26,67.5]],
   'Saudi Arabia':[['Riyad',46.7,24.7],['Hicaz',39.8,21.4],['Doğu Arabistan',49.5,26.4]],
   'Romania':[['Bükreş',26.1,44.4],['Transilvanya',24,46.5],['Moldova Bölgesi',27,47]],
-  'Portugal':[['Lizbon',-9.1,38.7],['Porto',-8.6,41.1]],
+  'Portugal':[['Porto',-8.2,41.2],['Lizbon',-8.4,38.6]],
   'Kazakhstan':[['Astana',71.4,51.2],['Almatı',76.9,43.2],['Aktöbe',57,50],['Atırav',51.9,47.1],['Karaganda',73,48]],
   'Argentina':[['Buenos Aires',-58.4,-34.6],['Patagonya',-68,-45],['Córdoba',-64.2,-31.4],['Kuzey Arjantin',-65,-25]],
   'Algeria':[['Cezayir',3,36.7],['Vahran',-0.6,35.7],['Konstantin',6.6,36.4],['Sahra',3,28],['Tamanrasset',5.5,22.8]],

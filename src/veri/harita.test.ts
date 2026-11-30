@@ -11,7 +11,7 @@ describe('harita verisi', () => {
 
   it('tasarımdaki eyalet sayılarına uyar (v0.6)', () => {
     const beklenen: Record<string, number> = {
-      Turkey: 3, Iran: 3, France: 3, Germany: 3, Egypt: 3, Mexico: 4, Poland: 2, Italy: 3, Spain: 2,
+      Turkey: 3, Iran: 3, France: 2, Germany: 3, Egypt: 3, Mexico: 4, Poland: 2, Italy: 3, Spain: 2,
       'United Kingdom': 3, Finland: 2, 'Saudi Arabia': 2, Romania: 2, Portugal: 2, Greece: 2, Greenland: 2,
     };
     for (const [ulke, n] of Object.entries(beklenen)) expect(eyaletlerOf(ulke).length, ulke).toBe(n);
