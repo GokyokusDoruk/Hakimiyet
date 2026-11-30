@@ -29,8 +29,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G4. Oyun durumu ve tur motoru**
   Durum modeli, tur aşamaları (tasarımdaki sıra), tam sayı yuvarlama, tekrarlanabilir rastgele sayı.
   Sonuç: `src/oyun/durum.ts` (JSON'a çevrilebilir durum, `yeniOyun`), `tur.ts` (10 aşama, giren durumu değiştirmeyen `turuBitir`), `rastgele.ts` (durumu kayıtta saklanan üreteç). Aşamaların içi ilgili görevlerde dolacak; şimdilik sadece tarih, başkent kaybı ve süre/fetih kontrolü çalışıyor.
-- [ ] **G5. Harita görünümü**
+- [x] **G5. Harita görünümü**
   SVG harita, kaydırma, yakınlaştırma, iki parmak, kendi ülkene yakınlaşarak açılış, harita modları, deniz geçişleri.
+  Sonuç: `src/arayuz/harita.ts` (dokunma ve fare), `gorunum.ts` (kaydırma/yakınlaştırma hesapları), `modlar.ts` (Siyasi, Kaynak, Nüfus, Kültür, Bağlılık, Enerji ve açıklamaları). Ülke şimdilik adres satırından seçiliyor: `?ulke=Japan`. İki parmakla yakınlaştırma gerçek telefonda G26'da denenecek.
 - [ ] **G6. Ekran kabuğu**
   Üst çubuk (altın, nüfus, ordu, enerji ve dokununca açılanlar), 5 sekme, alttan açılan panel, tur raporu penceresi.
 - [ ] **G7. Ekonomi**
