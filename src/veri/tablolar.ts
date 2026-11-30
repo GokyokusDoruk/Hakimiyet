@@ -209,6 +209,8 @@ export const ATOM_BOMBASI = { uranyum: 50, gerekenUranyumSeviyesi: 5 } as const;
 export const SAVAS_BAHANESI_TUR = 5;
 /** Petrolsüz ordu: güç -%50, bir eyaletten diğerine 3 tur (v0.4). */
 export const PETROLSUZ = { gucCarpani: 0.5, hareketTuru: 3 } as const;
+/** Yürüyen ordu her tur, her 50 bin asker için 1 petrol yakar (en az 1; taslak). */
+export const ORDU_PETROL_BIN = 50;
 
 // ---------- Oyun süresi ----------
 

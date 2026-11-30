@@ -32,6 +32,16 @@
 - Enerjisiz eyalette fabrika ve atölyeler 2 turda bir çalışır. Tur sırasında enerji, üretimden önce dağıtılır.
 - **Başlangıç:** her ülke temel ihtiyacını karşılayacak kadar rüzgar türbini (yetmezse baraj) ile başlar; başkent ve kalabalık eyaletler önce.
 
+### Ordu (G11)
+- **Askere alma hedefi** (eyalet) = (nüfus + o eyaletten bugüne kadar alınan) × seviye oranı (binde 0/5/10/30/50) × yönetim çarpanı. Başlangıç ordusu (nüfusun binde 4'ü) alınmış sayılır.
+- Eyalet her tur hedefle alınan arasındaki farkın onda birini alır (ülke özelliği Ordu artışı uygulanır, küsurat olasılıkla yuvarlanır). Alınanlar nüfustan düşer.
+- Her 5 bin yeni asker 1 demir ister; demir yetmezse ülke genelinde demirin yettiği kadar alınır.
+- Yeni askerler başkentte duran orduya katılır; orada ordu yoksa toplanır, 10 bini bulunca yeni ordu olur.
+- **Bölme:** iki parça da en az 10 bin. **Birleştirme:** aynı eyalette duran kendi orduları.
+- **Yürüyüş:** sadece kendi topraklarından geçen en kısa yolla (yabancı topraklar savaşla, G12). Tam petrolde eyalet başına 1 tur.
+- **Petrol:** yürüyen ordu her tur, her 50 bin asker için 1 petrol yakar (en az 1). Ordu petrolü enerjiden önce alır; enerji payı kalan stoktan hesaplanır. Petrol oranı (karşılanan / ihtiyaç) güç çarpanını (0,5 + 0,5 × oran) ve hızı belirler: tam 1 tur, yarı 2 tur, hiç 3 tur.
+- Duran ordu petrol harcamaz.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

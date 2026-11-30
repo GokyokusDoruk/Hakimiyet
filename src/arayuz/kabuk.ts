@@ -10,6 +10,11 @@ import { turuBitir } from '../oyun/tur';
 import { ekonomiDokumu, eyaletVergisi, vergiAyarla } from '../oyun/ekonomi';
 import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
 import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
+import {
+  adimTuru, askereAlmaAyarla, askereAlmaBeklentisi, askereAlmaTahmini, askerHedefi, durdur, gucCarpani, orduBirlestir, orduBol,
+  orduPetrolIhtiyaci, orduPetrolu, yuruyusEmri,
+} from '../oyun/ordu';
+import { ASKERE_ALMA_SEVIYELERI as ASKERE_ALMA, EN_KUCUK_ORDU_BIN } from '../veri/tablolar';
 import { enerjiAyarla, enerjiIhtiyaci, enerjiPlanla, petrolPayiAyarla } from '../oyun/enerji';
 import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusTahmini } from '../oyun/gida';
 import { HaritaGorunumu } from './harita';
@@ -56,7 +61,14 @@ export class Kabuk {
   private harita!: HaritaGorunumu;
   private sekme: Sekme = 'harita';
   private oncekiMod: HaritaModu = 'siyasi';
-  private panelTuru: 'eyalet' | 'ordu' | null = null;
+  private panelTuru: 'eyalet' | 'ordu' | 'orduDetay' | null = null;
+  /** Panelde gösterilen ordu */
+  private seciliOrdu: number | null = null;
+  /** Yürüyüş hedefi seçilen ordu (haritada eyalete dokunulmasını bekler) */
+  private hedefOrdu: number | null = null;
+  private ipucu!: HTMLDivElement;
+  private bildirimKutusu!: HTMLDivElement;
+  private bildirimZamani = 0;
   /** Eyalet panelinde bina listesi açık mı */
   private binaListesiAcik = false;
   private panelEyaleti: number | null = null;
@@ -105,13 +117,29 @@ export class Kabuk {
 
     // Harita her zaman yerinde durur (boyutu kaybolmasın diye); diğer sayfalar üstüne açılır.
     this.harita = new HaritaGorunumu(this.el.haritaEkrani, d, {
-      secince: id => (id === null ? this.paneliKapat() : this.eyaletPaneli(id)),
+      secince: id => {
+        if (id !== null && this.hedefOrdu !== null) { this.hedefSec(id); return; }
+        if (id === null) this.paneliKapat(); else this.eyaletPaneli(id);
+      },
+      orduSecince: id => this.orduDetayPaneli(id),
       modDegisince: m => {
         this.el.dugme.nufus.classList.toggle('secili', m === 'nufus');
         this.el.dugme.enerji.classList.toggle('secili', m === 'enerji');
       },
     });
     this.el.haritaEkrani.append(this.el.panel); // panel haritanın üstünde kalsın
+    this.ipucu = document.createElement('div');
+    this.ipucu.className = 'ipucu';
+    this.ipucu.hidden = true;
+    this.ipucu.innerHTML = '<span></span><button type="button" data-eylem="hedef-vazgec">Vazgeç</button>';
+    this.bildirimKutusu = document.createElement('div');
+    this.bildirimKutusu.className = 'bildirim';
+    this.bildirimKutusu.hidden = true;
+    this.el.haritaEkrani.append(this.ipucu, this.bildirimKutusu);
+    kok.addEventListener('input', e => {
+      const t = e.target as HTMLInputElement;
+      if (t.classList.contains('bol-araligi')) t.parentElement!.querySelector('b')!.textContent = `${t.value}B`;
+    });
 
     this.olaylariBagla();
     this.sekmeSec('harita');
@@ -133,6 +161,19 @@ export class Kabuk {
     this.kok.addEventListener('click', e => {
       const t = (e.target as HTMLElement).closest<HTMLElement>('[data-eylem]');
       if (!t) return;
+      try { this.eylemYap(t); } catch (hata) { this.bildirim((hata as Error).message); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!this.el.pencere.hidden) this.pencereyiKapat();
+      else if (this.hedefOrdu !== null) this.hedefBitir();
+      else if (this.panelTuru) this.paneliKapat();
+    });
+  }
+
+  /** data-eylem düğmelerinin işi; hata olursa bildirim gösterilir */
+  private eylemYap(t: HTMLElement): void {
+    {
       const eylem = t.dataset.eylem;
       if (eylem === 'pencere-kapat') this.pencereyiKapat();
       else if (eylem === 'panel-kapat') this.harita.sec(null);
@@ -154,6 +195,34 @@ export class Kabuk {
         petrolPayiAyarla(this.d, this.d.oyuncu, Number(t.dataset.v));
         this.harita.durumGuncelle(this.d);
         this.yenile();
+      } else if (eylem === 'askere-alma') {
+        askereAlmaAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
+        this.yenile();
+      } else if (eylem === 'ordu-sec') {
+        const o = this.d.ordular.find(x => x.id === Number(t.dataset.ordu));
+        if (o) this.harita.odaklan([o.eyalet], 4);
+        this.orduDetayPaneli(Number(t.dataset.ordu));
+      } else if (eylem === 'yurut') {
+        this.hedefOrdu = Number(t.dataset.ordu);
+        this.ipucu.querySelector('span')!.textContent = `Ordu ${this.hedefOrdu}: gideceği eyalete dokun`;
+        this.ipucu.hidden = false;
+        this.paneliKapat();
+      } else if (eylem === 'hedef-vazgec') {
+        this.hedefBitir();
+      } else if (eylem === 'durdur') {
+        durdur(this.d, this.d.oyuncu, Number(t.dataset.ordu));
+        this.harita.durumGuncelle(this.d);
+        this.yenile();
+      } else if (eylem === 'bol') {
+        const aralik = this.el.panel.querySelector<HTMLInputElement>('.bol-araligi')!;
+        const yeni = orduBol(this.d, this.d.oyuncu, Number(t.dataset.ordu), Number(aralik.value));
+        this.harita.durumGuncelle(this.d);
+        this.yenile();
+        this.bildirim(`Ordu ${yeni.id} ayrıldı: ${sayi(yeni.askerBin)}B`);
+      } else if (eylem === 'birlestir') {
+        const ana = orduBirlestir(this.d, this.d.oyuncu, Number(t.dataset.id));
+        this.harita.durumGuncelle(this.d);
+        if (ana) this.orduDetayPaneli(ana.id);
       } else if (eylem === 'vergi') {
         vergiAyarla(this.d, this.d.oyuncu, Number(t.dataset.id), Number(t.dataset.v));
         this.yenile();
@@ -167,12 +236,7 @@ export class Kabuk {
         this.harita.odaklan([id], 4);
         this.harita.sec(id);
       }
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape') return;
-      if (!this.el.pencere.hidden) this.pencereyiKapat();
-      else if (this.panelTuru) this.paneliKapat();
-    });
+    }
   }
 
   /** Nüfus ve Enerji düğmeleri harita modunu açıp kapatır. */
@@ -230,6 +294,7 @@ export class Kabuk {
     this.el.turuBitir.textContent = this.d.sonuc ? 'Oyun bitti' : 'Turu Bitir';
     if (this.sekme !== 'harita') this.sayfaCiz();
     if (this.panelTuru === 'ordu') this.orduPaneli();
+    else if (this.panelTuru === 'orduDetay' && this.seciliOrdu !== null) this.orduDetayPaneli(this.seciliOrdu);
     else if (this.panelTuru === 'eyalet' && this.harita.seciliEyalet !== null) this.eyaletPaneli(this.harita.seciliEyalet);
   }
 
@@ -275,7 +340,8 @@ export class Kabuk {
 
   // ---------- Alt panel ----------
 
-  private paneliAc(html: string, tur: 'eyalet' | 'ordu'): void {
+  private paneliAc(html: string, tur: 'eyalet' | 'ordu' | 'orduDetay'): void {
+    if (tur !== 'orduDetay' && this.seciliOrdu !== null) { this.seciliOrdu = null; this.harita.orduVurgula(null); }
     const kaydirma = this.panelTuru === tur ? this.el.panel.scrollTop : 0;
     this.panelTuru = tur;
     this.el.panel.innerHTML = `<div class="tutamac"></div>${html}`;
@@ -288,6 +354,7 @@ export class Kabuk {
   paneliKapat(): void {
     const eyalet = this.panelTuru === 'eyalet';
     this.panelTuru = null;
+    if (this.seciliOrdu !== null) { this.seciliOrdu = null; this.harita.orduVurgula(null); }
     this.el.panel.classList.remove('acik');
     this.el.panel.setAttribute('aria-hidden', 'true');
     this.el.dugme.ordu.classList.remove('secili');
@@ -324,6 +391,7 @@ export class Kabuk {
         <div class="satir"><span class="m">Enerji</span><span class="v">${e.enerjili ? '<span class="pos">Sağlanıyor</span>' : e.enerjiAcik ? '<span class="neg">Yetmiyor</span>' : '<span class="soluk">Kesildi</span>'} <span class="soluk ince">· ihtiyaç ${enerjiIhtiyaci(e)}</span></span></div>` : ''}
         ${ordular.map(o => `<div class="satir"><span class="m">Ordu</span><span class="v">${ulkeAdi(o.sahip)} · ${sayi(o.askerBin)}B</span></div>`).join('')}
       </div>
+      ${benim ? this.askereAlmaSecimi(id) : ''}
       ${benim ? this.vergiSecimi(e.vergi, `${eyaletVergisi(d, e) ? `+${sayi(eyaletVergisi(d, e))} altın/tur` : 'gelir yok'}`, 'vergi', id) : ''}
       ${benim ? `<button type="button" class="dugme genis-ince ${e.enerjiAcik ? 'kirmizi' : 'yesil'}" data-eylem="enerji" data-id="${id}" data-v="${e.enerjiAcik ? 0 : 1}">${e.enerjiAcik ? 'Enerjiyi kes' : 'Enerji sağla'}
         <small>${enerjiIhtiyaci(e)} birim enerji · enerjisiz eyalette fabrikalar yarı hızda çalışır</small></button>` : ''}
@@ -387,10 +455,93 @@ export class Kabuk {
       <div class="panel-bas">${SIMGE.ordu}<div><h3>Ordularım · ${sayi(toplam)}B</h3>
         <div class="alt-yazi">Yeni askerler başkentte (${HARITA.eyaletler[d.ulkeler[d.oyuncu].baskent].ad}) toplanır</div></div>
         <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
-      ${benim.map(o => `<button type="button" class="sira" data-eylem="eyalete-git" data-id="${o.eyalet}">
-        <b>Ordu ${o.id}</b><span class="soluk">${HARITA.eyaletler[o.eyalet].ad}</span><span class="sag">${sayi(o.askerBin)}B</span></button>`).join('')
-        || '<p class="soluk">Ordun yok.</p>'}`, 'ordu');
+      ${benim.map(o => `<button type="button" class="sira" data-eylem="ordu-sec" data-ordu="${o.id}">
+        <b>Ordu ${o.id}</b><span class="soluk">${HARITA.eyaletler[o.eyalet].ad}${o.rota?.length ? ` → ${HARITA.eyaletler[o.rota[o.rota.length - 1]].ad}` : ''}</span><span class="sag">${sayi(o.askerBin)}B ›</span></button>`).join('')
+        || '<p class="soluk">Ordun yok.</p>'}
+      ${this.orduOzeti()}`, 'ordu');
     this.harita.odaklan(benim.map(o => o.eyalet), 3);
+  }
+
+  /** Ordu listesinin altındaki askere alma ve petrol özeti */
+  private orduOzeti(): string {
+    const d = this.d, u = d.ulkeler[d.oyuncu], t = askereAlmaTahmini(d, d.oyuncu), petrol = orduPetrolIhtiyaci(d, d.oyuncu);
+    return `<div class="bilgi" style="margin-top:8px">
+      <div class="satir"><span class="m">Gelecek tur askere alınacak</span><span class="v">~${sayi(t.askerBin)}B <span class="soluk ince">· ${t.demir} demir</span></span></div>
+      ${u.toplananAskerBin ? `<div class="satir"><span class="m">Başkentte toplanan</span><span class="v">${sayi(u.toplananAskerBin)}B <span class="soluk ince">· ${EN_KUCUK_ORDU_BIN}B olunca ordu olur</span></span></div>` : ''}
+      <div class="satir"><span class="m">Yürüyüş petrolü</span><span class="v">${petrol}/tur <span class="soluk ince">· stok ${sayi(u.stok['Petrol'] ?? 0)}</span></span></div>
+      <div class="satir"><span class="m">Petrol durumu</span><span class="v ${u.petrolOrani < 1 ? 'neg' : ''}">güç %${Math.round(gucCarpani(u.petrolOrani) * 100)} · eyalet başına ${adimTuru(u.petrolOrani)} tur</span></div>
+    </div>
+    ${t.demirYetmiyor ? '<div class="not" style="margin-top:8px">Demir yetmiyor: askere alma demirin yettiği kadar yapılacak.</div>' : ''}
+    <div class="not" style="margin-top:8px">Askere alma eyalet panelinden ayarlanır. Her eyalet hedefiyle arasındaki farkın onda birini her tur alır; her 5 bin asker 1 demir ister. Askerler nüfustan düşer ve başkentte toplanır.</div>`;
+  }
+
+  /** Eyalet panelindeki askere alma seçimi */
+  private askereAlmaSecimi(id: number): string {
+    const d = this.d, e = d.eyaletler[id];
+    const beklenen = Math.round(askereAlmaBeklentisi(d, e));
+    return `<div class="etiket2">Askere alma <span>hedef ${sayi(askerHedefi(d, e))}B · alınan ${sayi(e.alinanAskerBin)}B${beklenen ? ` · bu tur ~${sayi(beklenen)}B` : ''}</span></div>
+      <div class="secim">${ASKERE_ALMA.map((s, i) => `<button type="button" class="${i === e.askereAlma ? 'secili' : ''}" data-eylem="askere-alma" data-id="${id}" data-v="${i}" title="nüfusun binde ${s.binde}'i">${s.ad}</button>`).join('')}</div>`;
+  }
+
+  /** Tek bir ordunun paneli: durum, yürüt, durdur, böl, birleştir */
+  private orduDetayPaneli(id: number): void {
+    const d = this.d, o = d.ordular.find(x => x.id === id);
+    if (!o) { this.paneliKapat(); return; }
+    if (this.sekme !== 'harita') this.sekmeSec('harita');
+    if (this.harita.seciliEyalet !== null) this.harita.sec(null);
+    this.seciliOrdu = id;
+    this.harita.orduVurgula(id);
+    const benim = o.sahip === d.oyuncu, u = d.ulkeler[o.sahip];
+    const burada = d.ordular.filter(x => x.sahip === o.sahip && x.eyalet === o.eyalet && !x.rota?.length);
+    const durum = o.rota?.length
+      ? `Yürüyor → ${HARITA.eyaletler[o.rota[o.rota.length - 1]].ad} <span class="soluk ince">· ${o.rota.length} eyalet, yaklaşık ${o.rota.length * adimTuru(u.petrolOrani) - Math.floor((o.ilerleme ?? 0) / 3)} tur</span>`
+      : 'Duruyor';
+    const bolunur = benim && o.askerBin >= 2 * EN_KUCUK_ORDU_BIN;
+    this.paneliAc(`
+      <div class="panel-bas">${SIMGE.ordu}<div><h3>Ordu ${o.id} · ${sayi(o.askerBin)}B</h3>
+        <div class="alt-yazi">${benim ? '' : `${ulkeAdi(o.sahip)} · `}${HARITA.eyaletler[o.eyalet].ad}</div></div>
+        <button type="button" class="kapat" data-eylem="panel-kapat" aria-label="Kapat">×</button></div>
+      <div class="bilgi">
+        <div class="satir"><span class="m">Durum</span><span class="v">${durum}</span></div>
+        ${benim ? `<div class="satir"><span class="m">Güç</span><span class="v ${u.petrolOrani < 1 ? 'neg' : ''}">%${Math.round(gucCarpani(u.petrolOrani) * 100)} <span class="soluk ince">· petrol</span></span></div>
+        <div class="satir"><span class="m">Petrol</span><span class="v">${o.rota?.length ? `${orduPetrolu(o)}/tur yürürken` : 'durunca harcamaz'}</span></div>` : ''}
+      </div>
+      ${benim ? `<div class="eylemler">
+        <button type="button" class="dugme" data-eylem="yurut" data-ordu="${o.id}">Yürüt<small>Kendi eyaletlerine; yabancı topraklar savaşla</small></button>
+        ${o.rota?.length ? `<button type="button" class="dugme" data-eylem="durdur" data-ordu="${o.id}">Durdur<small>Bulunduğu eyalette kalır</small></button>`
+          : `<button type="button" class="dugme" data-eylem="birlestir" data-id="${o.eyalet}" ${burada.length > 1 ? '' : 'disabled'}>Birleştir<small>${burada.length > 1 ? `Buradaki ${burada.length} ordu tek olur` : 'Burada başka ordu yok'}</small></button>`}
+      </div>
+      ${bolunur ? `<div class="etiket2">Böl <span>her parça en az ${EN_KUCUK_ORDU_BIN}B</span></div>
+      <div class="bol-satiri"><input type="range" class="bol-araligi" min="${EN_KUCUK_ORDU_BIN}" max="${o.askerBin - EN_KUCUK_ORDU_BIN}" value="${Math.floor(o.askerBin / 2)}"><b>${sayi(Math.floor(o.askerBin / 2))}B</b>
+        <button type="button" class="dugme" data-eylem="bol" data-ordu="${o.id}">Ayır</button></div>` : ''}` : ''}`, 'orduDetay');
+  }
+
+  /** Yürüyüş hedefi seçildi */
+  private hedefSec(eyalet: number): void {
+    const id = this.hedefOrdu!;
+    this.hedefBitir();
+    try {
+      const rota = yuruyusEmri(this.d, this.d.oyuncu, id, eyalet);
+      this.bildirim(rota.length ? `Ordu ${id} yola çıktı: ${HARITA.eyaletler[eyalet].ad}, ${rota.length} eyalet` : `Ordu ${id} zaten orada`);
+    } catch (hata) {
+      this.bildirim((hata as Error).message);
+    }
+    this.harita.sec(null);
+    this.harita.durumGuncelle(this.d);
+    this.orduDetayPaneli(id);
+  }
+
+  private hedefBitir(): void {
+    this.hedefOrdu = null;
+    this.ipucu.hidden = true;
+  }
+
+  /** Haritanın altında kısa süre görünen bildirim */
+  bildirim(metin: string): void {
+    this.bildirimKutusu.textContent = metin;
+    this.bildirimKutusu.hidden = false;
+    const zaman = ++this.bildirimZamani;
+    setTimeout(() => { if (zaman === this.bildirimZamani) this.bildirimKutusu.hidden = true; }, 2600);
   }
 
   // ---------- Pencere ----------

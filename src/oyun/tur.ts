@@ -9,6 +9,7 @@ import { Rastgele } from './rastgele';
 import { ekonomiAsamasi } from './ekonomi';
 import { enerjiAsamasi } from './enerji';
 import { gidaAsamasi } from './gida';
+import { askereAlmaAsamasi, hareketAsamasi } from './ordu';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -51,11 +52,12 @@ function sonKontrol({ d, rapor }: TurBaglami): void {
 
 export const ASAMALAR: Asama[] = [
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: bos },
-  { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: bos },
+  // G11: yürüyüş ve petrol. Savaşlar G12'de eklenecek.
+  { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: b => hareketAsamasi(b) },
   { ad: 'Toprak değişimleri ve komşuluklar', gorev: 'G12', calistir: bos },
   // Enerji dağıtımı (G10), üretim (G8), gıda ve nüfus (G9), en son bakımlar (G7).
   { ad: 'Üretim ve tüketim', gorev: 'G7–G10', calistir: b => { enerjiAsamasi(b); uretimAsamasi(b); gidaAsamasi(b); ekonomiAsamasi(b); } },
-  { ad: 'Ordu artışı', gorev: 'G11', calistir: bos },
+  { ad: 'Ordu artışı', gorev: 'G11', calistir: b => askereAlmaAsamasi(b) },
   { ad: 'Refah, mutluluk, güvenlik, bağlılık', gorev: 'G13', calistir: bos },
   { ad: 'İsyan kontrolü ve yayılması', gorev: 'G13', calistir: bos },
   { ad: 'Ajan görevleri', gorev: 'G19', calistir: bos },

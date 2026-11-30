@@ -12,6 +12,7 @@ import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { gidaDengesi } from './gida';
 import { enerjiPlanla } from './enerji';
+import { askereAlmaTahmini, orduPetrolIhtiyaci } from './ordu';
 import { yuvarla } from './sayi';
 
 /** Hangi kaynağı hangi ülke özelliği artırır */
@@ -74,10 +75,12 @@ function uret(d: OyunDurumu, ulke: string, stok: Stok): Partial<Record<Kaynak, n
 export function uretimDegisimi(d: OyunDurumu, ulke = d.oyuncu): Partial<Record<Kaynak, number>> {
   const once = { ...d.ulkeler[ulke].stok };
   const stok = { ...once };
+  stok['Petrol'] = Math.max(0, (stok['Petrol'] ?? 0) - orduPetrolIhtiyaci(d, ulke));
   for (const k of enerjiPlanla(d, ulke, stok).kaynaklar) if (k.yakit && k.yakilan) stok[k.yakit] = (stok[k.yakit] ?? 0) - k.yakilan;
   uret(d, ulke, stok);
   isle(d, ulke, stok, d.tur + 1);
   stok['Gıda'] = Math.max(0, (stok['Gıda'] ?? 0) + gidaDengesi(d, ulke).net);
+  stok['Demir'] = (stok['Demir'] ?? 0) - askereAlmaTahmini({ ...d, ulkeler: { ...d.ulkeler, [ulke]: { ...d.ulkeler[ulke], stok } } }, ulke).demir;
   const fark: Partial<Record<Kaynak, number>> = {};
   for (const k of new Set([...Object.keys(once), ...Object.keys(stok)]) as Set<Kaynak>) {
     const f = (stok[k] ?? 0) - (once[k] ?? 0);

@@ -48,8 +48,9 @@ Durum: `[ ]` bekliyor · `[~]` sürüyor · `[x]` bitti
 - [x] **G10. Enerji**
   Eyalet eyalet enerji, rüzgar, baraj, doğalgaz rafinerisi, nükleer santral, petrol dağılımı.
   Sonuç: `src/oyun/enerji.ts` (ihtiyaç, kaynaklar, öncelikli dağıtım, yakıt yakma, başlangıç enerjisi, enerji aç/kes, petrol payı). Üst çubukta karşılanan/ihtiyaç, eyalet panelinde Enerjiyi kes / Enerji sağla, Ülke sayfasında enerji kartı ve petrol payı, enerji haritasında kesilen eyaletler ayrı renkte. Kurallar TASARIM v0.8'de.
-- [ ] **G11. Ordu**
+- [x] **G11. Ordu**
   Askere alma (nüfus + demir), başkentte toplanma, bölme (en az 10B), yürütme, petrol cezası.
+  Sonuç: `src/oyun/ordu.ts` (askere alma ve tahmini, demir, başkentte toplanma, rota, yürüyüş, bölme, birleştirme, durdurma, petrol oranı ve güç çarpanı). Haritada ordu işaretleri (ekranda sabit boy, uzaktayken yabancılar gizli) ve rota çizgisi; ordu paneli (Yürüt, Durdur, Böl, Birleştir), eyalet panelinde askere alma seçimi, Ordularım panelinde askere alma ve petrol özeti. Kurallar TASARIM v0.8'de.
 - [ ] **G12. Savaş**
   Savaş bahanesi (5 tur) ve sürpriz savaş, çarpışma çözümü, fetih, başkent alınınca stok aktarımı, savaş raporu.
 - [ ] **G13. Asimilasyon, mutluluk, isyan**

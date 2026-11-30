@@ -55,7 +55,7 @@ export function baslangicCiftlikleri(eyaletler: EyaletDurumu[]): void {
 }
 
 /** Küsuratı olasılıkla yuvarlar (0,3 → %30 ihtimalle 1); küçük eyaletler de zamanla büyür. */
-function olasilikla(deger: number, r: Rastgele): number {
+export function olasilikla(deger: number, r: Rastgele): number {
   const tam = Math.floor(deger);
   return tam + (r.sonraki() < deger - tam ? 1 : 0);
 }

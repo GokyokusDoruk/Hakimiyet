@@ -15,13 +15,20 @@ const TIKLAMA_ESIGI = 8;
 export interface HaritaSecenekleri {
   secince?: (id: number | null) => void;
   modDegisince?: (m: HaritaModu) => void;
+  /** Ordu işaretine dokununca */
+  orduSecince?: (id: number) => void;
 }
+
+/** Bu genişlikten (harita birimi) uzak görünümde yabancı ordular gizlenir; kalabalık olmasın. */
+const YABANCI_ORDU_GENISLIGI = 700;
 
 export class HaritaGorunumu {
   readonly kok: HTMLDivElement;
   private svg: SVGSVGElement;
   private yollar: SVGPathElement[] = [];
   private secimCizgisi: SVGPathElement;
+  private orduG: SVGGElement;
+  private seciliOrdu: number | null = null;
   private lejantKutusu: HTMLDivElement;
   private modDugmeleri = new Map<HaritaModu, HTMLButtonElement>();
   private v: Kutu = { x: 0, y: 0, w: HARITA.genislik, h: HARITA.yukseklik };
@@ -70,8 +77,11 @@ export class HaritaGorunumu {
     }
     const baskentG = document.createElementNS(SVG, 'g');
     baskentG.setAttribute('class', 'baskentler');
-    this.svg.append(eyaletG, sinirG, denizG, this.secimCizgisi, baskentG);
+    this.orduG = document.createElementNS(SVG, 'g');
+    this.orduG.setAttribute('class', 'ordular');
+    this.svg.append(eyaletG, sinirG, denizG, this.secimCizgisi, baskentG, this.orduG);
     this.baskentleriCiz(baskentG);
+    this.ordulariCiz();
 
     const modCubugu = document.createElement('div');
     modCubugu.className = 'harita-modlari';
@@ -108,11 +118,51 @@ export class HaritaGorunumu {
     }
   }
 
+  /** Ordu işaretleri: eyalet merkezinde, aynı eyaletteki ordular alt alta; yürüyenlerin rotası kesikli çizgi. */
+  private ordulariCiz(): void {
+    const g = this.orduG;
+    g.replaceChildren();
+    const sayac = new Map<number, number>();
+    for (const o of this.d.ordular) {
+      const e = HARITA.eyaletler[o.eyalet];
+      const benim = o.sahip === this.d.oyuncu;
+      if (benim && o.rota?.length) {
+        const cizgi = document.createElementNS(SVG, 'polyline');
+        cizgi.setAttribute('class', 'rota');
+        cizgi.setAttribute('points', [o.eyalet, ...o.rota].map(i => `${HARITA.eyaletler[i].x},${HARITA.eyaletler[i].y}`).join(' '));
+        g.prepend(cizgi);
+      }
+      const sira = sayac.get(o.eyalet) ?? 0;
+      sayac.set(o.eyalet, sira + 1);
+      const yazi = `${o.askerBin.toLocaleString('tr-TR')}B`;
+      const gen = yazi.length * 6.6 + 10;
+      const isaret = document.createElementNS(SVG, 'g');
+      isaret.setAttribute('class', `ordu ${benim ? 'benim' : 'yabanci'}${o.rota?.length ? ' yuruyor' : ''}${o.id === this.seciliOrdu ? ' secili' : ''}`);
+      isaret.dataset.ordu = String(o.id);
+      // Ekranda hep aynı boyda: haritada konumlanır, ölçek CSS değişkeniyle küçülür
+      isaret.style.transform = `translate(${e.x}px, ${e.y}px) scale(var(--olcek, 1)) translate(${-gen / 2}px, ${8 + sira * 20}px)`;
+      const kutu = document.createElementNS(SVG, 'rect');
+      kutu.setAttribute('width', String(gen)); kutu.setAttribute('height', '17'); kutu.setAttribute('rx', '4');
+      const metin = document.createElementNS(SVG, 'text');
+      metin.setAttribute('x', String(gen / 2)); metin.setAttribute('y', '12.5');
+      metin.textContent = yazi;
+      isaret.append(kutu, metin);
+      g.append(isaret);
+    }
+  }
+
+  /** Seçili orduyu vurgular (null: hiçbiri). */
+  orduVurgula(id: number | null): void {
+    this.seciliOrdu = id;
+    this.ordulariCiz();
+  }
+
   /** Durum değişince (tur bitince) renkleri yeniler. */
   durumGuncelle(d: OyunDurumu): void {
     this.d = d;
     this.boya();
     this.baskentleriCiz(this.svg.querySelector('.baskentler')!);
+    this.ordulariCiz();
   }
 
   modSec(m: HaritaModu): void {
@@ -171,6 +221,8 @@ export class HaritaGorunumu {
       this.svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
       // Başkent noktaları ekranda hep aynı boyda kalsın
       this.svg.style.setProperty('--nokta', String((w / this.ekran.w) * 3.5));
+      this.svg.style.setProperty('--olcek', String(w / this.ekran.w));
+      this.svg.classList.toggle('uzak', w > YABANCI_ORDU_GENISLIGI);
     });
   }
 
@@ -213,7 +265,10 @@ export class HaritaGorunumu {
       if (!this.parmaklar.has(e.pointerId)) return;
       this.parmaklar.delete(e.pointerId);
       if (e.type === 'pointerup' && this.parmaklar.size === 0 && this.surukleme < TIKLAMA_ESIGI) {
-        const hedef = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGPathElement>('path[data-id]');
+        const ust = document.elementFromPoint(e.clientX, e.clientY);
+        const ordu = ust?.closest<SVGGElement>('[data-ordu]');
+        if (ordu) { this.secenek.orduSecince?.(Number(ordu.dataset.ordu)); return; }
+        const hedef = ust?.closest<SVGPathElement>('path[data-id]');
         this.sec(hedef ? Number(hedef.dataset.id) : null);
       }
     };

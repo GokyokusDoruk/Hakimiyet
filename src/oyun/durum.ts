@@ -37,6 +37,10 @@ export interface UlkeDurumu {
   atilimlar: string[];
   /** Petrol stoğunun her tur en fazla yüzde kaçı enerjiye çevrilebilir (0–100, kalanı orduya) */
   petrolEnerjiPayi: number;
+  /** Başkentte toplanan, henüz orduya katılmamış yeni askerler (bin; 10 bini bulunca ordu olur) */
+  toplananAskerBin: number;
+  /** Son tur yürüyen orduların petrol ihtiyacının karşılanan oranı (0–1) */
+  petrolOrani: number;
 }
 
 export interface InsaatIsi {
@@ -67,6 +71,8 @@ export interface EyaletDurumu {
   enerjiAcik: boolean;
   /** Bu tur enerjisi gerçekten karşılandı mı (dağıtımın sonucu) */
   enerjili: boolean;
+  /** Bu eyaletten bugüne kadar askere alınan (bin kişi); askere alma hedefi buna göre hesaplanır */
+  alinanAskerBin: number;
 }
 
 export interface Ordu {
@@ -74,9 +80,10 @@ export interface Ordu {
   sahip: string;
   eyalet: number;
   askerBin: number;
-  /** Yürüyorsa hedef eyalet ve kalan tur */
-  hedef?: number;
-  kalanTur?: number;
+  /** Yürüyorsa gideceği eyaletler sırasıyla (ilki bir sonraki adım) */
+  rota?: number[];
+  /** Bir sonraki eyalete doğru ilerleme, üçte bir birimle (3 = vardı) */
+  ilerleme?: number;
 }
 
 export interface RaporSatiri {
@@ -127,7 +134,7 @@ export function turTarihi(tur: number): { yil: number; ay: number; metin: string
 function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
   return {
     anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
-    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0,
+    teknoloji: {}, arastirmaSirasi: [], savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1,
   };
 }
 
@@ -148,7 +155,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
-    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true, enerjili: true,
+    vergi: 2, askereAlma: 1, binalar: { ...BASLANGIC_BINALARI }, insaatSirasi: [], enerjiAcik: true, enerjili: true, alinanAskerBin: 0,
   }));
 
   // Kalabalık ülkeler kıtlıkla başlamasın (G9)
@@ -157,6 +164,9 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
     baslangicCiftlikleri(benim);
     baslangicEnerjisi(benim, ulkeler[ulke].baskent); // G10: her ülke enerjisi yetecek kadar rüzgar ve barajla başlar
   }
+
+  // Başlangıç ordusu (nüfusun binde 4'ü) eyaletlerden alınmış sayılır; askere alma hedefi bunu bilir
+  for (const e of eyaletler) if (e.sahip !== null && e.sahip in OYNANABILIR) e.alinanAskerBin = Math.round(e.nufusBin * 0.004);
 
   const ordular: Ordu[] = [];
   let sonrakiOrduId = 1;

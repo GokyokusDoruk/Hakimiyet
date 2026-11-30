@@ -45,6 +45,7 @@ describe('üretim', () => {
 
   it('tur sonunda üretim stoğa eklenir ve tahmin tutar', () => {
     const d = yeniOyun({ oyuncu: 'Turkey' });
+    for (const e of d.eyaletler) e.askereAlma = 0; // askere alma demiri olasılıklı, tahmin beklenen değer
     const tahmin = uretimDegisimi(d);
     const s = turuBitir(d);
     for (const [k, n] of Object.entries(tahmin)) {

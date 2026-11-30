@@ -6,6 +6,8 @@ import { eyaletGidaUretimi, gidaDengesi, gidaTuketimi, nufusArtisOrani } from '.
 
 describe('gıda ve nüfus', () => {
   const d = yeniOyun({ oyuncu: 'Turkey' });
+  // Askere alma nüfusu düşürmesin
+  for (const e of d.eyaletler) e.askereAlma = 0;
 
   it('üretim tablosu ve tüketim: 10 milyon kişi başına 1', () => {
     const e = structuredClone(d.eyaletler[d.ulkeler.Turkey.baskent]);
