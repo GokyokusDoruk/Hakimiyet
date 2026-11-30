@@ -14,6 +14,7 @@ import type { TurBaglami } from './tur';
 import { savasta } from './savas';
 import { sinirla } from './sayi';
 import { anlasmalariBitir } from './ticaret';
+import { botlarTepki } from './bot';
 
 export const ATOM_MUTLULUK_BEDELI = 20;
 
@@ -65,6 +66,9 @@ export function bombaAt(d: OyunDurumu, ulke: string, hedef: number, rapor?: TurB
     anlasmalariBitir(d, ulke, s);
   }
 
+  // Bütün dünya tepki gösterir: botların tutumu düşer, gerginlik kalıcı olarak artar
+  if (ulke === d.oyuncu) botlarTepki(d, -50);
+  d.gerginlikEk += 20;
   const yaz = (metin: string) => rapor?.('savas', metin);
   if (ulke === d.oyuncu || [...vurulan].includes(d.oyuncu)) {
     yaz(`${HARITA.ulkeler[ulke].ad} ${HARITA.eyaletler[hedef].ad} eyaletine atom bombası attı: ${alan.length} eyalette `

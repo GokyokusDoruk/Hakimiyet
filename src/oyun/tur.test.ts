@@ -44,7 +44,9 @@ describe('yeni oyun', () => {
 
 describe('tur motoru', () => {
   it('aşamalar tasarımdaki sırada', () => {
+    // Emirler (TASARIM 12, adım 2): botlar turun başında emir verir, sonra çözüm sırası
     expect(ASAMALAR.map(a => a.ad)).toEqual([
+      'Bot emirleri',
       'Ticaret teslimatları', 'Ordu hareketleri ve savaşlar', 'Toprak değişimleri ve komşuluklar', 'Üretim ve tüketim',
       'Ordu artışı', 'Refah, mutluluk, güvenlik, bağlılık', 'İsyan kontrolü ve yayılması', 'Ajan görevleri',
       'Bina sıraları ve araştırma', 'Kazanma ve kaybetme kontrolü',

@@ -94,6 +94,16 @@
 - **Teknoloji çal** (rakip ülke): görev sonunda hedefin senden ileride olduğu teknolojilerden rastgele birinde +1 seviye.
 - **Yakalanma** (saldırı görevleri, her tur): %10 + (hedefin seviyesi − seninki) × %8 + CounterSpy %30; %3–90 arası. Yakalanan görev biter; olay iki tarafın raporuna ve "Yakalanan operasyonlar" listesine düşer.
 
+### Botlar (G20)
+- **Seçim:** en fazla 10 bot: oyuncunun başkentine en yakın 6 oynanabilir ülke + en kalabalık 4. Diğer herkes pasif. 6 tip (Saldırgan / Dengeli / Savunmacı × ticaret seven / istemeyen) karıştırılıp sırayla dağıtılır.
+- **Dünya gerginliği** %0–100: ilk 30 tur 0, 90. turda 100; atom bombası kalıcı olarak +20 ekler. Botun her tur savaş açma ihtimali = tip ihtimali (Saldırgan %8, Dengeli %3,5, Savunmacı %0,5) × gerginlik.
+- **Savaş açma:** ordusu hedefinkinin belli katından büyükse (Saldırgan 1,3, Dengeli 1,6, Savunmacı 2,5) en zayıf komşuya bahane hazırlar, hazır olunca ilan eder. Botlar birbirleriyle de savaşır.
+- **Lidere tepki:** bir ülke dünya eyaletlerinin %25'ini geçerse ona sınırı olan botlar ona bahane hazırlayıp savaş açar; lider varken başka savaş açılmaz.
+- **Ordu:** savaşta, saldırı/savunma oranı en iyi olan komşu düşman ya da özerk eyalete yürür (başkentler daha cazip); başkentteki tek ordu yarısını bırakır.
+- **Ekonomi:** vergi altına ve isyan riskine göre, askere alma tipe ve savaşa göre; tur başına bir inşaat (gıda, enerji, kale, karakol, madenler, eğitim, hastane sırasıyla); 2 araştırma sırada; gıda yetmezse komşudan altınla gıda alır; başkentte CounterSpy.
+- **Oyuncuya tutum** (−100…100): oyuncu ona bahane üretirse −30, savaş açarsa −100 (diğer botlar −5, sürprizse −10), atom bombası atarsa hepsi −50, casusu yakalanırsa −15; süren ticaret her tur +1. Tutumu kötü bot ticaret teklifini reddeder; ticaret istemeyen bot düzenli anlaşma yapmaz; botlar tutumu kötü oyuncuya daha kolay saldırır.
+- Barış yapma yok (sonraki sürümlerde diplomasiyle). `yeniOyun` varsayılan olarak botsuz başlar (testler ve simülasyon için); oyun ekranı 10 botla başlatır.
+
 
 > Bölümler en yeniden eskiye sıralı: **v0.7 → v0.6 → v0.5 → v0.4 → ana metin.** Çelişki olursa en yeni bölüm geçerlidir. Görev listesi: `docs/GOREVLER.md`.
 

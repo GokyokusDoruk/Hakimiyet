@@ -9,6 +9,7 @@ import type { Rastgele } from './rastgele';
 import type { TurBaglami } from './tur';
 import { sinirla } from './sayi';
 import { tek, TEKNOLOJI_ANAHTARLARI } from './teknoloji';
+import { tutumDegistir } from './bot';
 
 export type GorevTipi = 'koruma' | 'karisiklik' | 'teknoloji';
 
@@ -141,6 +142,7 @@ export function istihbaratAsamasi({ d, r, rapor }: TurBaglami): void {
         d.gorevler = d.gorevler.filter(x => x !== g);
         const metin = `${HARITA.ulkeler[g.sahip].ad} ajanı ${yer} hedefinde ${GOREV_BILGISI[g.tip].ad.toLocaleLowerCase('tr')} görevinde yakalandı.`;
         if (benim || hedefUlke === d.oyuncu) { rapor('uyari', metin); kaydet(d, metin, true); }
+        if (benim) tutumDegistir(d, hedefUlke, -15);
         continue;
       }
       if (g.tip === 'karisiklik') {

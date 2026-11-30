@@ -25,7 +25,7 @@ export function ticaretSayfasi(d: OyunDurumu, s: TicaretSecimi): string {
     ${komsular.map(k => {
       const t = talepArz(d, k), savas = savasta(d, ben, k);
       return `<button type="button" class="komsu ${k === s.ortak ? 'secili-komsu' : ''}" data-eylem="ticaret-ortak" data-v="${k}" ${savas ? 'disabled' : ''}>
-        <span class="komsu-ust"><b>${ad(k)}</b>${k === s.ortak ? '<span class="etiket">SEÇİLİ</span>' : ''}${savas ? '<span class="etiket kirmizi-etiket">SAVAŞTA</span>' : ''}</span>
+        <span class="komsu-ust"><b>${ad(k)}</b><span class="soluk ince">${d.ulkeler[k].rol === 'bot' ? `rakip · ${d.ulkeler[k].botTipi!.ticaret ? 'ticaret seven' : 'ticaret istemeyen'} · tutum ${d.ulkeler[k].tutum}` : 'pasif'}</span>${k === s.ortak ? '<span class="etiket">SEÇİLİ</span>' : ''}${savas ? '<span class="etiket kirmizi-etiket">SAVAŞTA</span>' : ''}</span>
         <small><b>Talep ettikleri:</b> ${t.talep.slice(0, 5).join(', ') || 'yok'}<br><b>Verebildikleri:</b> ${t.arz.slice(0, 6).join(', ') || 'yok'}</small></button>`;
     }).join('') || '<p class="soluk">Komşun yok.</p>'}</div>`;
 

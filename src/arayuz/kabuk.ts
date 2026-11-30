@@ -23,6 +23,7 @@ import { ticaretSayfasi, type TicaretSecimi } from './ticaretSayfasi';
 import { gorunenBilgi, istihbaratSayfasi, type GorevSecimi } from './istihbaratSayfasi';
 import { gorevBaslat, gorevIptal, gorunurlukFarki, GORUNURLUK, orduYazisi, type GorevTipi } from '../oyun/istihbarat';
 import { dalBilgisi } from '../oyun/teknoloji';
+import { botTipiAdi, dunyaGerginligi, lider } from '../oyun/bot';
 import { anlasmaIptal, komsuUlkeler, teklifGonder } from '../oyun/ticaret';
 import { arastirmaCikar, arastirmaEkle, arastirmaOneAl } from '../oyun/teknoloji';
 import { atilimYap, type AtilimId } from '../oyun/atilim';
@@ -435,6 +436,7 @@ export class Kabuk {
         ${ilerleme('Ortalama bağlılık', o.ortalamaBaglilik, o.hedefBaglilik, 'var(--green)')}
       </div>
       <div class="kart"><h4>Ülke özelliği <span class="sag">${oz.ad}</span></h4><p class="soluk">${oz.aciklama}</p></div>
+      ${this.dunyaKarti()}
       ${this.yonetimKarti()}
       ${this.atomKarti()}
       ${this.uyariKarti()}
@@ -554,6 +556,21 @@ export class Kabuk {
       <button type="button" class="dugme genis-ince kirmizi" style="margin-top:10px" data-eylem="bomba-at" data-id="${hedef}">Bombayı at</button>`, 'Vazgeç');
   }
 
+  /** Dünya: gerginlik, lider, rakipler */
+  private dunyaKarti(): string {
+    const d = this.d, g = dunyaGerginligi(d), l = lider(d);
+    const botlar = Object.values(d.ulkeler).filter(u => u.rol === 'bot');
+    const ben = d.ulkeler[d.oyuncu];
+    return `<div class="kart"><h4>Dünya <span class="sag">${l ? `lider: ${ulkeAdi(l)}` : 'lider yok'}</span></h4>
+      <div class="ayir"><span>Dünya gerginliği</span><b>%${g}</b></div>
+      <div class="ilerleme"><i style="width:${g}%;background:${g < 40 ? 'var(--green)' : g < 75 ? 'var(--yellow)' : 'var(--red)'}"></i></div>
+      <p class="soluk ince" style="margin-bottom:6px">${g === 0 ? 'Dünya sakin: botlar henüz savaş açmıyor.' : g < 75 ? 'Genişleme dönemi: botlar fırsat kolluyor.' : 'Büyük savaşlar dönemi.'}${l ? ` ${ulkeAdi(l)} dünyanın dörtte birini geçti: komşu botlar ona yöneliyor.` : ''}</p>
+      ${botlar.map(u => `<div class="satir"><span>${u.hayatta ? '' : '<s>'}${ulkeAdi(u.anahtar)}${u.hayatta ? '' : '</s>'} <span class="soluk ince">${botTipiAdi(u.botTipi!)}</span></span>
+        <span class="v ince">${!u.hayatta ? 'yıkıldı' : ben.savaslar.includes(u.anahtar) ? '<span class="neg">savaştasın</span>' : u.bahaneler[d.oyuncu] !== undefined ? '<span class="neg">sana bahane hazırlıyor</span>'
+          : u.savaslar.length ? `savaşta: ${u.savaslar.map(ulkeAdi).join(', ')}` : 'barışta'} · tutum ${u.tutum > 0 ? '+' : ''}${u.tutum}</span></div>`).join('')}
+    </div>`;
+  }
+
   /** Ülke sayfasındaki yönetim şekli seçimi */
   private yonetimKarti(): string {
     const d = this.d, u = d.ulkeler[d.oyuncu], kilit = yonetimKilidi(d, d.oyuncu);
@@ -671,7 +688,8 @@ export class Kabuk {
       .map(([k, sv]) => `${dalBilgisi(k).ad} ${sv}`).join(', ') || 'yok';
     const stoklar = (Object.entries(u.stok) as [string, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 5)
       .map(([k, n]) => `${sayi(n)} ${k}`).join(', ') || 'boş';
-    return `${satir('Durum', u.rol === 'pasif' ? 'Pasif ülke' : u.rol === 'bot' ? 'Rakip' : 'Oyuncu')}
+    return `${satir('Durum', u.rol === 'pasif' ? 'Pasif ülke · sadece kendini savunur' : u.rol === 'bot' ? `Rakip · ${botTipiAdi(u.botTipi!)}` : 'Oyuncu')}
+      ${u.rol === 'bot' ? satir('Sana tutumu', `<span class="${u.tutum < 0 ? 'neg' : u.tutum > 0 ? 'pos' : ''}">${u.tutum > 0 ? '+' : ''}${u.tutum}</span>`) : ''}
       ${satir('Yönetim', `${u.yonetim} · ${d.eyaletler.filter(x => x.sahip === sahip).length} eyalet`)}
       ${f >= GORUNURLUK.kesinOrdu ? satir('Mutluluk', `%${d.eyaletler[id].mutluluk}`) : ''}
       ${f >= GORUNURLUK.teknoloji ? satir('Teknoloji', tekler) : ''}

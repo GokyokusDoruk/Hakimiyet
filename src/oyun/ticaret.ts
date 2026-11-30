@@ -11,6 +11,7 @@ import type { TurBaglami } from './tur';
 import { etki } from './ekonomi';
 import { savasta } from './savas';
 import { yuvarla } from './sayi';
+import { tutumDegistir } from './bot';
 
 /** Ticareti yapılabilen kaynaklar ve altın karşılığı değerleri (Altın = 1) */
 export const TICARET_DEGERI: Record<Kaynak, number> = { ...KAYNAK_DEGERI, 'Altın': 1 };
@@ -76,6 +77,11 @@ export function teklifKontrol(d: OyunDurumu, ulke: string, t: Teklif): string | 
   if (!Number.isInteger(t.kat) || t.kat < 1) return 'Geçersiz miktar';
   if (!komsuUlkeler(d, ulke).includes(t.ortak)) return 'Sadece komşularla ticaret yapılır';
   if (savasta(d, ulke, t.ortak)) return 'Savaştaki ülkeyle ticaret yapılmaz';
+  const ortak = d.ulkeler[t.ortak];
+  if (ortak.rol === 'bot' && ulke === d.oyuncu) {
+    if (!ortak.botTipi?.ticaret && t.duzenli) return `${HARITA.ulkeler[t.ortak].ad} düzenli ticaret istemiyor`;
+    if (ortak.tutum < (ortak.botTipi?.ticaret ? -40 : -10)) return `${HARITA.ulkeler[t.ortak].ad} sana güvenmiyor (tutum ${ortak.tutum})`;
+  }
   const m = teklifMiktari(t);
   if ((d.ulkeler[ulke].stok[t.ver] ?? 0) < m.ver) return `Elinde yeterli ${t.ver} yok`;
   if ((d.ulkeler[t.ortak].stok[t.al] ?? 0) - m.al < yedek(t.al)) return `${HARITA.ulkeler[t.ortak].ad} bu kadar ${t.al} veremez`;
@@ -141,5 +147,8 @@ export function ticaretAsamasi({ d, rapor }: TurBaglami): void {
       continue;
     }
     takasYap(d, a.a, a.b, a.aVerir, a.aMiktar, a.bVerir, a.bMiktar);
+    // Oyuncuyla süren ticaret botun tutumunu yavaşça iyileştirir
+    if (a.a === d.oyuncu) tutumDegistir(d, a.b, 1);
+    if (a.b === d.oyuncu) tutumDegistir(d, a.a, 1);
   }
 }

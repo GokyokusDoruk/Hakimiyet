@@ -14,6 +14,7 @@ import { isyanAsamasi, toplumAsamasi } from './toplum';
 import { arastirmaAsamasi } from './teknoloji';
 import { ticaretAsamasi } from './ticaret';
 import { istihbaratAsamasi } from './istihbarat';
+import { botAsamasi } from './bot';
 import { insaatAsamasi } from './insaat';
 import { uretimAsamasi } from './uretim';
 import { turTarihi, type OyunDurumu, type RaporSatiri } from './durum';
@@ -55,6 +56,7 @@ function sonKontrol({ d, rapor }: TurBaglami): void {
 }
 
 export const ASAMALAR: Asama[] = [
+  { ad: 'Bot emirleri', gorev: 'G20', calistir: b => botAsamasi(b) },
   { ad: 'Ticaret teslimatları', gorev: 'G18', calistir: b => ticaretAsamasi(b) },
   // Yürüyüş ve petrol (G11), çarpışma ve fetih (G12).
   { ad: 'Ordu hareketleri ve savaşlar', gorev: 'G11–G12', calistir: b => hareketAsamasi(b) },

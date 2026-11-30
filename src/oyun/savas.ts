@@ -11,6 +11,7 @@ import { etki } from './ekonomi';
 import { gucCarpani } from './ordu';
 import { sinirla, yuvarla } from './sayi';
 import { anlasmalariBitir } from './ticaret';
+import { botlarTepki, tutumDegistir } from './bot';
 
 /** Savaş açmanın mutluluk bedeli (bütün eyaletlerde, puan) */
 export const SAVAS_MUTLULUK = { bahane: 5, surpriz: 15 } as const;
@@ -57,6 +58,7 @@ export function bahaneUret(d: OyunDurumu, ulke: string, hedef: string): void {
   hedefKontrol(d, ulke, hedef);
   if (bahaneKalan(d, ulke, hedef) !== null) throw new Error('Bu ülkeye zaten bahane hazırlanıyor');
   d.ulkeler[ulke].bahaneler[hedef] = d.tur + SAVAS_BAHANESI_TUR;
+  if (ulke === d.oyuncu) tutumDegistir(d, hedef, -30);
   mutlulukDusur(d, ulke, SAVAS_MUTLULUK.bahane);
 }
 
@@ -69,6 +71,7 @@ export function savasAc(d: OyunDurumu, ulke: string, hedef: string, surpriz: boo
   delete d.ulkeler[ulke].bahaneler[hedef];
   if (surpriz) mutlulukDusur(d, ulke, SAVAS_MUTLULUK.surpriz);
   anlasmalariBitir(d, ulke, hedef);
+  if (ulke === d.oyuncu) botlarTepki(d, surpriz ? -10 : -5, hedef, -100);
 }
 
 // ---------- Güç ----------

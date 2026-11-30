@@ -10,7 +10,8 @@ import {
 import { BASLANGIC, OYUN_SURELERI, type YonetimSekli } from '../veri/tablolar';
 import { baslangicCiftlikleri } from './gida';
 import { baslangicEnerjisi } from './enerji';
-import { tohumOf } from './rastgele';
+import { Rastgele, tohumOf } from './rastgele';
+import { botSec, botTipleri, type BotTipi } from './bot';
 import type { Anlasma } from './ticaret';
 import type { AjanGorevi, IstihbaratKaydi } from './istihbarat';
 
@@ -49,6 +50,10 @@ export interface UlkeDurumu {
   petrolOrani: number;
   /** Elindeki atom bombası sayısı */
   atomBombasi: number;
+  /** Botun tipi (sadece botlarda) */
+  botTipi?: BotTipi;
+  /** Botun oyuncuya tutumu (−100…100) */
+  tutum: number;
 }
 
 export interface InsaatIsi {
@@ -130,6 +135,8 @@ export interface OyunDurumu {
   sonrakiGorevId: number;
   /** Oyuncunun gördüğü son istihbarat olayları (yakalanan ve bilinmeyen operasyonlar) */
   istihbaratKaydi: IstihbaratKaydi[];
+  /** Dünya gerginliğine olayların (atom bombası gibi) eklediği kalıcı puan */
+  gerginlikEk: number;
   /** Son turun raporu (tur başında gösterilir) */
   rapor: RaporSatiri[];
   sonuc: OyunSonu | null;
@@ -140,6 +147,8 @@ export interface YeniOyunAyarlari {
   sure?: OyunSuresi;
   /** Verilmezse oyuncu ülkesinden türetilir */
   tohum?: number;
+  /** Bot sayısı (en fazla 10). Verilmezse 0: diğer herkes pasif (testler ve denge simülasyonu için) */
+  botSayisi?: number;
 }
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -154,7 +163,7 @@ export function turTarihi(tur: number): { yil: number; ay: number; metin: string
 function yeniUlke(anahtar: string, rol: UlkeRolu, baskent: number): UlkeDurumu {
   return {
     anahtar, rol, hayatta: true, baskent, stok: baslangicStoku(anahtar), yonetim: 'Nötr', yonetimKilidiBitis: 0,
-    teknoloji: {}, arastirmaSirasi: [], arastirmaIlerlemesi: {}, savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1, atomBombasi: 0,
+    teknoloji: {}, arastirmaSirasi: [], arastirmaIlerlemesi: {}, savaslar: [], bahaneler: {}, atilimlar: [], petrolEnerjiPayi: 0, toplananAskerBin: 0, petrolOrani: 1, atomBombasi: 0, tutum: 0,
   };
 }
 
@@ -169,9 +178,12 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
   for (const anahtar of Object.keys(HARITA.ulkeler)) {
     const oynanabilir = anahtar in OYNANABILIR;
     const baskent = oynanabilir ? baskentEyaleti(anahtar).id : HARITA.eyaletler.find(e => e.ulke === anahtar)!.id;
-    // Botlar G20'de seçilecek; şimdilik oyuncu dışındaki herkes pasif.
     ulkeler[anahtar] = yeniUlke(anahtar, anahtar === oyuncu ? 'oyuncu' : 'pasif', baskent);
   }
+  // Botlar: oyuncuya yakın ve kalabalık ülkeler; tipleri tohumla belirlenir (oyunun zarını etkilemez)
+  const botlar = botSec(oyuncu, ayarlar.botSayisi ?? 0);
+  const tipler = botTipleri(botlar, new Rastgele((ayarlar.tohum ?? tohumOf(oyuncu)) ^ 0x9e3779b9));
+  for (const b of botlar) { ulkeler[b].rol = 'bot'; ulkeler[b].botTipi = tipler[b]; }
 
   const eyaletler: EyaletDurumu[] = HARITA.eyaletler.map(e => ({
     id: e.id, sahip: e.ulke, cekirdek: e.ulke, nufusBin: nufus.get(e.id) ?? 0, baglilik: 100, mutluluk: 60,
@@ -197,7 +209,7 @@ export function yeniOyun(ayarlar: YeniOyunAyarlari): OyunDurumu {
 
   return {
     surum: DURUM_SURUMU, tur: 0, sure, oyuncu, rastgele: ayarlar.tohum ?? tohumOf(oyuncu),
-    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1, gorevler: [], sonrakiGorevId: 1, istihbaratKaydi: [],
+    ulkeler, eyaletler, ordular, sonrakiOrduId, anlasmalar: [], sonrakiAnlasmaId: 1, gorevler: [], sonrakiGorevId: 1, istihbaratKaydi: [], gerginlikEk: 0,
     rapor: [{ tur: 0, tip: 'bilgi', metin: `${turTarihi(0).metin}: ${HARITA.ulkeler[oyuncu].ad} yönetimi devraldın.` }],
     sonuc: null,
   };
