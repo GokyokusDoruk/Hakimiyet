@@ -3,7 +3,7 @@ import { HARITA } from '../veri/harita';
 import { yeniOyun, type OyunDurumu } from './durum';
 import { turuBitir } from './tur';
 import {
-  adimTuru, askerDemiri, askerHedefi, askereAlmaAyarla, askereAlmaBeklentisi, gucCarpani, orduBirlestir, orduBol,
+  adimTuru, askerDemiri, gidilebilirEyaletler, askerHedefi, askereAlmaAyarla, askereAlmaBeklentisi, gucCarpani, orduBirlestir, orduBol,
   orduPetrolu, rotaBul, yuruyusEmri,
 } from './ordu';
 
@@ -69,6 +69,15 @@ describe('ordu emirleri', () => {
     const ana = orduBirlestir(d, 'Turkey', o.eyalet)!;
     expect(ana.askerBin).toBe(256);
     expect(d.ordular.filter(x => x.sahip === 'Turkey')).toHaveLength(1);
+  });
+
+  it('gidilebilir eyaletler: barışta kendi toprakları, savaşta düşmanınkiler de', () => {
+    const d = yeniOyun({ oyuncu: 'Turkey' });
+    const bas = d.ulkeler.Turkey.baskent;
+    const g = gidilebilirEyaletler(d, 'Turkey', bas);
+    expect(g.sort()).toEqual(d.eyaletler.filter(e => e.sahip === 'Turkey' && e.id !== bas).map(e => e.id).sort());
+    d.ulkeler.Turkey.savaslar.push('Greece'); d.ulkeler.Greece.savaslar.push('Turkey');
+    expect(gidilebilirEyaletler(d, 'Turkey', bas)).toContain(d.ulkeler.Greece.baskent);
   });
 
   it('rota sadece kendi topraklarından geçer', () => {

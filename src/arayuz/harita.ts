@@ -7,6 +7,10 @@ import { OYNANABILIR } from '../veri/ulkeler';
 import type { OyunDurumu } from '../oyun/durum';
 import { birlestir, kaydir, sigdir, sinirla, yakinlas, yolKutusu, type Boyut, type Kutu } from './gorunum';
 import { orduYazisi } from '../oyun/istihbarat';
+import { eyaletVergisi } from '../oyun/ekonomi';
+import { eyaletUretimi } from '../oyun/uretim';
+import { eyaletGidaUretimi } from '../oyun/gida';
+import { BINA } from '../veri/tablolar';
 import { OrduKatmani } from './ordu3d';
 import { eyaletRengi, HARITA_MODLARI, lejant, MOD_ADI, type HaritaModu } from './modlar';
 
@@ -23,6 +27,8 @@ export interface HaritaSecenekleri {
 
 /** Bu genişlikten (harita birimi) uzak görünümde yabancı ordular gizlenir; kalabalık olmasın. */
 const YABANCI_ORDU_GENISLIGI = 700;
+/** Bu genişlikten uzakta eyalet etiketleri gizlenir */
+const ETIKET_GENISLIGI = 420;
 
 export class HaritaGorunumu {
   readonly kok: HTMLDivElement;
@@ -30,6 +36,9 @@ export class HaritaGorunumu {
   private yollar: SVGPathElement[] = [];
   private secimCizgisi: SVGPathElement;
   private orduG: SVGGElement;
+  private etiketG: SVGGElement;
+  private gidilebilir: number[] = [];
+  private gidilebilirG: SVGGElement;
   private seciliOrdu: number | null = null;
   /** Yürüyen orduların 3D askerleri (G24) */
   private katman: OrduKatmani;
@@ -83,7 +92,12 @@ export class HaritaGorunumu {
     baskentG.setAttribute('class', 'baskentler');
     this.orduG = document.createElementNS(SVG, 'g');
     this.orduG.setAttribute('class', 'ordular');
-    this.svg.append(eyaletG, sinirG, denizG, this.secimCizgisi, baskentG, this.orduG);
+    this.gidilebilirG = document.createElementNS(SVG, 'g');
+    this.gidilebilirG.setAttribute('class', 'gidilebilir-katman');
+    this.etiketG = document.createElementNS(SVG, 'g');
+    this.etiketG.setAttribute('class', 'eyalet-etiketleri');
+    this.svg.append(eyaletG, this.gidilebilirG, sinirG, denizG, this.secimCizgisi, baskentG, this.etiketG, this.orduG);
+    this.etiketleriCiz();
     this.baskentleriCiz(baskentG);
     this.ordulariCiz();
 
@@ -170,7 +184,54 @@ export class HaritaGorunumu {
     this.boya();
     this.baskentleriCiz(this.svg.querySelector('.baskentler')!);
     this.ordulariCiz();
+    this.etiketleriCiz();
     this.katman.durumGuncelle(d, true);
+  }
+
+  /** Ordunun gidebileceği eyaletler yeşil yanıp söner (null: kapat) */
+  gidilebilirGoster(idler: number[] | null): void {
+    this.gidilebilir = idler ?? [];
+    // Eyalet renginin üstüne yanıp sönen yarı saydam yeşil kopya
+    this.gidilebilirG.replaceChildren(...this.gidilebilir.map(id => {
+      const p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', HARITA.eyaletler[id].yol);
+      return p;
+    }));
+  }
+
+  /** Oyuncunun eyaletlerinin üstünde: kazanç, nüfus, üretim ve süren inşaat */
+  etiketleriCiz(): void {
+    const g = this.etiketG;
+    g.replaceChildren();
+    const d = this.d;
+    for (const e of d.eyaletler) {
+      if (e.sahip !== d.oyuncu) continue;
+      const v = HARITA.eyaletler[e.id];
+      const uretim = eyaletUretimi(e, d).filter(([, n]) => n > 0).map(([k, n]) => `${k === 'İnşaat Malzemeleri' ? 'İnşaat' : k} +${n}`);
+      const gida = eyaletGidaUretimi(e, d);
+      const satirlar: [string, string][] = [
+        [`+${eyaletVergisi(d, e).toLocaleString('tr-TR')} altın · ${(e.nufusBin / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} M`, 'ana'],
+        [[gida ? `Gıda +${gida}` : '', ...uretim].filter(Boolean).join(' · '), 'uretim'],
+      ];
+      const is = e.insaatSirasi[0];
+      if (is) satirlar.push([`İnşaat: ${BINA[is.bina]?.ad ?? is.bina} · ${is.kalanTur} tur`, 'insaat']);
+      const gorunen = satirlar.filter(([m]) => m);
+      const gen = Math.max(...gorunen.map(([m]) => m.length)) * 5.6 + 10, yuk = gorunen.length * 12 + 6;
+      const kutu = document.createElementNS(SVG, 'g');
+      kutu.setAttribute('class', 'eyalet-etiketi');
+      kutu.style.transform = `translate(${v.x}px, ${v.y}px) scale(var(--olcek, 1)) translate(${-gen / 2}px, ${-yuk - 10}px)`;
+      const arka = document.createElementNS(SVG, 'rect');
+      arka.setAttribute('width', String(gen)); arka.setAttribute('height', String(yuk)); arka.setAttribute('rx', '4');
+      kutu.append(arka);
+      gorunen.forEach(([m, sinif], i) => {
+        const t = document.createElementNS(SVG, 'text');
+        t.setAttribute('x', String(gen / 2)); t.setAttribute('y', String(13 + i * 12));
+        t.setAttribute('class', sinif);
+        t.textContent = m;
+        kutu.append(t);
+      });
+      g.append(kutu);
+    }
   }
 
   modSec(m: HaritaModu): void {
@@ -231,6 +292,7 @@ export class HaritaGorunumu {
       this.svg.style.setProperty('--nokta', String((w / this.ekran.w) * 3.5));
       this.svg.style.setProperty('--olcek', String(w / this.ekran.w));
       this.svg.classList.toggle('uzak', w > YABANCI_ORDU_GENISLIGI);
+      this.svg.classList.toggle('etiketsiz', w > ETIKET_GENISLIGI);
       this.katman.gorunumGuncelle({ v: this.v, ekran: this.ekran, uzak: w > YABANCI_ORDU_GENISLIGI });
     });
   }

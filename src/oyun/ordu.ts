@@ -155,6 +155,22 @@ export function rotaBul(d: OyunDurumu, ulke: string, baslangic: number, hedef: n
   return null;
 }
 
+/** Ordunun bulunduğu yerden yürüyerek varabileceği bütün eyaletler (kendi, özerk, savaştığın ülke). */
+export function gidilebilirEyaletler(d: OyunDurumu, ulke: string, baslangic: number): number[] {
+  const goruldu = new Set<number>([baslangic]);
+  const kuyruk = [baslangic];
+  while (kuyruk.length) {
+    const a = kuyruk.shift()!;
+    for (const b of HARITA.komsu[a]) {
+      if (goruldu.has(b) || !girebilir(d, ulke, d.eyaletler[b].sahip)) continue;
+      goruldu.add(b);
+      kuyruk.push(b);
+    }
+  }
+  goruldu.delete(baslangic);
+  return [...goruldu];
+}
+
 /** Hedef, savaşta olmadığın bir ülkenin; önce savaş açmak gerekir. */
 export class SavasGerekli extends Error {
   constructor(readonly ulke: string) { super(`${HARITA.ulkeler[ulke]?.ad ?? ulke} ile savaşta değilsin`); }

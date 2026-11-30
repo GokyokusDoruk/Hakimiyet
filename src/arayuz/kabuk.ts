@@ -12,7 +12,7 @@ import { insaatEkle, insaatIptal, insaatSecenekleri } from '../oyun/insaat';
 import { eyaletUretimi, uretimDegisimi } from '../oyun/uretim';
 import {
   adimTuru, askereAlmaAyarla, askereAlmaBeklentisi, askereAlmaTahmini, askerHedefi, durdur, gucCarpani, orduBirlestir, orduBol,
-  orduPetrolIhtiyaci, orduPetrolu, SavasGerekli, yuruyusEmri,
+  gidilebilirEyaletler, orduPetrolIhtiyaci, orduPetrolu, SavasGerekli, yuruyusEmri,
 } from '../oyun/ordu';
 import { bahaneKalan, bahaneUret, saldiriGucu, savasAc, savasta, savunmaGucu, SAVAS_MUTLULUK } from '../oyun/savas';
 import { SAVAS_BAHANESI_TUR } from '../veri/tablolar';
@@ -148,10 +148,15 @@ export class Kabuk {
     this.harita = new HaritaGorunumu(this.el.haritaEkrani, d, {
       secince: id => {
         if (id !== null && this.hedefOrdu !== null) { this.hedefSec(id); return; }
+        if (id === null && this.hedefOrdu !== null) this.hedefBitir();
         if (id !== null && this.bombaHedefi) { this.hedefBitir(); this.harita.sec(null); this.bombaOnayi(id); return; }
         if (id === null) this.paneliKapat(); else this.eyaletPaneli(id);
       },
-      orduSecince: id => this.orduDetayPaneli(id),
+      orduSecince: id => {
+        this.orduDetayPaneli(id);
+        // Kendi orduna dokununca doğrudan yürüyüş moduna geçilir
+        if (this.d.ordular.find(o => o.id === id)?.sahip === this.d.oyuncu) this.orduModu(id);
+      },
       modDegisince: m => {
         this.el.dugme.nufus.classList.toggle('secili', m === 'nufus');
         this.el.dugme.enerji.classList.toggle('secili', m === 'enerji');
@@ -338,10 +343,7 @@ export class Kabuk {
         if (o) this.harita.odaklan([o.eyalet], 4);
         this.orduDetayPaneli(Number(t.dataset.ordu));
       } else if (eylem === 'yurut') {
-        this.hedefOrdu = Number(t.dataset.ordu);
-        this.ipucu.querySelector('span')!.textContent = `Ordu ${this.hedefOrdu}: gideceği eyalete dokun`;
-        this.ipucu.hidden = false;
-        this.paneliKapat();
+        this.orduModu(Number(t.dataset.ordu));
       } else if (eylem === 'hedef-vazgec') {
         this.hedefBitir();
       } else if (eylem === 'durdur') {
@@ -430,6 +432,7 @@ export class Kabuk {
     this.el.ordu.textContent = `${sayi(o.orduBin)}B`;
     this.el.enerji.innerHTML = `<span class="${o.enerjiKarsilanan < o.enerjiIhtiyaci ? 'neg' : ''}">${o.enerjiKarsilanan}/${o.enerjiIhtiyaci}</span>`;
     this.el.turuBitir.disabled = !!this.d.sonuc;
+    this.harita.etiketleriCiz();
     this.el.turuBitir.textContent = this.d.sonuc ? 'Oyun bitti' : 'Turu Bitir';
     if (this.sekme !== 'harita') this.sayfaCiz();
     if (this.panelTuru === 'ordu') this.orduPaneli();
@@ -504,6 +507,7 @@ export class Kabuk {
 
   paneliKapat(): void {
     const eyalet = this.panelTuru === 'eyalet';
+    if (this.panelTuru === 'orduDetay' && this.hedefOrdu !== null) this.hedefBitir();
     this.panelTuru = null;
     if (this.seciliOrdu !== null) { this.seciliOrdu = null; this.harita.orduVurgula(null); }
     this.el.panel.classList.remove('acik');
@@ -668,7 +672,10 @@ export class Kabuk {
         <span class="is-tur">${i === 0 ? `${is.kalanTur} tur` : 'sırada'}</span>
         <button type="button" class="kapat kucuk" data-eylem="insaat-iptal" data-id="${id}" data-sira="${i}" aria-label="Sıradan çıkar" title="Sıradan çıkar, malzeme iade edilir">×</button></div>`;
     }).join('');
-    const secenekler = this.binaListesiAcik ? `<div class="bina-listesi">${insaatSecenekleri(d, d.oyuncu, id).map(s => `
+    const stok = d.ulkeler[d.oyuncu].stok;
+    const stoklar = [['Altın', stok['Altın'] ?? 0] as const, ...stokSatirlari(d)]
+      .map(([k, n]) => `<span><i class="kare" style="background:${k === 'Altın' ? 'var(--gold)' : k in KAYNAK_RENGI ? KAYNAK_RENGI[k as keyof typeof KAYNAK_RENGI] : '#7fb34a'}"></i>${k} <b>${sayi(n)}</b></span>`).join('');
+    const secenekler = this.binaListesiAcik ? `<div class="stok-ozeti">${stoklar}</div><div class="bina-listesi">${insaatSecenekleri(d, d.oyuncu, id).map(s => `
         <button type="button" class="dugme bina" data-eylem="insaat-ekle" data-id="${id}" data-bina="${s.bina.id}" ${s.engel ? 'disabled' : ''}>
           <span class="bina-ust"><b>${s.bina.ad}${s.bina.enYuksekSeviye > 1 && !s.engel?.startsWith('En') ? ` → Sv ${s.seviye}` : ''}</b>
             <span>${s.engel === 'En yüksek seviyede' ? s.engel : `${s.maliyet} malzeme · ${s.bina.seviyeTuru} tur`}</span></span>
@@ -832,7 +839,18 @@ export class Kabuk {
     this.bildirim(`${ulkeAdi(t.dataset.ulke!)} ile savaş başladı. Ordu ${orduId} yola çıktı: ${rota.length} eyalet`);
   }
 
+  /** Yürüyüş modu: ordunun gidebileceği eyaletler yanıp söner, haritada bir eyalete dokununca yürür */
+  private orduModu(id: number): void {
+    const o = this.d.ordular.find(x => x.id === id);
+    if (!o || o.sahip !== this.d.oyuncu) return;
+    this.hedefOrdu = id;
+    this.ipucu.querySelector('span')!.textContent = `Ordu ${id}: yeşil yanan bir eyalete dokun`;
+    this.ipucu.hidden = false;
+    this.harita.gidilebilirGoster(gidilebilirEyaletler(this.d, this.d.oyuncu, o.eyalet));
+  }
+
   private hedefBitir(): void {
+    this.harita.gidilebilirGoster(null);
     this.hedefOrdu = null;
     this.bombaHedefi = false;
     this.ipucu.hidden = true;
